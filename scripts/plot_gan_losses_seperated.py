@@ -1,3 +1,4 @@
+# scripts/plot_gan_losses_seperated
 import sys
 import os
 

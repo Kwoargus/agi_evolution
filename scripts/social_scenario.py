@@ -1,4 +1,4 @@
-# scripts/social_scenario.py (полностью исправленный)
+# scripts/social_scenario.py
 """
 Сценарий "Выживание трёх ботов"
 Демонстрация социального взаимодействия и эмоций.
@@ -474,72 +474,6 @@ class SocialScenario:
         return dx, dz
 
 
-    # def _get_bot_action(self, bot: SocialBot) -> Tuple[float, float]:
-    #     """Определяет действие бота на основе его состояния."""
-    #     dx, dz = 0, 0
-    #     normal_speed = 0.15
-    #     escape_speed = 2.0  # Очень быстро!
-    #
-    #     # ============================================================
-    #     # 1. СНАЧАЛА ПРОВЕРЯЕМ ВЗРЫВЫ - ВЫСШИЙ ПРИОРИТЕТ!
-    #     #    Бот убегает от ЛЮБОГО взрыва в мире
-    #     # ============================================================
-    #
-    #     # Находим ближайший активный взрыв
-    #     nearest_expl = None
-    #     nearest_dist = float('inf')
-    #
-    #     for expl in self.explosions:
-    #         if not expl.active:
-    #             continue
-    #         dist = math.sqrt((bot.x - expl.x) ** 2 + (bot.z - expl.z) ** 2)
-    #         if dist < nearest_dist:
-    #             nearest_dist = dist
-    #             nearest_expl = expl
-    #
-    #     # Если есть хоть один взрыв - УБЕГАЕМ!
-    #     if nearest_expl is not None:
-    #         # Направление ОТ взрыва (в противоположную сторону)
-    #         if nearest_dist > 0.1:
-    #             # Вектор от взрыва к боту (нормализованный)
-    #             dx = (bot.x - nearest_expl.x) / nearest_dist * escape_speed
-    #             dz = (bot.z - nearest_expl.z) / nearest_dist * escape_speed
-    #         else:
-    #             # Если бот в центре взрыва - бежим в случайном направлении
-    #             angle = random.uniform(0, 2 * math.pi)
-    #             dx = math.cos(angle) * escape_speed
-    #             dz = math.sin(angle) * escape_speed
-    #
-    #         # Наносим урон, если взрыв очень близко
-    #         if nearest_dist < 2.0 and not nearest_expl.damage_dealt:
-    #             bot.take_damage(30)
-    #             nearest_expl.damage_dealt = True
-    #             print(f"💥 {bot.bot_name} получил урон от взрыва на расстоянии {nearest_dist:.1f}!")
-    #
-    #         # Проверяем границы - если бот у стены, разворачиваемся и бежим вдоль стены
-    #         half = self.world_size // 2
-    #         new_x = bot.x + dx
-    #         new_z = bot.z + dz
-    #
-    #         # Обработка границ
-    #         if abs(new_x) > half - 0.5:
-    #             dx = -dx * 0.5
-    #             # Бежим вдоль стены в случайном направлении
-    #             if abs(bot.x) > half - 1:
-    #                 dx = -np.sign(bot.x) * escape_speed * 0.8
-    #                 dz = np.random.choice([-1, 1]) * escape_speed * 0.8
-    #
-    #         if abs(new_z) > half - 0.5:
-    #             dz = -dz * 0.5
-    #             if abs(bot.z) > half - 1:
-    #                 dz = -np.sign(bot.z) * escape_speed * 0.8
-    #                 dx = np.random.choice([-1, 1]) * escape_speed * 0.8
-    #
-    #         # Добавляем случайность для разнообразия
-    #         dx += random.uniform(-0.05, 0.05)
-    #         dz += random.uniform(-0.05, 0.05)
-    #
-    #         return dx, dz
 
         # ============================================================
         # 2. ЕСЛИ НЕТ ВЗРЫВОВ - ПРОВЕРЯЕМ ОПАСНЫЕ ОБЪЕКТЫ
@@ -760,7 +694,7 @@ class SocialScenario:
                     print(f"   Активных взрывов: {len(self.explosions)}")
 
                     explosion = Explosion(x, z)
-                    self.explosions.append(explosion)
+                    # self.explosions.append(explosion)
                     print(f"   Взрыв создан, всего взрывов: {len(self.explosions)}")
 
                     # Выводим расстояния до ботов

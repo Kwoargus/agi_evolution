@@ -752,7 +752,7 @@ class SocialScenarioEvolution:
                         z = random.randint(-6, 6)
                         break
                 explosion = Explosion(x, z)
-                self.explosions.append(explosion)
+                # self.explosions.append(explosion)
 
             # Обновляем взрывы
             for expl in self.explosions[:]:

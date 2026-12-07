@@ -1,3 +1,4 @@
+# scripts/edges_properties_generates.py
 import json
 import sys
 import time

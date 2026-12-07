@@ -34,10 +34,10 @@ def main():
     # 1. Создаём мир с большим количеством объектов
     objects_config = [
         # Еда (много)
-        # {'type': 'food', 'x': -6, 'z': -6},
-        # {'type': 'food', 'x': -6, 'z': 6},
-        # {'type': 'food', 'x': 6, 'z': -6},
-        # {'type': 'food', 'x': 6, 'z': 6},
+        {'type': 'food', 'x': -6, 'z': -6},
+        {'type': 'food', 'x': -6, 'z': 6},
+        {'type': 'food', 'x': 6, 'z': -6},
+        {'type': 'food', 'x': 6, 'z': 6},
         # {'type': 'food', 'x': 0, 'z': 10},
         # {'type': 'food', 'x': 10, 'z': 0},
         # {'type': 'food', 'x': -10, 'z': 0},
@@ -136,92 +136,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-# import sys
-# import os
-# sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-#
-# from core.world import World
-# from core.individual import Individual
-# from core.genome import Genome
-# import random
-#
-# def create_bot_with_emotions(x, z, emotions_enabled, health=100, food_reserve=0):
-#     """Создаёт бота с заданными параметрами."""
-#     genome = Genome({
-#         'move_delay': 25,
-#         'step_size': 1.0,
-#         'reflex_rules': [],
-#         'instinct_patterns': [],
-#         'max_steps': 1000
-#     })
-#     bot = Individual(x=x, z=z, genome=genome)
-#     bot.health = health
-#     bot.food_reserve = food_reserve
-#     bot.emotions_enabled = emotions_enabled
-#     # Добавляем недостающие атрибуты для совместимости
-#     bot.alive = True
-#     bot.food_collected = 0
-#     bot.total_reward = 0.0
-#     return bot
-#
-# def main():
-#     # 1. Создаём мир с объектами (еда и т.д.)
-#     objects_config = [
-#         {'type': 'predator', 'x': 12, 'z': 12},
-#         {'type': 'predator', 'x': -12, 'z': -12},
-#         {'type': 'predator', 'x': 0, 'z': 10},
-#         {'type': 'predator', 'x': -8, 'z': -8},
-#         {'type': 'food', 'x': 2, 'z': 2},
-#         {'type': 'food', 'x': -2, 'z': 4},
-#         {'type': 'food', 'x': 6, 'z': -3},
-#         {'type': 'food', 'x': -5, 'z': -5},
-#         {'type': 'food', 'x': 0, 'z': -6},
-#         {'type': 'food', 'x': -8, 'z': 8},
-#         {'type': 'food', 'x': 8, 'z': -8},
-#         {'type': 'food', 'x': 10, 'z': 10},
-#         {'type': 'food', 'x': -10, 'z': -10},
-#         {'type': 'food', 'x': 4, 'z': -4},
-#         {'type': 'food', 'x': 10, 'z': 10},
-#         {'type': 'food', 'x': 12, 'z': 12},
-#         {'type': 'food', 'x': 14, 'z': 14},
-#         # Добавьте другие объекты по желанию
-#     ]
-#     world = World(
-#         width=1200,
-#         height=800,
-#         world_size=30,  # поменьше, чтобы боты быстрее встретились
-#         cell_size=40,
-#         objects_config=objects_config
-#     )
-#
-#     # 2. Создаём двух ботов
-#     # Бот 1: с эмоциями, здоровый, имеет запас еды
-#     bot1 = create_bot_with_emotions(
-#         x=0, z=0,
-#         emotions_enabled=True,
-#         health=100,
-#         food_reserve=5  # у него есть еда для передачи
-#     )
-#     # Бот 2: без эмоций, раненый, без еды
-#     bot2 = create_bot_with_emotions(
-#         x=8, z=8,
-#         emotions_enabled=False,
-#         health=10,   # критическое состояние
-#         food_reserve=0
-#     )
-#
-#     # 3. Добавляем ботов в мир
-#     world.bots = [bot1, bot2]
-#
-#     # 4. Запускаем симуляцию
-#     print("Запуск демонстрации сочувствия...")
-#     print("Бот1 (с эмоциями): здоров, имеет еду")
-#     print("Бот2 (без эмоций): ранен, без еды")
-#     print("Ожидаемое поведение: Бот1 подойдёт и поделится едой.")
-#     world.run(bots=[bot1, bot2])
-#
-# if __name__ == "__main__":
-#     main()

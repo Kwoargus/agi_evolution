@@ -1,4 +1,4 @@
-# models/gan.py - ПОЛНОСТЬЮ ИСПРАВЛЕННЫЙ ФАЙЛ
+# models/gan.py
 
 import torch
 import torch.nn as nn
@@ -420,3 +420,5 @@ class PatternEvaluator:
         return scores
 
 
+class ExperienceEncoder:
+    pass

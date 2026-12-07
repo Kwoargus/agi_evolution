@@ -1,3 +1,4 @@
+# core/emotions/event_emotion_link_embedding_generate.py
 import json
 import psycopg2
 from psycopg2.extras import RealDictCursor

@@ -96,4 +96,4 @@ if __name__ == "__main__":
 
     # Затем тест с LLM (если есть доступ к Ollama)
     # Раскомментируй следующую строку, если Ollama запущен
-    # test_extractor_with_llm()
+    test_extractor_with_llm()
