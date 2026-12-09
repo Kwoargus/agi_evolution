@@ -496,5 +496,181 @@ class UniverseLogicTests(unittest.TestCase):
         self.assertEqual(universe.terrain_at(0, 0), "plain")
 
 
+class UniverseTaskCriteriaTests(unittest.TestCase):
+    def test_collect_all_food_criterion(self):
+        def eat_one(bot, world):
+            for obj in world.objects:
+                if obj.active and obj.kind == "food":
+                    world.remove_object(obj)
+                    return
+
+        universe = Universe(
+            UniverseConfig(
+                seed=2,
+                max_steps=10,
+                success_criteria={"collect_all_food": True},
+            )
+        )
+        universe.add_bot(DummyBot(on_step=eat_one))
+        universe.add_food(1, 0)
+        universe.add_food(0, 2)
+        universe.execute("start")
+
+        result = universe.execute("step")
+        self.assertNotEqual(result["state"], "finished")
+        result = universe.execute("step")
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
+        metrics = universe.metrics()
+        self.assertEqual(metrics["initial_food"], 2)
+        self.assertEqual(metrics["food"], 0)
+
+    def test_collect_all_food_is_impossible_without_initial_food(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=2,
+                max_steps=2,
+                success_criteria={"collect_all_food": True},
+            )
+        )
+        universe.add_bot(DummyBot())
+        universe.execute("start")
+        result = universe.execute("run", steps=5)
+        self.assertEqual(result["finish_reason"], "max_steps")
+        self.assertFalse(result["success"])
+
+    def test_min_prey_caught_criterion_and_restart_reset(self):
+        def chase(bot, world):
+            prey = next(
+                (obj for obj in world.objects if obj.active and obj.kind == "prey"),
+                None,
+            )
+            if prey is None:
+                return
+            if prey.x > bot.x:
+                bot.x = bot.x + 1.0
+            elif prey.x < bot.x:
+                bot.x = bot.x - 1.0
+            if prey.z > bot.z:
+                bot.z = bot.z + 1.0
+            elif prey.z < bot.z:
+                bot.z = bot.z - 1.0
+
+        universe = Universe(
+            UniverseConfig(
+                seed=4,
+                max_steps=40,
+                prey_flee_range=0.0,
+                success_criteria={"min_prey_caught": 1},
+            )
+        )
+        universe.add_bot(DummyBot(on_step=chase), x=0, z=0)
+        universe.add_prey(4, 1)
+        universe.execute("start")
+
+        result = universe.execute("run", steps=40)
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
+        self.assertEqual(universe.metrics()["prey_caught"], 1)
+
+        universe.execute("restart")
+        self.assertEqual(universe.metrics()["prey_caught"], 0)
+        self.assertEqual(universe.metrics()["explored_percent"], 0.0)
+
+    def test_min_health_criterion_succeeds_and_fails(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=5,
+                success_criteria={"min_health": 80.0},
+            )
+        )
+        universe.add_bot(DummyBot(health=95.0))
+        universe.execute("start")
+        result = universe.execute("step")
+        self.assertEqual(result["finish_reason"], "criteria_met")
+        self.assertTrue(result["success"])
+
+        burning = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=2,
+                fire_decay=0.0,
+                fire_damage=25.0,
+                success_criteria={"min_health": 80.0},
+            )
+        )
+        bot = DummyBot(health=100.0)
+        burning.add_bot(bot, x=0, z=0)
+        burning.add_fire(0, 0, radius=1.5, metadata={"fuel": 10.0})
+        burning.execute("start")
+        result = burning.execute("run", steps=5)
+        self.assertEqual(result["finish_reason"], "max_steps")
+        self.assertFalse(result["success"])
+        self.assertLess(bot.health, 80.0)
+
+    def test_escape_predator_criterion(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=6,
+                predator_damage=10.0,
+                predator_escape_distance=3.0,
+                success_criteria={"escape_predator": True, "survive_steps": 3},
+            )
+        )
+        universe.add_bot(DummyBot(health=100.0), x=0, z=0)
+        universe.add_predator(0, 8)
+        universe.execute("start")
+
+        result = universe.execute("run", steps=6)
+        self.assertEqual(result["finish_reason"], "criteria_met")
+        self.assertTrue(result["success"])
+        self.assertFalse(universe.metrics()["predator_struck"])
+        self.assertEqual(universe.metrics()["initial_predators"], 1)
+
+        close = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=4,
+                predator_damage=10.0,
+                success_criteria={"escape_predator": True, "survive_steps": 3},
+            )
+        )
+        bot = DummyBot(health=100.0)
+        close.add_bot(bot, x=0, z=0)
+        close.add_predator(0, 5)
+        close.execute("start")
+        result = close.execute("run", steps=6)
+        self.assertFalse(result["success"])
+
+    def test_min_explored_percent_criterion(self):
+        path = [(1, 0), (2, 0), (2, 1), (2, 2), (1, 2)]
+
+        def walk(bot, world, _counter=[0]):
+            _counter[0] += 1
+            if _counter[0] <= len(path):
+                bot.x, bot.z = float(path[_counter[0] - 1][0]), float(path[_counter[0] - 1][1])
+
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                width=4,
+                height=4,
+                max_steps=10,
+                success_criteria={"min_explored_percent": 30.0},
+            )
+        )
+        universe.add_bot(DummyBot(on_step=walk), x=0, z=0)
+        universe.execute("start")
+
+        result = universe.execute("run", steps=10)
+        self.assertEqual(result["finish_reason"], "criteria_met")
+        self.assertTrue(result["success"])
+        self.assertGreaterEqual(universe.metrics()["explored_percent"], 30.0)
+
+
 if __name__ == "__main__":
     unittest.main()

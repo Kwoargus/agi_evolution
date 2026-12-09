@@ -54,6 +54,8 @@ class UniverseConfig:
     predator_damage: float = 10.0
     predator_range: float = 12.0
     prey_flee_range: float = 3.0
+    prey_catch_range: float = 1.2
+    predator_escape_distance: float = 8.0
     log_limit: int = 2000
     log_steps: bool = False
 
@@ -67,6 +69,8 @@ class UniverseConfig:
         self.predator_damage = max(0.0, float(self.predator_damage))
         self.predator_range = max(0.0, float(self.predator_range))
         self.prey_flee_range = max(0.0, float(self.prey_flee_range))
+        self.prey_catch_range = max(0.0, float(self.prey_catch_range))
+        self.predator_escape_distance = max(0.0, float(self.predator_escape_distance))
         self.log_limit = max(1, int(self.log_limit))
         if self.mode not in VALID_MODES:
             raise ValueError(f"unknown universe mode: {self.mode!r}")
@@ -141,6 +145,13 @@ class Universe:
         self.view = ViewState()
         self._baseline_objects: Optional[List[Dict[str, Any]]] = None
         self._baseline_bots: Optional[Dict[str, Dict[str, Any]]] = None
+        # [ru] Счётчики задач: пойманная добыча, обойдённые клетки, атаки хищника.
+        # [en] Task counters: caught prey, visited cells, predator strikes.
+        self._caught_prey_ids: set = set()
+        self._visited_cells: set = set()
+        self._predator_struck = False
+        self._initial_counts: Dict[str, int] = {}
+        self._passable_cells = 0
 
         for spec in objects or []:
             self.add_object(spec)
@@ -154,6 +165,7 @@ class Universe:
             copy.deepcopy(obj.to_dict()) for obj in self.objects
         ]
         self._construction_bots = list(self.bots)
+        self._recompute_initial_counts()
 
         self.log(
             "world",
@@ -472,6 +484,11 @@ class Universe:
             return {"ok": True, "state": self.state, "already_running": True}
         if self._baseline_objects is None:
             self._capture_baseline()
+            # [ru] Считаем «исходное» количество объектов на момент старта:
+            #      объекты, добавленные после конструктора, тоже учитываются.
+            # [en] Initial counts are taken at start time, including objects
+            #      added after construction.
+            self._recompute_initial_counts()
         if self.state == "paused":
             self.state = "running"
             self.log("world", "universe", "resumed")
@@ -514,6 +531,7 @@ class Universe:
         self.step_index = 0
         self.success = None
         self.finish_reason = None
+        self._reset_task_counters()
         self.state = "running" if autostart else "idle"
         self.log(
             "world",
@@ -543,6 +561,8 @@ class Universe:
         self.finish_reason = None
         self._baseline_objects = None
         self._baseline_bots = None
+        self._reset_task_counters()
+        self._recompute_initial_counts()
         self.log("world", "universe", "reset")
         return {"ok": True, "state": self.state}
 
@@ -553,6 +573,28 @@ class Universe:
         self._baseline_bots = {
             self._bot_id(bot): self._bot_state(bot) for bot in self.bots
         }
+
+    def _recompute_initial_counts(self) -> None:
+        """[ru] Исходное количество объектов и проходимых клеток для задач.
+        [en] Initial object counts and passable-cell total used by task goals."""
+        counts: Dict[str, int] = {}
+        for obj in self.objects:
+            counts[obj.kind] = counts.get(obj.kind, 0) + 1
+        self._initial_counts = counts
+        min_x, min_z, max_x, max_z = self.bounds
+        self._passable_cells = sum(
+            1
+            for x in range(min_x, max_x + 1)
+            for z in range(min_z, max_z + 1)
+            if self.is_walkable(x, z)
+        )
+
+    def _reset_task_counters(self) -> None:
+        """[ru] Обнулить прогресс задач перед новым прогоном."""
+        """[en] Zero task progress before a new episode."""
+        self._caught_prey_ids.clear()
+        self._visited_cells.clear()
+        self._predator_struck = False
 
     def _bot_state(self, bot: Any) -> Dict[str, Any]:
         body = getattr(bot, "body", None)
@@ -605,6 +647,7 @@ class Universe:
         self.step_index += 1
         self._update_objects()
         self._step_bots()
+        self._update_interactions()
         self._check_completion()
         if self.config.log_steps:
             self.log("world", "universe", "step", state=self.state)
@@ -731,6 +774,36 @@ class Universe:
         if self.rng.random() < 0.5:
             self._wander(obj)
 
+    # -------------------------------------------------------- task interactions
+    def _update_interactions(self) -> None:
+        """[ru] Отметить посещённые клетки и поимку добычи после хода ботов.
+        [en] Record visited cells and prey catches after the bots move."""
+        for bot in self.bots:
+            if not self._bot_alive(bot):
+                continue
+            self._visited_cells.add(
+                (int(round(self._bot_x(bot))), int(round(self._bot_z(bot))))
+            )
+            for obj in self.objects:
+                if not obj.active or obj.kind != "prey":
+                    continue
+                if obj.object_id in self._caught_prey_ids:
+                    continue
+                if distance(obj, bot) <= self.config.prey_catch_range:
+                    self._caught_prey_ids.add(obj.object_id)
+                    self.log(
+                        "bot",
+                        self._bot_id(bot),
+                        "caught_prey",
+                        prey_id=obj.object_id,
+                        step=self.step_index,
+                    )
+
+    def _explored_percent(self) -> float:
+        if self._passable_cells <= 0:
+            return 0.0
+        return 100.0 * len(self._visited_cells) / float(self._passable_cells)
+
     def _nearest_bot(self, obj: UniverseObject) -> Optional[Any]:
         alive = [bot for bot in self.bots if self._bot_alive(bot)]
         if not alive:
@@ -825,6 +898,8 @@ class Universe:
     ) -> float:
         if amount <= 0 or not self._bot_alive(bot):
             return 0.0
+        if cause == "predator":
+            self._predator_struck = True
         before = self._bot_health(bot)
         after = max(0.0, before - float(amount))
         self._set_bot_health(bot, after)
@@ -885,15 +960,51 @@ class Universe:
         total_food = sum(self._bot_food_collected(bot) for bot in self.bots)
         if "min_food_collected" in criteria:
             checks.append(total_food >= int(criteria["min_food_collected"]))
+        if criteria.get("collect_all_food"):
+            remaining_food = sum(
+                1 for obj in self.objects if obj.active and obj.kind == "food"
+            )
+            checks.append(
+                self._initial_counts.get("food", 0) > 0 and remaining_food == 0
+            )
+        if "min_prey_caught" in criteria:
+            checks.append(
+                len(self._caught_prey_ids) >= int(criteria["min_prey_caught"])
+            )
         if "min_alive" in criteria:
             checks.append(
                 sum(1 for bot in self.bots if self._bot_alive(bot))
                 >= int(criteria["min_alive"])
             )
+        if "min_health" in criteria:
+            threshold = float(criteria["min_health"])
+            alive_bots = [bot for bot in self.bots if self._bot_alive(bot)]
+            checks.append(
+                bool(alive_bots)
+                and all(self._bot_health(bot) >= threshold for bot in alive_bots)
+            )
         if "survive_steps" in criteria:
             checks.append(
                 self.step_index >= int(criteria["survive_steps"])
                 and any(self._bot_alive(bot) for bot in self.bots)
+            )
+        if criteria.get("escape_predator"):
+            predators = [obj for obj in self.objects if obj.active and obj.kind == "predator"]
+            safe = all(
+                distance(bot, obj) >= self.config.predator_escape_distance
+                for bot in self.bots
+                if self._bot_alive(bot)
+                for obj in predators
+            )
+            checks.append(
+                self._initial_counts.get("predator", 0) > 0
+                and not self._predator_struck
+                and any(self._bot_alive(bot) for bot in self.bots)
+                and safe
+            )
+        if "min_explored_percent" in criteria:
+            checks.append(
+                self._explored_percent() >= float(criteria["min_explored_percent"])
             )
         if criteria.get("reach_goal") and self.goal is not None:
             checks.append(
@@ -1136,6 +1247,12 @@ class Universe:
             "prey": by_kind.get("prey", 0),
             "fires": by_kind.get("fire", 0),
             "food": by_kind.get("food", 0),
+            "initial_food": self._initial_counts.get("food", 0),
+            "initial_prey": self._initial_counts.get("prey", 0),
+            "initial_predators": self._initial_counts.get("predator", 0),
+            "prey_caught": len(self._caught_prey_ids),
+            "explored_percent": round(self._explored_percent(), 1),
+            "predator_struck": self._predator_struck,
             "goal": list(self.goal) if self.goal is not None else None,
             "goal_distance": goal_distance,
             "logs": len(self.logs),

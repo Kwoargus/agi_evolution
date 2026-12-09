@@ -28,7 +28,7 @@ from agi_evolution.applications.simulation.scenario_store import (  # noqa: E402
     default_definition,
     definition_from_landscape,
 )
-from agi_evolution.applications.simulation.universe_app import UniverseApp  # noqa: E402
+from agi_evolution.applications.simulation.universe_app import TASK_PRESETS, UniverseApp  # noqa: E402
 from agi_evolution.environment import Landscape, make_object  # noqa: E402
 
 
@@ -277,6 +277,100 @@ class UniverseAppTests(unittest.TestCase):
         app._leave_simulation()
         self.assertEqual(app.screen, "menu")
         app._draw()
+
+    def test_constructor_tasks_modal_toggle_and_criteria(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))
+
+        app._constructor_action("constructor:tasks")
+        self.assertTrue(app.modal.visible)
+        self.assertEqual(app.modal.kind, "constructor_tasks")
+        items = app.modal.items
+        self.assertEqual(len(items), len(TASK_PRESETS))
+        self.assertTrue(all(item["checkbox"] is False for item in items))
+        self.assertTrue(all("не отмечено" in item["subtitle"] for item in items))
+        app._draw()  # строки с чекбоксами должны отрисовываться без ошибок
+
+        food_item = next(item for item in items if item["task_key"] == "collect_all_food")
+        app._modal_selected(food_item)
+        self.assertTrue(app.modal.visible)  # окно открылось заново
+        self.assertTrue(app.task_states["collect_all_food"])
+        explore_item = next(item for item in app.modal.items if item["task_key"] == "explore_map")
+        app._modal_selected(explore_item)
+        self.assertTrue(app.task_states["explore_map"])
+
+        tasks_button = next(
+            button for button in app._constructor_buttons() if button.action == "constructor:tasks"
+        )
+        self.assertEqual(tasks_button.label, "Задачи (2)")
+
+        # [ru] Отмеченные задачи становятся критериями победы после «Применить».
+        # [en] Checked tasks become success criteria after applying.
+        app.constructor_inputs["count_food"].text = "3"
+        app.modal.close()
+        app._constructor_action("constructor:apply")
+        criteria = app.definition["success_criteria"]
+        self.assertTrue(criteria.get("collect_all_food"))
+        self.assertEqual(criteria.get("min_explored_percent"), 80.0)
+        summary = app._criteria_summary(criteria)
+        self.assertIn("вся еда", summary)
+        self.assertIn("карта ≥ 80%", summary)
+        self.assertEqual(app._active_task_count(), 2)
+
+        # [ru] Задачи не теряются при перечитывании полей меню.
+        # [en] Checked tasks survive reading the menu fields.
+        app._read_menu_inputs()
+        criteria = app.definition["success_criteria"]
+        self.assertTrue(criteria.get("collect_all_food"))
+        self.assertTrue(criteria.get("min_explored_percent"))
+
+        # [ru] Снятие отметки убирает критерий, остальной список остаётся.
+        # [en] Unchecking removes that criterion; the rest of the list survives.
+        app.open_constructor(app.definition)
+        self.assertTrue(app.task_states["collect_all_food"])  # восстановлено из критериев
+        app._constructor_action("constructor:tasks")
+        food_item = next(item for item in app.modal.items if item["task_key"] == "collect_all_food")
+        self.assertTrue(food_item["checkbox"])
+        app._modal_selected(food_item)
+        self.assertFalse(app.task_states["collect_all_food"])
+        app.modal.close()
+        app._constructor_action("constructor:apply")
+        criteria = app.definition["success_criteria"]
+        self.assertNotIn("collect_all_food", criteria)
+        self.assertTrue(criteria.get("min_explored_percent"))
+
+    def test_constructor_tasks_warn_about_impossible_tasks(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))  # пустая карта: нет еды и хищника
+        app.task_states["collect_all_food"] = True
+        app.task_states["escape_predator"] = True
+        app._constructor_action("constructor:apply")
+        warnings = " ".join(app.constructor_reconcile_warnings)
+        self.assertIn("Собрать всю еду", warnings)
+        self.assertIn("Убежать от хищника", warnings)
+
+    def test_simulation_panel_shows_task_progress(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))
+        app.constructor_inputs["count_food"].text = "2"
+        app.task_states["collect_all_food"] = True
+        app.task_states["explore_map"] = True
+        app._constructor_action("constructor:apply")
+        app._menu_action("bot:new")
+        app._start_simulation()
+        self.assertIsNotNone(app.universe)
+
+        lines = app._sim_task_lines()
+        texts = [text for text, _done in lines]
+        self.assertTrue(any("вся еда" in text for text in texts))
+        self.assertTrue(any("карта ≥ 80%" in text for text in texts))
+        self.assertTrue(all(isinstance(done, bool) for _text, done in lines))
+
+        for _ in range(3):
+            if app.universe.state == "running":
+                app.universe.execute("step")
+        app._draw()  # блок «Задачи» в правой панели рисуется без ошибок
+        app._leave_simulation()
 
 
 if __name__ == "__main__":

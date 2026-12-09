@@ -75,6 +75,64 @@ OBJECT_TOOLS = [
     ("predator", "Хищник"),
 ]
 
+# [ru] Готовые задачи сценария: ключ, название, критерии победы и подсказка.
+#      Ключи критериев понимает Universe._criteria_met (agi_evolution.environment.universe).
+# [en] Ready-made scenario tasks: key, label, success criteria and hint.
+#      The criteria keys are understood by Universe._criteria_met.
+TASK_PRESETS: List[Tuple[str, str, Dict[str, Any], str]] = [
+    (
+        "collect_all_food",
+        "Собрать всю еду",
+        {"collect_all_food": True},
+        "съесть каждый объект «Еда» на карте",
+    ),
+    (
+        "catch_prey",
+        "Догнать добычу",
+        {"min_prey_caught": 1},
+        "подойти к добыче вплотную хотя бы раз",
+    ),
+    (
+        "keep_health",
+        "Сохранить здоровье",
+        {"min_health": 70.0, "survive_steps": 100},
+        "продержать здоровье ≥ 70 до 100-го шага",
+    ),
+    (
+        "escape_predator",
+        "Убежать от хищника",
+        {"escape_predator": True, "survive_steps": 120},
+        "не получить удар хищника и держаться от него в стороне",
+    ),
+    (
+        "explore_map",
+        "Обойти всю карту",
+        {"min_explored_percent": 80.0},
+        "побывать на 80% проходимых клеток",
+    ),
+]
+
+
+def _task_active_from_criteria(key: str, criteria: Dict[str, Any]) -> bool:
+    """[ru] Отмечена ли задача в сохранённых критериях сценария.
+    [en] Whether a task preset is reflected in the stored success criteria."""
+    if not criteria:
+        return False
+    if key == "collect_all_food":
+        return bool(criteria.get("collect_all_food"))
+    if key == "catch_prey":
+        try:
+            return int(criteria.get("min_prey_caught", 0)) >= 1
+        except (TypeError, ValueError):
+            return False
+    if key == "keep_health":
+        return "min_health" in criteria
+    if key == "escape_predator":
+        return bool(criteria.get("escape_predator"))
+    if key == "explore_map":
+        return "min_explored_percent" in criteria
+    return False
+
 
 def _fmt(value: Any, limit: int = 90) -> str:
     text = str(value)
@@ -431,6 +489,9 @@ class ModalState:
                 self.rect.height - 80,
             )
         )
+        if self.message:
+            rendered = fonts.small.render(_fmt(self.message, 95), True, MUTED)
+            surface.blit(rendered, (self.rect.x + 14, self.rect.y + 44))
         for visible_index in range(self.visible_rows()):
             index = self.scroll + visible_index
             if index >= len(self.items):
@@ -451,10 +512,31 @@ class ModalState:
                 if item.get("generation") is not None:
                     parts.append(f"поколение {item['generation']}")
                 subtitle = " · ".join(parts)
+            text_x = rect.x + 12
+            checkbox = item.get("checkbox")
+            if checkbox is not None:
+                box = pygame.Rect(rect.x + 12, rect.y + 17, 20, 20)
+                pygame.draw.rect(
+                    surface, (43, 108, 68) if checkbox else PANEL_3, box, border_radius=4
+                )
+                pygame.draw.rect(surface, ACCENT if checkbox else BORDER, box, 1, border_radius=4)
+                if checkbox:
+                    pygame.draw.lines(
+                        surface,
+                        WHITE,
+                        False,
+                        [
+                            (box.x + 4, box.y + 11),
+                            (box.x + 8, box.y + 15),
+                            (box.x + 16, box.y + 4),
+                        ],
+                        2,
+                    )
+                text_x = rect.x + 42
             rendered = fonts.h3.render(_fmt(title_text, 55), True, TEXT)
-            surface.blit(rendered, (rect.x + 12, rect.y + 6))
+            surface.blit(rendered, (text_x, rect.y + 6))
             rendered = fonts.small.render(_fmt(subtitle, 82), True, MUTED)
-            surface.blit(rendered, (rect.x + 12, rect.y + 28))
+            surface.blit(rendered, (text_x, rect.y + 28))
         surface.set_clip(clip)
 
         if len(self.items) > self.visible_rows():
@@ -643,6 +725,7 @@ class UniverseApp:
         self.constructor_backup: Optional[Dict[str, Any]] = None
         self.constructor_selected_object: Optional[str] = None
         self.constructor_reconcile_warnings: List[str] = []
+        self.task_states: Dict[str, bool] = {}
 
         self.universe: Optional[Universe] = None
         self.sim_bot: Optional[Bot] = None
@@ -701,6 +784,15 @@ class UniverseApp:
         self.menu_inputs["min_alive"].text = str(criteria.get("min_alive", 0) or "")
         self.menu_inputs["survive"].text = str(criteria.get("survive_steps", 0) or "")
         self.reach_goal = bool(criteria.get("reach_goal")) and definition.get("goal") is not None
+        self._sync_task_states(criteria)
+
+    def _sync_task_states(self, criteria: Dict[str, Any]) -> None:
+        """[ru] Отметки списка задач = какие пресеты уже в критериях сценария."""
+        """[en] Task checklist marks = which presets the stored criteria already carry."""
+        self.task_states = {
+            key: _task_active_from_criteria(key, criteria)
+            for key, _label, _preset, _hint in TASK_PRESETS
+        }
 
     def _fill_constructor_inputs(self) -> None:
         definition = self.definition
@@ -719,12 +811,19 @@ class UniverseApp:
         self.constructor_inputs["count_prey"].text = str(counts.get("prey", 0))
         self.constructor_inputs["count_predator"].text = str(counts.get("predator", 0))
         self.reach_goal = bool(criteria.get("reach_goal")) and self.editor_goal is not None
+        self._sync_task_states(criteria)
 
     def _read_menu_inputs(self) -> None:
         self.definition["mode"] = self.mode
         self.definition["task"] = self.menu_inputs["task"].text.strip()
         self.definition["max_steps"] = max(1, int(self.menu_inputs["max_steps"].int_value(200)))
+        old_criteria = self.definition.get("success_criteria") or {}
         criteria: Dict[str, Any] = {}
+        # [ru] Отмеченные задачи не должны теряться при запуске из меню.
+        # [en] Checked tasks must survive a launch from the menu screen.
+        for key, _label, preset, _hint in TASK_PRESETS:
+            if _task_active_from_criteria(key, old_criteria):
+                criteria.update(preset)
         food = self.menu_inputs["min_food"].int_value(0)
         alive = self.menu_inputs["min_alive"].int_value(0)
         survive = self.menu_inputs["survive"].int_value(0)
@@ -740,6 +839,11 @@ class UniverseApp:
 
     def _read_constructor_inputs(self) -> Dict[str, Any]:
         criteria: Dict[str, Any] = {}
+        # [ru] Отмеченные задачи задают критерии, числовые поля их уточняют.
+        # [en] Checked tasks set the criteria; numeric fields refine them.
+        for key, _label, preset, _hint in TASK_PRESETS:
+            if self.task_states.get(key):
+                criteria.update(preset)
         food = self.constructor_inputs["min_food"].int_value(0)
         alive = self.constructor_inputs["min_alive"].int_value(0)
         survive = self.constructor_inputs["survive"].int_value(0)
@@ -752,6 +856,7 @@ class UniverseApp:
         if self.reach_goal and self.editor_goal is not None:
             criteria["reach_goal"] = True
         self._reconcile_object_counts()
+        self._warn_impossible_tasks(criteria)
         definition = definition_from_landscape(
             self.editor_landscape,
             self.editor_objects,
@@ -840,6 +945,16 @@ class UniverseApp:
         parts = []
         if criteria.get("min_food_collected"):
             parts.append(f"еда ≥ {criteria['min_food_collected']}")
+        if criteria.get("collect_all_food"):
+            parts.append("вся еда")
+        if criteria.get("min_prey_caught"):
+            parts.append(f"добыча ≥ {criteria['min_prey_caught']}")
+        if criteria.get("min_health"):
+            parts.append(f"здоровье ≥ {float(criteria['min_health']):g}")
+        if criteria.get("escape_predator"):
+            parts.append("убежать от хищника")
+        if criteria.get("min_explored_percent"):
+            parts.append(f"карта ≥ {float(criteria['min_explored_percent']):g}%")
         if criteria.get("min_alive"):
             parts.append(f"живых ≥ {criteria['min_alive']}")
         if criteria.get("survive_steps"):
@@ -849,6 +964,28 @@ class UniverseApp:
         if criteria.get("all_dead"):
             parts.append("все мертвы")
         return ", ".join(parts) or "без дополнительных условий"
+
+    def _warn_impossible_tasks(self, criteria: Dict[str, Any]) -> None:
+        """[ru] Предупредить, если отмеченная задача невыполнима на этой карте.
+        [en] Warn when a checked task cannot be completed on this map."""
+        counts = self._object_counts()
+        if criteria.get("collect_all_food") and counts.get("food", 0) == 0:
+            self.constructor_reconcile_warnings.append(
+                "задача «Собрать всю еду» невыполнима: на карте нет еды"
+            )
+        need_prey = int(criteria.get("min_prey_caught", 0) or 0)
+        if need_prey > 0 and counts.get("prey", 0) < need_prey:
+            self.constructor_reconcile_warnings.append(
+                "задача «Догнать добычу» невыполнима: добычи меньше нужного числа"
+            )
+        if criteria.get("escape_predator") and counts.get("predator", 0) == 0:
+            self.constructor_reconcile_warnings.append(
+                "задача «Убежать от хищника» невыполнима: на карте нет хищника"
+            )
+        if criteria.get("min_explored_percent") and not self._passable_cells():
+            self.constructor_reconcile_warnings.append(
+                "задача «Обойти всю карту» невыполнима: нет проходимых клеток"
+            )
 
     # ------------------------------------------------------------------- menus
     def _menu_buttons(self) -> List[Button]:
@@ -874,6 +1011,11 @@ class UniverseApp:
             Button(pygame.Rect(962, 530, 170, 30), "Разместить случайно", "constructor:random"),
             Button(pygame.Rect(1148, 530, 154, 30), "Бот случайно", "constructor:random_bot"),
             Button(pygame.Rect(962, 568, 170, 30), "Очистить объекты", "constructor:clear"),
+            Button(
+                pygame.Rect(1148, 568, 154, 30),
+                f"Задачи ({self._active_task_count()})",
+                "constructor:tasks",
+            ),
             Button(pygame.Rect(30, 812, 150, 36), "Сохранить", "constructor:save", kind="success"),
             Button(pygame.Rect(190, 812, 140, 36), "Загрузить", "constructor:load"),
             Button(pygame.Rect(340, 812, 160, 36), "Применить", "constructor:apply", kind="primary"),
@@ -1292,6 +1434,9 @@ class UniverseApp:
             self._sync_count_inputs()
             self._notify("Объекты удалены")
             return
+        if action == "constructor:tasks":
+            self._open_tasks_modal()
+            return
         if action == "goal:toggle":
             if self.editor_goal is None:
                 self.editor_goal = [
@@ -1392,6 +1537,32 @@ class UniverseApp:
         self.constructor_inputs["count_fire"].text = str(counts.get("fire", 0))
         self.constructor_inputs["count_prey"].text = str(counts.get("prey", 0))
         self.constructor_inputs["count_predator"].text = str(counts.get("predator", 0))
+
+    def _active_task_count(self) -> int:
+        return sum(1 for key, _label, _preset, _hint in TASK_PRESETS if self.task_states.get(key))
+
+    def _task_items(self) -> List[Dict[str, Any]]:
+        items: List[Dict[str, Any]] = []
+        for key, label, _preset, hint in TASK_PRESETS:
+            active = bool(self.task_states.get(key))
+            items.append(
+                {
+                    "name": label,
+                    "task_key": key,
+                    "checkbox": active,
+                    "subtitle": f"{hint} · {'отмечено' if active else 'не отмечено'}",
+                }
+            )
+        return items
+
+    def _open_tasks_modal(self) -> None:
+        self.modal.open(
+            "constructor_tasks",
+            "Задачи сценария",
+            self._task_items(),
+            "Клик по строке отмечает задачу: она станет условием победы. "
+            "Поля «еды / живых / выжить» дополняют список.",
+        )
 
     def _reconcile_object_counts(self) -> None:
         """[ru] Привести объекты на карте к количеству из полей «Еда», «Костёр»,
@@ -2088,6 +2259,59 @@ class UniverseApp:
             ]
         return [("Кликните объект или бота на сцене.", MUTED)]
 
+    def _sim_task_lines(self) -> List[Tuple[str, bool]]:
+        """[ru] Строки прогресса отмеченных задач для панели симуляции.
+        [en] Progress lines for the checked tasks shown in the simulation panel."""
+        if self.universe is None:
+            return []
+        criteria = self.universe.config.success_criteria or {}
+        metrics = self.universe.metrics()
+        lines: List[Tuple[str, bool]] = []
+        if criteria.get("min_food_collected"):
+            need = int(criteria["min_food_collected"])
+            got = int(metrics.get("food_collected", 0))
+            lines.append((f"еда ≥ {need}: {got}", got >= need))
+        if criteria.get("collect_all_food"):
+            total = int(metrics.get("initial_food", 0))
+            remain = int(metrics.get("food", 0))
+            lines.append(
+                (f"вся еда: {max(0, total - remain)}/{total}", total > 0 and remain == 0)
+            )
+        if criteria.get("min_prey_caught"):
+            need = int(criteria["min_prey_caught"])
+            got = int(metrics.get("prey_caught", 0))
+            lines.append((f"добыча ≥ {need}: {got}", got >= need))
+        if criteria.get("min_health"):
+            threshold = float(criteria["min_health"])
+            healths = [
+                float(getattr(bot, "health", 0.0))
+                for bot in self.universe.bots
+                if getattr(bot, "alive", False)
+            ]
+            lowest = min(healths) if healths else 0.0
+            lines.append(
+                (f"здоровье ≥ {threshold:g}: {lowest:.0f}", bool(healths) and lowest >= threshold)
+            )
+        if criteria.get("escape_predator"):
+            struck = bool(metrics.get("predator_struck"))
+            alive = int(metrics.get("alive", 0))
+            status = "получен удар" if struck else ("цел" if alive else "гибель")
+            lines.append((f"от хищника: {status}", not struck and alive > 0))
+        if criteria.get("min_explored_percent"):
+            need = float(criteria["min_explored_percent"])
+            got = float(metrics.get("explored_percent", 0.0))
+            lines.append((f"карта ≥ {need:g}%: {got:.0f}%", got >= need))
+        if criteria.get("min_alive"):
+            need = int(criteria["min_alive"])
+            alive = int(metrics.get("alive", 0))
+            lines.append((f"живых ≥ {need}: {alive}", alive >= need))
+        if criteria.get("survive_steps"):
+            need = int(criteria["survive_steps"])
+            step = int(metrics.get("step", 0))
+            alive = int(metrics.get("alive", 0))
+            lines.append((f"выжить {need}: {step}", step >= need and alive > 0))
+        return lines
+
     def _draw_right_panel(self, mouse: Tuple[int, int]) -> None:
         if self.universe is None:
             return
@@ -2128,6 +2352,20 @@ class UniverseApp:
             MUTED,
         )
         y += 26
+        task_lines = self._sim_task_lines()
+        if task_lines:
+            self._draw_text(self.surface, "Задачи", (x, y), self.fonts.h3, TEXT)
+            y += 21
+            for text, done in task_lines:
+                self._draw_text(
+                    self.surface,
+                    text,
+                    (x, y),
+                    self.fonts.tiny,
+                    SUCCESS if done else MUTED,
+                )
+                y += 17
+            y += 8
         if self.universe.config.task:
             self._draw_text(self.surface, "Задача", (x, y), self.fonts.h3, TEXT)
             y += 24
@@ -2216,6 +2454,12 @@ class UniverseApp:
             self._notify(message, 7.0 if self.constructor_reconcile_warnings else 4.0)
             self.modal.close()
             self.focus_input = None
+            return
+        if kind == "constructor_tasks":
+            key = str(item.get("task_key") or "")
+            if key:
+                self.task_states[key] = not self.task_states.get(key, False)
+            self._open_tasks_modal()
             return
         if kind == "bot":
             bot_id = str(item.get("bot_id") or "")
