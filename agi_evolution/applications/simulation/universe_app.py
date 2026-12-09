@@ -205,16 +205,26 @@ class TextInput:
     numeric: bool = False
     max_len: int = 160
     placeholder: str = ""
+    selection_start: Optional[int] = None
+    selection_end: Optional[int] = None
 
     def hit(self, pos: Tuple[int, int]) -> bool:
         return self.rect.collidepoint(pos)
+
+    def select_all(self) -> None:
+        self.selection_start = 0
+        self.selection_end = len(self.text)
 
     def handle_key(self, event: pygame.event.Event) -> None:
         if event.type != pygame.KEYDOWN:
             return
         if event.key == pygame.K_BACKSPACE:
             self.text = self.text[:-1]
+            self.selection_start = self.selection_end = None
             return
+        if self.selection_start is not None and self.selection_end is not None:
+            self.text = ""
+            self.selection_start = self.selection_end = None
         if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):
             return
         char = event.unicode or ""
@@ -277,6 +287,7 @@ class ModalState:
     message: str = ""
     scroll: int = 0
     visible: bool = False
+    input: Optional[TextInput] = None
     rect: pygame.Rect = field(default_factory=lambda: pygame.Rect(330, 130, 700, 590))
 
     def open(
@@ -285,12 +296,14 @@ class ModalState:
         title: str,
         items: Optional[List[Dict[str, Any]]] = None,
         message: str = "",
+        text_input: Optional[TextInput] = None,
     ) -> None:
         self.kind = kind
         self.title = title
         self.items = list(items or [])
         self.message = message
         self.scroll = 0
+        self.input = text_input
         self.visible = True
 
     def close(self) -> None:
@@ -298,10 +311,17 @@ class ModalState:
         self.items = []
         self.message = ""
         self.scroll = 0
+        self.input = None
 
     @property
     def close_rect(self) -> pygame.Rect:
         return pygame.Rect(self.rect.right - 44, self.rect.y + 10, 32, 30)
+
+    def input_rect(self) -> pygame.Rect:
+        return pygame.Rect(self.rect.x + 40, self.rect.y + 84, self.rect.width - 190, 34)
+
+    def confirm_rect(self) -> pygame.Rect:
+        return pygame.Rect(self.rect.right - 140, self.rect.y + 84, 110, 34)
 
     def row_rect(self, index: int) -> pygame.Rect:
         return pygame.Rect(
@@ -330,6 +350,12 @@ class ModalState:
             if event.key in (pygame.K_UP, pygame.K_PAGEUP):
                 self.scroll = max(0, self.scroll - 1)
                 return True, None
+            if self.input is not None and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.close()
+                return True, {"modal_confirm": True}
+            if self.input is not None:
+                self.input.handle_key(event)
+                return True, None
             return True, None
         if event.type == pygame.MOUSEWHEEL:
             self.scroll = max(
@@ -341,6 +367,9 @@ class ModalState:
             if self.close_rect.collidepoint(event.pos):
                 self.close()
                 return True, None
+            if self.input is not None and self.confirm_rect().collidepoint(event.pos):
+                self.close()
+                return True, {"modal_confirm": True}
             for visible_index in range(self.visible_rows()):
                 index = self.scroll + visible_index
                 if index >= len(self.items):
@@ -370,15 +399,26 @@ class ModalState:
         pygame.draw.rect(surface, PANEL_3, self.close_rect, border_radius=5)
         surface.blit(close, close.get_rect(center=self.close_rect.center))
 
+        if self.input is not None:
+            self.input.rect = self.input_rect()
+            self.input.draw(surface, fonts, self.input.hit(mouse), mouse)
+            button = self.confirm_rect()
+            hovered = button.collidepoint(mouse)
+            pygame.draw.rect(surface, SUCCESS if hovered else (43, 108, 68), button, border_radius=6)
+            pygame.draw.rect(surface, ACCENT if hovered else BORDER, button, 1, border_radius=6)
+            rendered = fonts.button.render("Сохранить", True, WHITE)
+            surface.blit(rendered, rendered.get_rect(center=button.center))
+
         if not self.items:
             if self.message:
+                offset = 130 if self.input is not None else 90
                 for index, line in enumerate(
-                    wrap_text(self.message, fonts.body, self.rect.width - 50)
+                    wrap_text(self.message, fonts.small, self.rect.width - 50)
                 ):
-                    rendered = fonts.body.render(line, True, MUTED)
+                    rendered = fonts.small.render(line, True, MUTED)
                     surface.blit(
                         rendered,
-                        (self.rect.x + 24, self.rect.y + 90 + index * 24),
+                        (self.rect.x + 24, self.rect.y + offset + index * 22),
                     )
             return
 
@@ -1014,9 +1054,18 @@ class UniverseApp:
                 self.running = False
                 return
             if self.modal.visible:
+                if self.modal.input is not None and event.type == pygame.MOUSEBUTTONDOWN:
+                    self.focus_input = (
+                        self.modal.input if self.modal.input.hit(event.pos) else None
+                    )
+                modal_input = self.modal.input
                 consumed, item = self.modal.handle_event(event)
+                if consumed and item is not None and modal_input is not None:
+                    item["modal_text"] = modal_input.text
                 if item is not None:
                     self._modal_selected(item)
+                if not self.modal.visible and self.focus_input is modal_input:
+                    self.focus_input = None
                 if consumed:
                     continue
                 return
@@ -1201,6 +1250,29 @@ class UniverseApp:
                         self._constructor_place(*cell)
             return
 
+    def _open_save_name_modal(self) -> None:
+        """[ru] Окно ввода названия перед сохранением сценария.
+        [en] Scenario name input dialog shown before saving."""
+        current = str(self.constructor_inputs["name"].text or "").strip()
+        text_input = TextInput(
+            self.modal.input_rect(),
+            text=current or "Новый сценарий",
+            max_len=80,
+            placeholder="например: Лесная охота",
+        )
+        text_input.select_all()
+        self.modal.open(
+            "scenario_save_name",
+            "Название сценария",
+            message=(
+                "Введите название и нажмите «Сохранить» или Enter. "
+                "По этому названию сценарий найдётся в списке сохранённых.\n\n"
+                "Enter — сохранить, Esc — отмена."
+            ),
+            text_input=text_input,
+        )
+        self.focus_input = text_input
+
     def _constructor_action(self, action: str) -> None:
         if action.startswith("tool:"):
             self.editor_tool = action[5:]
@@ -1231,22 +1303,7 @@ class UniverseApp:
                 self.reach_goal = not self.reach_goal
             return
         if action == "constructor:save":
-            name = self.constructor_inputs["name"].text.strip()
-            if not name:
-                self._notify(
-                    "Укажите название сценария — по нему вы найдёте его в списке.",
-                    7.0,
-                )
-                self.focus_input = self.constructor_inputs["name"]
-                return
-            definition = self._read_constructor_inputs()
-            saved = self.scenario_store.save(definition)
-            self.definition = saved
-            self._fill_constructor_inputs()
-            message = f"Сценарий сохранён: {saved['name']}"
-            for warning in self.constructor_reconcile_warnings:
-                message += f" · {warning}"
-            self._notify(message, 7.0 if self.constructor_reconcile_warnings else 4.0)
+            self._open_save_name_modal()
             return
         if action == "constructor:load":
             items = self.scenario_store.list()
@@ -1903,7 +1960,7 @@ class UniverseApp:
         )
         self._draw_text(
             self.surface,
-            'Сохраняется под именем из поля "Название сценария"',
+            "При сохранении откроется окно названия сценария",
             (664, 822),
             self.fonts.tiny,
             MUTED,
@@ -2132,6 +2189,34 @@ class UniverseApp:
     # ------------------------------------------------------------------ modal
     def _modal_selected(self, item: Dict[str, Any]) -> None:
         kind = self.modal.kind
+        if kind == "scenario_save_name" and item.get("modal_confirm"):
+            name = str(item.get("modal_text") or "").strip()
+            if not name:
+                self.modal.open(
+                    "scenario_save_name",
+                    "Название сценария",
+                    message=(
+                        "Название не может быть пустым — по нему вы найдёте "
+                        "сценарий в списке.\n\nEnter — сохранить, Esc — отмена."
+                    ),
+                    text_input=TextInput(
+                        self.modal.input_rect(), max_len=80, placeholder="например: Лесная охота"
+                    ),
+                )
+                self.focus_input = self.modal.input
+                return
+            self.constructor_inputs["name"].text = name
+            definition = self._read_constructor_inputs()
+            saved = self.scenario_store.save(definition)
+            self.definition = saved
+            self._fill_constructor_inputs()
+            message = f"Сценарий сохранён: {saved['name']}"
+            for warning in self.constructor_reconcile_warnings:
+                message += f" · {warning}"
+            self._notify(message, 7.0 if self.constructor_reconcile_warnings else 4.0)
+            self.modal.close()
+            self.focus_input = None
+            return
         if kind == "bot":
             bot_id = str(item.get("bot_id") or "")
             try:

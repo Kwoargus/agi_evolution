@@ -14,6 +14,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Optional
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -148,22 +149,45 @@ class UniverseAppTests(unittest.TestCase):
                     f"constructor input {name} overlaps {button.action}",
                 )
 
-    def test_constructor_save_requires_name(self) -> None:
+    def _confirm_save_modal(self, name: Optional[str]) -> None:
+        """[ru] Подтвердить модальное окно сохранения через Enter (как в цикле событий).
+        [en] Confirm the save-name modal via Enter (emulating the event loop path)."""
+        app = self.app
+        if app.modal.input is not None and name is not None:
+            app.modal.input.text = name
+        event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, unicode="\r")
+        modal_input = app.modal.input
+        consumed, item = app.modal.handle_event(event)
+        if consumed and item is not None and modal_input is not None:
+            item["modal_text"] = modal_input.text
+        if item is not None:
+            app._modal_selected(item)
+
+    def test_constructor_save_name_modal(self) -> None:
         app = self.app
         app.open_constructor(default_definition(mode="training"))
-        app.constructor_inputs["name"].text = ""
         app._constructor_action("constructor:save")
-        self.assertEqual(app.scenario_store.list(), [])
-        self.assertIn("название", app.message.lower())
-        self.assertIs(app.focus_input, app.constructor_inputs["name"])
+        self.assertTrue(app.modal.visible)
+        self.assertEqual(app.modal.kind, "scenario_save_name")
+        self.assertIsNotNone(app.modal.input)
+        self.assertIs(app.focus_input, app.modal.input)
+        self.assertEqual(app.modal.input.text, "Новый сценарий")
 
-        app.constructor_inputs["name"].text = "Лесная охота"
-        app._constructor_action("constructor:save")
+        self._confirm_save_modal("")
+        self.assertEqual(app.scenario_store.list(), [])
+        self.assertTrue(app.modal.visible)
+        self.assertIn("пустым", app.modal.message)
+
+        self._confirm_save_modal("Лесная охота")
+        self.assertFalse(app.modal.visible)
         summaries = app.scenario_store.list()
         self.assertEqual(len(summaries), 1)
         self.assertEqual(summaries[0]["name"], "Лесная охота")
+        self.assertEqual(app.constructor_inputs["name"].text, "Лесная охота")
         self.assertIn("сохранён", app._scenario_summary(summaries[0]))
         self.assertIn(summaries[0]["scenario_id"][:8], app._scenario_summary(summaries[0]))
+
+        app._draw()
 
     def test_constructor_count_fields_place_and_remove_objects(self) -> None:
         app = self.app
@@ -228,6 +252,8 @@ class UniverseAppTests(unittest.TestCase):
         app._constructor_action("constructor:random")
         self.assertGreaterEqual(len(app.editor_objects), 4)
         app._constructor_action("constructor:save")
+        self.assertTrue(app.modal.visible)
+        self._confirm_save_modal("Проверка")
         self.assertEqual(len(app.scenario_store.list()), 1)
         app._constructor_action("constructor:apply")
         self.assertEqual(app.screen, "menu")
