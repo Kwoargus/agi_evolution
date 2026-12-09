@@ -1,0 +1,198 @@
+# tests/test_universe_app.py
+"""
+[ru] Тесты адаптера pygame: хранилища сценариев/ботов и безоконный прогон UI.
+[en] Tests for the pygame adapter: scenario/bot stores and a headless UI run.
+
+The module forces SDL's dummy video driver before importing pygame, so no real
+window is opened in CI. The application still exercises real widgets, layout and
+engine commands.
+"""
+
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+
+import pygame  # noqa: E402
+
+from agi_evolution.applications.simulation.bot_store import BotStore  # noqa: E402
+from agi_evolution.applications.simulation.scenario_runtime import build_universe  # noqa: E402
+from agi_evolution.applications.simulation.scenario_store import (  # noqa: E402
+    ScenarioStore,
+    default_definition,
+    definition_from_landscape,
+)
+from agi_evolution.applications.simulation.universe_app import UniverseApp  # noqa: E402
+from agi_evolution.environment import Landscape, make_object  # noqa: E402
+
+
+class ScenarioStoreTests(unittest.TestCase):
+    def test_roundtrip_save_load_list_delete(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = ScenarioStore(Path(tmp))
+            landscape = Landscape.default(12, 10)
+            landscape.set_terrain(-3, 2, "forest")
+            objects = [
+                make_object("food", x=1, z=1).to_dict(),
+                make_object("predator", x=4, z=-2).to_dict(),
+            ]
+            definition = definition_from_landscape(
+                landscape,
+                objects,
+                name="Лесная задача",
+                mode="test",
+                task="собрать еду",
+                max_steps=64,
+                success_criteria={"min_food_collected": 2},
+                bot_start={"x": 0.0, "z": 0.0, "heading": 1},
+                goal=[5.0, -4.0],
+                seed=7,
+            )
+            saved = store.save(definition)
+            self.assertEqual(saved["name"], "Лесная задача")
+            self.assertEqual(saved["mode"], "test")
+
+            summaries = store.list()
+            self.assertEqual(len(summaries), 1)
+            self.assertEqual(summaries[0]["objects"], 2)
+            self.assertEqual(summaries[0]["landscape"], (12, 10))
+
+            loaded = store.load(saved["scenario_id"])
+            self.assertEqual(loaded["task"], "собрать еду")
+            self.assertEqual(loaded["goal"], [5.0, -4.0])
+            self.assertEqual(loaded["bot_start"]["heading"], 1)
+            self.assertEqual(loaded["landscape"]["width"], 12)
+            self.assertTrue(store.delete(saved["scenario_id"]))
+            self.assertEqual(store.list(), [])
+
+    def test_normalize_rejects_wrong_mode_and_goal_shape(self) -> None:
+        data = default_definition(mode="nonsense")
+        data["goal"] = {"x": 3, "z": 4}
+        data["max_steps"] = 0
+        store = ScenarioStore(Path(tempfile.mkdtemp()))
+        normalized = store.save(data)
+        self.assertEqual(normalized["mode"], "training")
+        self.assertEqual(normalized["goal"], [3.0, 4.0])
+        self.assertGreaterEqual(normalized["max_steps"], 1)
+
+
+class BotStoreTests(unittest.TestCase):
+    def test_create_save_load(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = BotStore(Path(tmp))
+            bot = store.create_new(seed=11)
+            bot.body.food_reserve = 2
+            bot.body.food_collected = 3
+            bot.step_index = 9
+            store.save(bot)
+
+            summaries = store.list()
+            self.assertEqual(len(summaries), 1)
+            self.assertEqual(summaries[0]["bot_id"], bot.bot_id)
+
+            loaded = store.load(bot.bot_id)
+            self.assertEqual(loaded.bot_id, bot.bot_id)
+            self.assertEqual(loaded.full_name, bot.full_name)
+            self.assertEqual(loaded.food_reserve, 2)
+            self.assertEqual(loaded.body.food_collected, 3)
+            self.assertEqual(loaded.step_index, 9)
+
+
+class ScenarioRuntimeTests(unittest.TestCase):
+    def test_build_universe_places_objects_and_bot(self) -> None:
+        definition = default_definition(width=10, height=8, mode="demo")
+        definition["objects"] = [
+            make_object("food", x=-2, z=1).to_dict(),
+            make_object("fire", x=3, z=-1).to_dict(),
+        ]
+        definition["bot_start"] = {"x": 0.0, "z": 0.0, "heading": 2}
+        bot = BotStore.create_new(seed=3)
+        universe = build_universe(definition, bot)
+        self.assertEqual(len(universe.objects), 2)
+        self.assertEqual(len(universe.bots), 1)
+        self.assertTrue(universe.landscape.is_passable(bot.x, bot.z))
+        self.assertLessEqual(abs(bot.x) + abs(bot.z), 4)
+        self.assertEqual(bot.body.dir_index, 2)
+        self.assertEqual(universe.config.mode, "demo")
+
+
+class UniverseAppTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.app = UniverseApp()
+        self.app.bot_store.directory = self.tmp / "bots"
+        self.app.scenario_store.directory = self.tmp / "scenarios"
+
+    def tearDown(self) -> None:
+        pygame.quit()
+        self._tmp.cleanup()
+
+    def test_widgets_do_not_overlap_buttons(self) -> None:
+        for name, widget in self.app.menu_inputs.items():
+            for button in self.app._menu_buttons():
+                self.assertFalse(
+                    widget.rect.colliderect(button.rect),
+                    f"menu input {name} overlaps {button.action}",
+                )
+        self.app.open_constructor(default_definition(mode="training"))
+        for name, widget in self.app.constructor_inputs.items():
+            for button in self.app._constructor_buttons():
+                self.assertFalse(
+                    widget.rect.colliderect(button.rect),
+                    f"constructor input {name} overlaps {button.action}",
+                )
+
+    def test_headless_menu_constructor_and_simulation(self) -> None:
+        app = self.app
+        app._menu_action("mode:demo")
+        app._menu_action("bot:new")
+        app._menu_action("bot:save")
+        self.assertEqual(len(app.bot_store.list()), 1)
+
+        app._menu_action("scenario:new")
+        app._draw()
+        self.assertEqual(app.screen, "constructor")
+        app.constructor_inputs["name"].text = "Проверка"
+        app.constructor_inputs["width"].text = "14"
+        app.constructor_inputs["height"].text = "12"
+        app._constructor_action("constructor:resize")
+        app.constructor_inputs["count_food"].text = "4"
+        app.constructor_inputs["count_fire"].text = "1"
+        app.constructor_inputs["count_prey"].text = "1"
+        app.constructor_inputs["count_predator"].text = "0"
+        app._constructor_action("constructor:random")
+        self.assertGreaterEqual(len(app.editor_objects), 4)
+        app._constructor_action("constructor:save")
+        self.assertEqual(len(app.scenario_store.list()), 1)
+        app._constructor_action("constructor:apply")
+        self.assertEqual(app.screen, "menu")
+        app._draw()
+
+        app._start_simulation()
+        self.assertEqual(app.screen, "simulation")
+        self.assertIsNotNone(app.universe)
+        for _ in range(3):
+            if app.universe.state == "running":
+                app.universe.execute("step")
+        app.selected_sim_id = app.sim_bot.bot_id
+        app.selected_sim_type = "bot"
+        for window in app.log_windows.values():
+            window.visible = True
+        app._sim_action("sim:yaw_left")
+        app._sim_action("sim:zoom_in")
+        app._draw()
+        app._sim_action("sim:restart")
+        self.assertEqual(app.universe.step_index, 0)
+        app._leave_simulation()
+        self.assertEqual(app.screen, "menu")
+        app._draw()
+
+
+if __name__ == "__main__":
+    unittest.main()

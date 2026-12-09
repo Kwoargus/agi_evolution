@@ -1,0 +1,2813 @@
+# core/emotions/emotion_base.py
+import uuid
+from typing import List, Dict, Optional, Tuple, Any, Union
+from dataclasses import dataclass, field  # <-- ДОБАВЛЯЕМ field
+from typing import Optional, Dict, Any
+import numpy as np
+from enum import Enum
+import time
+
+class EmotionType(Enum):
+    """[ru] Базовые типы эмоций."""
+    """[en] Basic types of emotions."""
+    JOY = "joy"  # Радость
+    SADNESS = "sadness"  # Печаль
+    ANGER = "anger"  # Гнев
+    FEAR = "fear"  # Страх
+    SURPRISE = "surprise"  # Удивление
+    DISGUST = "disgust"  # Отвращение
+    TRUST = "trust"  # Доверие
+    ANTICIPATION = "anticipation"  # Ожидание
+
+    # [ru] Составные эмоции
+    # [en] Compound emotions
+    LOVE = "love"  # Радость + Доверие
+    OPTIMISM = "optimism"  # Радость + Ожидание
+    AWE = "awe"  # Страх + Удивление
+    CONTEMPT = "contempt"  # Гнев + Отвращение
+
+    # [ru] Сложные эмоции
+    # [en] Complex emotions
+    RESENTMENT = "resentment"  # Обида
+    HATRED = "hatred"  # Ненависть
+    GUILT = "guilt"  # Вина
+    SHAME = "shame"  # Стыд
+    EMPATHY = "empathy"  # Эмпатия
+
+
+@dataclass
+class EmotionalResponse:
+    """
+    [ru] Эмоциональная реакция с UUID.
+    [en] Emotional reaction with UUID.
+    """
+    id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    emotion_type: EmotionType = EmotionType.TRUST
+    intensity: float = 0.3
+    valence: float = 0.0
+    arousal: float = 0.0
+    context: Dict[str, Any] = field(default_factory=dict)
+    source: str = "inherited"  # 'inherited', 'learned', 'generated'
+    embedding: Optional[np.ndarray] = None
+    trigger_event_id: Optional[str] = None
+    chain_id: Optional[str] = None
+
+    def __post_init__(self):
+        if self.embedding is None:
+            self.embedding = np.zeros(64)
+
+    def to_dict(self) -> Dict:
+        """[ru] Преобразует в словарь для БД."""
+        """[en] Converts to a dictionary for the database."""
+        return {
+            'id': self.id,
+            'emotion_type': self.emotion_type.value,
+            'intensity': self.intensity,
+            'valence': self.valence,
+            'arousal': self.arousal,
+            'context': self.context,
+            'source': self.source,
+            'embedding': self.embedding.tolist() if hasattr(self.embedding, 'tolist') else self.embedding,
+            'trigger_event_id': self.trigger_event_id,
+            'chain_id': self.chain_id
+        }
+
+
+@dataclass
+class EmotionalEvent:
+    """
+    [ru] Событие, вызывающее эмоциональную реакцию.
+    [en] An event that evokes an emotional response.
+    """
+    id: str
+    description: str
+    timestamp: float
+    context: Dict[str, any]
+    participants: List[str]
+
+    # [ru] Векторное представление события
+    # [en] Vector representation of an event
+    embedding: np.ndarray  # 128-dim
+
+
+@dataclass
+class EmotionalResponse:
+    """
+
+    [ru] Эмоциональная реакция (ЭР).
+    [en] Emotional reaction (ER).
+    """
+    emotion_type: EmotionType
+    intensity: float  # 0.0 - 1.0
+    valence: float  # -1.0 (негативная) до +1.0 (позитивная)
+    arousal: float  # 0.0 (спокойная) до 1.0 (возбужденная)
+
+
+    # [ru] Векторное представление эмоциональной реакции
+    # [en] Vector representation of emotional response
+
+    embedding: np.ndarray  # 64-dim
+
+
+    # [ru] Причина возникновения
+    # [en] Cause of occurrence
+    trigger_event_id: Optional[str] = None
+    trigger_emotion_id: Optional[str] = None
+
+
+    # [ru] Цепочка предшествующих эмоциональных реакцйи
+    # [en] Chain of preceding emotional reactions
+    chain_id: Optional[str] = None
+
+
+@dataclass
+class MentalModel:
+    """
+    [ru] Ментальная модель объекта/ситуации/процесса. ЕДИНЫЙ КЛАСС для всей системы.
+    [en] Mental model of an object/situation/process. A SINGLE CLASS for the entire system.
+    """
+    id: str
+    name: str
+    type: str  # 'object', 'situation', 'process', 'social'
+
+
+    # [ru] Векторное представление модели
+    # [en] Vector representation of the model
+    embedding: np.ndarray  # 256-dim
+
+
+    # [ru] Атрибуты модели
+    # [en] Model attributes
+    attributes: Dict[str, float]
+
+
+    # [ru] Связи с другими моделями
+    # [en] Links to other models
+    related_models: List[str]
+
+
+    # [ru] Прогностические свойства
+    # [en] Prognostic properties
+    predictions: List[Dict[str, any]]
+
+
+    # [ru] Метаданные
+    # [en] Metadata
+    metadata: Dict[str, Any] = field(default_factory=dict)
+    created_at: float = field(default_factory=time.time)
+
+
+
+# core/emotions/emotion_engine.py
+import numpy as np
+from typing import List, Dict, Optional, Tuple
+from core.emotions.emotion_base import EmotionalEvent, EmotionalResponse, EmotionType
+from core.emotions.emotion_graph import EmotionGraph
+
+
+class EmotionEngine:
+    """
+    [ru] Движок эмоциональных реакций.
+    Основные функции:
+    1. Распознавание эмоций по событиям
+    2. Генерация цепочек эмоций
+    3. Трассировка причин ЭР
+    4. Прогнозирование развития эмоциональных состояний
+
+    [en] Emotional Response Engine.
+    Main functions:
+    1. Recognizing emotions from events
+    2. Generating emotion chains
+    3. Tracing the causes of emotional reactions
+    4. Predicting the development of emotional states
+    """
+
+    def __init__(self):
+        self.graph = EmotionGraph()
+        self._initialize_base_emotions()
+        self._initialize_base_links()
+
+        # [ru] Обучаем связи событие→эмоция
+        # [en] Teaching the event→emotion connection
+        self.train_event_emotion_links()  # <-- ДОБАВЬТЕ ЭТУ СТРОКУ
+
+        # [ru] Кэш для быстрого поиска
+        # [en] Cache for fast searching
+        self._embedding_cache = {}
+
+        print("Движок эмоциональных реакций инициализирован")
+
+    def _initialize_base_emotions(self):
+        """
+        [ru] Инициализирует базовые эмоции.
+        [en] Initializes basic emotions.
+        """
+        # [ru] Определяем словарь базовых эмоций
+        # [en] Defining the vocabulary of basic emotions
+        base_emotions = {
+            EmotionType.JOY: (1.0, 0.8, 0.6),  # (valence, arousal, intensity)
+            EmotionType.SADNESS: (-0.8, -0.5, 0.6),
+            EmotionType.ANGER: (-0.7, 0.9, 0.8),
+            EmotionType.FEAR: (-0.9, 0.7, 0.9),
+            EmotionType.SURPRISE: (0.3, 0.8, 0.5),
+            EmotionType.DISGUST: (-0.6, 0.1, 0.4),
+            EmotionType.TRUST: (0.6, -0.2, 0.3),
+            EmotionType.ANTICIPATION: (0.4, 0.5, 0.4),
+        }
+
+        for emotion_type, (valence, arousal, intensity) in base_emotions.items():
+            emotion = EmotionalResponse(
+                emotion_type=emotion_type,
+                intensity=intensity,
+                valence=valence,
+                arousal=arousal,
+                embedding=self._emotion_to_embedding(emotion_type, valence, arousal)
+            )
+            self.graph.add_emotion(emotion)
+
+    def _initialize_base_links(self):
+        """
+        [ru] Инициализирует базовые связи между эмоциями.
+        [en] Initializes basic connections between emotions.
+        """
+        # [ru] Типичные цепочки эмоций
+        # [en] Typical chains of emotions
+        emotion_chains = [
+            (EmotionType.ANTICIPATION, EmotionType.JOY),  # Ожидание → Радость
+            (EmotionType.JOY, EmotionType.TRUST),  # Радость → Доверие
+            (EmotionType.ANGER, EmotionType.DISGUST),  # Гнев → Отвращение
+            (EmotionType.FEAR, EmotionType.SURPRISE),  # Страх → Удивление
+            (EmotionType.SADNESS, EmotionType.TRUST),  # Печаль → Доверие
+            (EmotionType.SURPRISE, EmotionType.JOY),  # Удивление → Радость
+        ]
+
+        for em1, em2 in emotion_chains:
+            self.graph.add_emotion_chain(em1, em2, weight=0.7)
+
+    def process_event(self, event: EmotionalEvent) -> List[EmotionalResponse]:
+        """
+
+        [ru] Обрабатывает событие и возвращает эмоциональные реакции
+        [en] Processes an event and returns emotional responses
+        """
+        responses = []
+
+        # ============================================================
+        # [ru] 1. СНАЧАЛА ИЩЕМ ПРЯМЫЕ СВЯЗИ ПО ID СОБЫТИЯ
+        # [en] 1. FIRST, WE LOOK FOR DIRECT CONNECTIONS BY EVENT ID
+        # ============================================================
+        # [ru] Проверяем, есть ли прямые связи для этого события
+        # [en] We check if there are direct links for this event
+        event_links = self.graph.get_event_emotion_links(event.id)
+
+        if event_links:
+            # [ru] Используем прямые связи
+            # [en] We use direct connections
+            for link in event_links:
+                emotion_type = EmotionType(link.target_id)
+                emotion_data = self.graph.emotions.get(link.target_id)
+
+                if emotion_data:
+                    # [ru] Интенсивность зависит от вероятности связи
+                    # [en] The intensity depends on the probability of the connection
+                    intensity = link.probability * emotion_data.intensity * link.intensity_factor
+
+                    response = EmotionalResponse(
+                        emotion_type=emotion_type,
+                        intensity=min(1.0, intensity),
+                        valence=emotion_data.valence,
+                        arousal=emotion_data.arousal,
+                        trigger_event_id=event.id,
+                        embedding=emotion_data.embedding * intensity
+                    )
+                    responses.append(response)
+
+        # ============================================================
+        # [ru] 2. ЕСЛИ НЕТ ПРЯМЫХ СВЯЗЕЙ - ИЩЕМ ПО ПОХОЖИМ СОБЫТИЯМ
+        # [en] 2. IF THERE ARE NO DIRECT CONNECTIONS, WE SEARCH FOR SIMILAR EVENTS
+        # ============================================================
+        if not responses:
+            similar_events = self.graph.get_similar_events(event.embedding, top_k=5)
+
+            for event_id, similarity in similar_events:
+                if similarity < 0.5:
+                    continue
+
+                # [ru] Ищем связи для похожего события
+                # [en] Looking for connections for a similar event
+                similar_links = self.graph.get_event_emotion_links(event_id)
+                for link in similar_links:
+                    emotion_type = EmotionType(link.target_id)
+                    emotion_data = self.graph.emotions.get(link.target_id)
+
+                    if emotion_data:
+                        intensity = similarity * link.probability * emotion_data.intensity * link.intensity_factor
+
+                        response = EmotionalResponse(
+                            emotion_type=emotion_type,
+                            intensity=min(1.0, intensity),
+                            valence=emotion_data.valence,
+                            arousal=emotion_data.arousal,
+                            trigger_event_id=event_id,
+                            embedding=emotion_data.embedding * intensity
+                        )
+                        responses.append(response)
+
+        # ============================================================
+        # [ru] 3. ЕСЛИ НЕТ РЕАКЦИЙ - ВОЗВРАЩАЕМ НЕЙТРАЛЬНУЮ
+        # [en] 3. IF THERE IS NO REACTION - RETURN TO NEUTRAL
+        # ============================================================
+        if not responses:
+            neutral = EmotionalResponse(
+                emotion_type=EmotionType.TRUST,
+                intensity=0.1,
+                valence=0.0,
+                arousal=0.0,
+                trigger_event_id=event.id,
+                embedding=np.zeros(64)
+            )
+            responses.append(neutral)
+
+        return responses
+
+
+    def trace_response_chain(self, response: EmotionalResponse) -> List[Dict]:
+        """
+        [ru] Трассирует цепочку эмоций, приведших к данной реакции.
+        [en] Traces the chain of emotions that led to a given reaction.
+        Returns:
+        [ru]    Список шагов: событие → эмоция → событие → ...
+        [en]    List of steps: event → emotion → event → ...
+        """
+        chain = []
+
+        # [ru] Идем назад по графу
+        # [en] Let's go back along the graph
+        current_event = response.trigger_event_id
+        current_emotion = response.emotion_type
+
+        chain.append({
+            'type': 'emotion',
+            'data': current_emotion.value,
+            'intensity': response.intensity
+        })
+
+        # [ru] Трассируем причину эмоции (событие)
+        # [en] Tracing the cause of the emotion (event)
+        if current_event:
+            # [ru] Получаем событие из графа
+            # [en] We receive an event from the graph
+            event_obj = self.graph.events.get(current_event)
+            if event_obj:
+                if hasattr(event_obj, 'description'):
+                    event_description = event_obj.description
+                else:
+                    event_description = str(event_obj)
+            else:
+                event_description = f"Событие {current_event}"
+
+            chain.append({
+                'type': 'event',
+                'data': event_description,
+                'id': current_event
+            })
+
+            # [ru] Трассируем причины события
+            # [en] Tracing the causes of an event
+            event_chain = self.graph.trace_event_chain(current_event)
+            for ec in event_chain:
+                for event_id in ec:
+                    event_obj = self.graph.events.get(event_id)
+                    if event_obj:
+                        if hasattr(event_obj, 'description'):
+                            event_description = event_obj.description
+                        else:
+                            event_description = str(event_obj)
+                    else:
+                        event_description = f"Событие {event_id}"
+
+                    chain.append({
+                        'type': 'event_cause',
+                        'data': event_description,
+                        'id': event_id
+                    })
+
+        return chain
+
+    def predict_emotion_chain(self, emotion_type: EmotionType,
+                              max_depth: int = 5) -> List[List[str]]:
+        """
+        [ru] Предсказывает развитие эмоциональной цепочки.
+        [en] Predicts the development of an emotional chain.
+        Args:
+            emotion_type: [ru] Начальная эмоция [en] Initial emotion
+            max_depth: [ru] Максимальная глубина прогноза [en] Maximum forecast depth
+        Returns:
+            [ru] Список возможных цепочек эмоций
+            [en] List of possible chains of emotions
+        """
+        return self.graph.get_emotion_chain(emotion_type, max_depth)
+
+    def _emotion_to_embedding(self, emotion_type: EmotionType,
+                              valence: float, arousal: float) -> np.ndarray:
+        """
+        [ru]Преобразует эмоцию в векторное представление.
+        [en] Converts emotion into vector representation.
+        """
+        # [ru] Базовый вектор из 64 компонент
+        # [en] Basic vector of 64 components
+        embedding = np.zeros(64)
+
+        # [ru] Кодируем тип эмоции (one-hot)
+        # [en] Encoding the type of emotion (one-hot)
+        emotion_idx = list(EmotionType).index(emotion_type)
+        embedding[emotion_idx % 8] = 1.0
+
+        # [ru] Добавляем валентность и возбуждение
+        # [en] Adding valence and arousal
+        embedding[8:12] = [valence, arousal,
+                           (valence + arousal) / 2,
+                           abs(valence - arousal)]
+
+        # [ru] Добавляем случайный шум для разнообразия
+        # [en] Adding random noise for variety
+        embedding[12:] = np.random.randn(52) * 0.1
+
+        # [ru] Нормализуем
+        # [en] Let's normalize
+        norm = np.linalg.norm(embedding) + 1e-8
+        return embedding / norm
+
+    def get_current_state(self) -> Dict:
+        """
+        [ru] Возвращает текущее эмоциональное состояние.
+        [en] Returns the current emotional state.
+        """
+        return {
+            'active_emotions': [e.emotion_type.value for e in self.graph.emotions.values()],
+            'graph_stats': {
+                'events': len(self.graph.events),
+                'emotions': len(self.graph.emotions),
+                'event_edges': len(self.graph.event_graph.edges),
+                'emotion_edges': len(self.graph.emotion_graph.edges)
+            }
+        }
+
+    def train_event_emotion_links(self):
+        """
+        [ru] Обучает систему связывать события с эмоциями. Создает реалистичные связи между типами событий и эмоциональными реакциями.
+        [en] Trains the system to associate events with emotions. Creates realistic connections between event types and emotional responses.
+        """
+        print("[ru] Обучение связей событие→эмоция...")
+        print("[en] Learning event→emotion connections...")
+
+        # [ru]  Связи: событие → эмоция
+        # [en]  Relationships: event → emotion
+        event_emotion_pairs = [
+            # [ru] Опасность → Страх
+            # [en] Danger → Fear
+            ('danger', EmotionType.FEAR, 0.9, 1.2),
+            ('threat', EmotionType.FEAR, 0.8, 1.1),
+            ('predator', EmotionType.FEAR, 0.9, 1.3),
+
+            # [ru] Успех → Радость
+            # [en] Success → Joy
+            ('success', EmotionType.JOY, 0.8, 1.1),
+            ('achievement', EmotionType.JOY, 0.7, 1.0),
+            ('victory', EmotionType.JOY, 0.9, 1.2),
+
+            # [ru] Неудача → Печаль
+            # [en] Failure → Sadness
+            ('failure', EmotionType.SADNESS, 0.7, 1.0),
+            ('loss', EmotionType.SADNESS, 0.8, 1.1),
+            ('defeat', EmotionType.SADNESS, 0.7, 1.0),
+
+            # [ru] Несправедливость → Гнев
+            # [en] Injustice → Anger
+            ('injustice', EmotionType.ANGER, 0.8, 1.2),
+            ('betrayal', EmotionType.ANGER, 0.9, 1.3),
+            ('offense', EmotionType.ANGER, 0.7, 1.1),
+
+            # [ru] Неожиданность → Удивление
+            # [en] Unexpectedness → Surprise
+            ('surprise', EmotionType.SURPRISE, 0.7, 1.0),
+            ('unexpected', EmotionType.SURPRISE, 0.6, 0.9),
+            ('shock', EmotionType.SURPRISE, 0.8, 1.1),
+
+            # [ru] Любовь → Любовь
+            # [en] Love → Love
+            ('love', EmotionType.LOVE, 0.8, 1.1),
+            ('care', EmotionType.LOVE, 0.7, 1.0),
+            ('affection', EmotionType.LOVE, 0.8, 1.2),
+
+            # [ru] Предательство → Обида
+            # [en] Betrayal → Resentment
+            ('betrayal', EmotionType.RESENTMENT, 0.8, 1.2),
+            ('deception', EmotionType.RESENTMENT, 0.7, 1.1),
+            ('lie', EmotionType.RESENTMENT, 0.7, 1.0),
+
+            # Угроза → Страх
+            # [ru]
+            # [en]
+            ('danger', EmotionType.FEAR, 0.9, 1.2),
+            ('risk', EmotionType.FEAR, 0.7, 1.0),
+
+            # [ru] Достижение → Гордость
+            # [en] Achievement → Pride
+            ('achievement', EmotionType.JOY, 0.7, 1.0),
+            ('milestone', EmotionType.JOY, 0.8, 1.1),
+
+            # [ru] Потеря → Печаль
+            # [en] Loss → Sadness
+            ('loss', EmotionType.SADNESS, 0.8, 1.1),
+            ('grief', EmotionType.SADNESS, 0.9, 1.2),
+        ]
+
+        # [ru] Добавляем связи в граф
+        # [en] Adding connections to the graph
+        for event_id, emotion_type, probability, intensity in event_emotion_pairs:
+            # [ru] Проверяем, существует ли событие
+            # [en] Checking if an event exists
+            if event_id not in self.graph.events:
+                # [ru] Создаем событие, если его нет
+                # [en] Create an event if it doesn't exist
+                from .emotion_base import EmotionalEvent
+                import numpy as np
+                event = EmotionalEvent(
+                    id=event_id,
+                    description=f"Событие: {event_id}",
+                    timestamp=0,
+                    context={'type': event_id},
+                    participants=['system'],
+                    embedding=np.random.randn(128)
+                )
+                self.graph.add_event(event)
+
+            # [ru] Добавляем связь
+            # [en] Adding a connection
+            self.graph.add_event_emotion_link(
+                event_id,
+                emotion_type,
+                probability=probability,
+                intensity_factor=intensity
+            )
+
+        print(f"Обучено {len(event_emotion_pairs)} связей событие→эмоция")
+        print(f"Trained {len(event_emotion_pairs)} event→emotion connections")
+
+
+
+# core/emotions/emotion_graph.py
+import networkx as nx
+import numpy as np
+from typing import List, Dict, Optional, Tuple, Any, Set
+from .emotion_base import EmotionalEvent, EmotionalResponse, MentalModel, EmotionType
+from .links import (
+    CausalLink, EmotionChainLink, EventEmotionLink, EmotionEventLink,
+    BaseLink, LinkFactory
+)
+from core.emotions.emotion_base import EmotionalEvent, EmotionalResponse, EmotionType
+
+class EmotionGraph:
+    """
+
+    [ru] Биграф событий и эмоциональных реакций с объектами-связями.
+    [en] Bigraph of events and emotional reactions with objects-links.
+    """
+
+    def __init__(self):
+        # [ru] Узлы
+        # [en] Nodes
+        self.events: Dict[str, EmotionalEvent] = {}
+        self.emotions: Dict[str, EmotionalResponse] = {}
+        self.models: Dict[str, MentalModel] = {}
+
+        # [ru] Связи как объекты
+        # [en] Relationships as objects
+        self.causal_links: Dict[str, CausalLink] = {}
+        self.emotion_chain_links: Dict[str, EmotionChainLink] = {}
+        self.event_emotion_links: Dict[str, EventEmotionLink] = {}
+        self.emotion_event_links: Dict[str, EmotionEventLink] = {}
+
+        # [ru] Индексы для быстрого поиска
+        # [en] Indexes for quick searching
+        self._event_outgoing: Dict[str, Set[str]] = {}
+        self._event_incoming: Dict[str, Set[str]] = {}
+        self._emotion_outgoing: Dict[str, Set[str]] = {}
+        self._emotion_incoming: Dict[str, Set[str]] = {}
+
+        # [ru] Графы для визуализации
+        # [en] Graphs for visualization
+        self.event_graph = nx.DiGraph()
+        self.emotion_graph = nx.DiGraph()
+        self.event_to_emotion = nx.DiGraph()
+        self.emotion_to_event = nx.DiGraph()
+
+        # [ru] Эмбеддинги для сравнения
+        # [en] Embeddings for comparison
+        self.event_embeddings: List[np.ndarray] = []
+        self.emotion_embeddings: List[np.ndarray] = []
+
+        self._initialize_indexes()
+
+        print("[ru] Биграф событий/эмоций инициализирован (с объектами-связями)")
+        print("[en] Event/emotion bigraph initialized (with relationship objects)")
+
+    def _initialize_indexes(self):
+        """
+        [ru] Инициализирует индексы для быстрого поиска.
+        [en] Initializes indexes for fast searching.
+        """
+        self._event_outgoing = {}
+        self._event_incoming = {}
+        self._emotion_outgoing = {}
+        self._emotion_incoming = {}
+
+    def _add_to_index(self, index: Dict[str, Set[str]], key: str, link_id: str):
+        """
+        [ru] Добавляет связь в индекс.
+        [en] Adds a relationship to the index.
+        """
+        if key not in index:
+            index[key] = set()
+        index[key].add(link_id)
+
+    # ============================================================
+    # [ru] МЕТОДЫ ДЛЯ ДОБАВЛЕНИЯ УЗЛОВ
+    # [en] METHODS FOR ADDING NODES
+    # ============================================================
+
+    def add_event(self, event: EmotionalEvent):
+        """
+        [ru] Добавляет событие в граф.
+        [en] Adds an event to the graph.
+        """
+        self.events[event.id] = event
+        self.event_graph.add_node(event.id, embedding=event.embedding)
+        self.event_embeddings.append(event.embedding)
+
+    def add_emotion(self, emotion: EmotionalResponse):
+        """
+        [ru] Добавляет эмоциональную реакцию в граф.
+        [en] Adds an emotional reaction to the graph.
+        """
+        # [ru] Получаем строковое представление типа эмоции
+        # [en] We get a string representation of the emotion type
+        emotion_type_str = emotion.emotion_type.value if hasattr(emotion.emotion_type, 'value') else str(emotion.emotion_type)
+
+        self.emotions[emotion_type_str] = emotion
+        self.emotion_graph.add_node(emotion_type_str,
+                                    embedding=emotion.embedding)
+        self.emotion_embeddings.append(emotion.embedding)
+
+    # ============================================================
+    # [ru] МЕТОДЫ ДЛЯ СВЯЗЕЙ
+    # [en] METHODS FOR CONNECTIONS
+    # ============================================================
+
+    def add_causal_link(self, event1_id: str, event2_id: str,
+                        weight: float = 1.0, delay: float = 0.0,
+                        probability: float = 0.5) -> CausalLink:
+        """
+        [ru] Добавляет причинно-следственную связь между событиями.
+        [en] Adds a cause and effect relationship between events.
+        """
+        link = LinkFactory.create_causal_link(
+            event1_id, event2_id, weight, delay, probability
+        )
+
+        self.causal_links[link.id] = link
+        self._add_to_index(self._event_outgoing, event1_id, link.id)
+        self._add_to_index(self._event_incoming, event2_id, link.id)
+
+        # [ru] Обновляем граф для визуализации
+        # [en] Updating the graph for visualization
+        self.event_graph.add_edge(event1_id, event2_id,
+                                  weight=weight, delay=delay, link_id=link.id)
+
+        return link
+
+    def add_emotion_chain(self, emotion1_type: EmotionType,
+                          emotion2_type: EmotionType,
+                          weight: float = 1.0) -> EmotionChainLink:
+        """
+        [ru] Добавляет связь: эмоция1 → эмоция2.
+        [en] Adds a connection: emotion1 → emotion2.
+        """
+        link = LinkFactory.create_emotion_chain_link(
+            emotion1_type.value, emotion2_type.value,
+            weight=weight
+        )
+
+        self.emotion_chain_links[link.id] = link
+        self._add_to_index(self._emotion_outgoing, emotion1_type.value, link.id)
+        self._add_to_index(self._emotion_incoming, emotion2_type.value, link.id)
+
+        self.emotion_graph.add_edge(emotion1_type.value, emotion2_type.value,
+                                    weight=weight, link_id=link.id)
+
+        return link
+
+    def add_event_emotion_link(self, event_id: str,
+                               emotion_type: EmotionType,
+                               probability: float = 0.5,
+                               intensity_factor: float = 1.0) -> EventEmotionLink:
+        """
+
+        [ru] Добавляет связь: событие → эмоция.
+        [en] Adds a connection: event → emotion.
+        """
+        link = LinkFactory.create_event_emotion_link(
+            event_id, emotion_type.value,
+            probability=probability,
+            intensity_factor=intensity_factor
+        )
+
+        self.event_emotion_links[link.id] = link
+        self._add_to_index(self._event_outgoing, event_id, link.id)
+        self._add_to_index(self._emotion_incoming, emotion_type.value, link.id)
+
+        self.event_to_emotion.add_edge(event_id, emotion_type.value,
+                                       probability=probability, link_id=link.id)
+
+        return link
+
+    def add_emotion_event_link(self, emotion_type: EmotionType,
+                               event_id: str,
+                               probability: float = 0.5,
+                               action_urgency: float = 0.5) -> EmotionEventLink:
+        """
+
+        [ru] Добавляет связь: эмоция → событие (действие).
+        [en] Adds a connection: emotion → event (action).
+        """
+        link = LinkFactory.create_emotion_event_link(
+            emotion_type.value, event_id,
+            probability=probability,
+            action_urgency=action_urgency
+        )
+
+        self.emotion_event_links[link.id] = link
+        self._add_to_index(self._emotion_outgoing, emotion_type.value, link.id)
+        self._add_to_index(self._event_incoming, event_id, link.id)
+
+        self.emotion_to_event.add_edge(emotion_type.value, event_id,
+                                       probability=probability, link_id=link.id)
+
+        return link
+
+    # ============================================================
+    # [ru] МЕТОДЫ ДЛЯ ПОЛУЧЕНИЯ СВЯЗЕЙ
+    # [en] METHODS FOR GETTING CONNECTIONS
+    # ============================================================
+
+    def get_causal_links_from_event(self, event_id: str) -> List[CausalLink]:
+        """
+        [ru] Возвращает все причинные связи, исходящие из события.
+        [en] Returns all causal relationships emanating from an event.
+        """
+        link_ids = self._event_outgoing.get(event_id, set())
+        return [self.causal_links[lid] for lid in link_ids
+                if lid in self.causal_links]
+
+    def get_causal_links_to_event(self, event_id: str) -> List[CausalLink]:
+        """
+        [ru] Возвращает все причинные связи, входящие в событие.
+        [en] Returns all causal relationships included in the event.
+        """
+        link_ids = self._event_incoming.get(event_id, set())
+        return [self.causal_links[lid] for lid in link_ids
+                if lid in self.causal_links]
+
+    def get_event_emotion_links(self, event_id: str) -> List[EventEmotionLink]:
+        """
+        [ru] Возвращает все связи событие→эмоция.
+        [en] Returns all event→emotion relationships.
+        """
+        link_ids = self._event_outgoing.get(event_id, set())
+        return [self.event_emotion_links[lid] for lid in link_ids
+                if lid in self.event_emotion_links]
+
+    def get_emotion_event_links(self, emotion_type: str) -> List[EmotionEventLink]:
+        """
+        [ru] Возвращает все связи эмоция→событие.
+        [en] Returns all emotion→event connections.
+        """
+        link_ids = self._emotion_outgoing.get(emotion_type, set())
+        return [self.emotion_event_links[lid] for lid in link_ids
+                if lid in self.emotion_event_links]
+
+    def successors(self, node_id: str) -> List[str]:
+        """
+        [ru] Возвращает наследников узла.
+        [en] Returns the descendants of a node.
+        """
+        successors = []
+
+        for link in self.causal_links.values():
+            if link.source_id == node_id:
+                successors.append(link.target_id)
+
+        for link in self.emotion_chain_links.values():
+            if link.source_id == node_id:
+                successors.append(link.target_id)
+
+        for link in self.event_emotion_links.values():
+            if link.source_id == node_id:
+                successors.append(link.target_id)
+
+        for link in self.emotion_event_links.values():
+            if link.source_id == node_id:
+                successors.append(link.target_id)
+
+        return successors
+
+    def predecessors(self, node_id: str) -> List[str]:
+        """
+        [ru] Возвращает предшественников узла.
+        [en] Returns the predecessors of a node.
+        """
+        predecessors = []
+
+        for link in self.causal_links.values():
+            if link.target_id == node_id:
+                predecessors.append(link.source_id)
+
+        for link in self.emotion_chain_links.values():
+            if link.target_id == node_id:
+                predecessors.append(link.source_id)
+
+        for link in self.event_emotion_links.values():
+            if link.target_id == node_id:
+                predecessors.append(link.source_id)
+
+        for link in self.emotion_event_links.values():
+            if link.target_id == node_id:
+                predecessors.append(link.source_id)
+
+        return predecessors
+
+    # ============================================================
+    # [ru] МЕТОДЫ ДЛЯ ПОИСКА
+    # [en]SEARCH METHODS
+    # ============================================================
+
+    def get_similar_events(self, embedding: np.ndarray,
+                           top_k: int = 5) -> List[Tuple[str, float]]:
+        """
+        [ru] Находит похожие события по эмбеддингу.
+        [en] Finds similar events by embedding.
+        """
+        similarities = []
+        for event_id, event in self.events.items():
+            sim = self._cosine_similarity(embedding, event.embedding)
+            similarities.append((event_id, sim))
+
+        similarities.sort(key=lambda x: x[1], reverse=True)
+        return similarities[:top_k]
+
+    def trace_event_chain(self, event_id: str) -> List[List[str]]:
+        """
+        [ru] Трассирует цепочку событий: причины данного события.
+        [en] Traces the chain of events: the causes of a given event.
+        """
+        chains = []
+
+        def trace_back(current: str, path: List[str]):
+            path.append(current)
+            chains.append(path.copy())
+
+            for predecessor in self.event_graph.predecessors(current):
+                trace_back(predecessor, path.copy())
+
+        #
+        # [ru] Проверяем, существует ли событие.
+        # [en] Checking if an event exists.
+        if event_id not in self.events:
+            return [[event_id]]
+
+        trace_back(event_id, [])
+        return chains
+
+    def get_emotion_chain(self, start_emotion: EmotionType,
+                          max_depth: int = 10) -> List[List[str]]:
+        """
+        [ru] Находит все цепочки эмоций, начинающиеся с данной.
+        [en] Finds all emotion chains that start with the given one.
+        """
+        chains = []
+
+        def dfs(current: str, path: List[str], depth: int):
+            if depth > max_depth:
+                return
+
+            path.append(current)
+            chains.append(path.copy())
+
+            for successor in self.emotion_graph.successors(current):
+                dfs(successor, path.copy(), depth + 1)
+
+        dfs(start_emotion.value, [], 0)
+        return chains
+
+    def _cosine_similarity(self, a: np.ndarray, b: np.ndarray) -> float:
+        """
+        [ru] Косинусное сходство.
+        [en] Cosine similarity.
+        """
+        if np.linalg.norm(a) == 0 or np.linalg.norm(b) == 0:
+            return 0.0
+        return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+    # ============================================================
+    # [ru] МЕТОДЫ ДЛЯ ВИЗУАЛИЗАЦИИ
+    # [en] METHODS FOR VISUALIZATION
+    # ============================================================
+
+    def to_dict(self) -> Dict:
+        """
+        [ru] Сериализация графа..
+        [en] Graph serialization..
+        """
+        return {
+            'event_graph': nx.to_dict_of_dicts(self.event_graph),
+            'emotion_graph': nx.to_dict_of_dicts(self.emotion_graph),
+            'event_to_emotion': nx.to_dict_of_dicts(self.event_to_emotion),
+            'emotion_to_event': nx.to_dict_of_dicts(self.emotion_to_event),
+            'events': {k: v.__dict__ for k, v in self.events.items()},
+            'emotions': {k: v.__dict__ for k, v in self.emotions.items()},
+            'models': {k: v.__dict__ for k, v in self.models.items()}
+        }
+
+    def visualize(self, path: str = 'emotion_graph.png'):
+        """
+        [ru] Визуализация биграфа.
+        [en] Bigraph visualization.
+        """
+        import matplotlib.pyplot as plt
+
+        fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(16, 12))
+
+        # [ru] 1. Граф событий
+        # [en] 1. Event graph
+        nx.draw(self.event_graph, ax=ax1, with_labels=True,
+                node_color='lightblue', node_size=500, font_size=8)
+        ax1.set_title('Граф событий (причинно-следственные связи)')
+
+        # [ru] 2. Граф эмоций
+        # [en] 2. Emotion graph
+        nx.draw(self.emotion_graph, ax=ax2, with_labels=True,
+                node_color='pink', node_size=500, font_size=8)
+        ax2.set_title('Граф эмоций (порождение эмоций)')
+
+        # [ru] 3. Связи событие → эмоция
+        # [en] 3. Event → emotion links
+        nx.draw(self.event_to_emotion, ax=ax3, with_labels=True,
+                node_color='lightgreen', node_size=500, font_size=8)
+        ax3.set_title('Связи: Событие → Эмоция')
+
+        # [ru] 4. Связи эмоция → событие
+        # [en] 4. Emotion → event connections
+        nx.draw(self.emotion_to_event, ax=ax4, with_labels=True,
+                node_color='orange', node_size=500, font_size=8)
+        ax4.set_title('[ru] Связи: Эмоция → Событие [en] Connections: Emotion → Event')
+
+        plt.tight_layout()
+        plt.savefig(path, dpi=150)
+        print(f"✅ [ru] Биграф сохранен в {path}")
+        print(f"✅ [en] The bigraph is saved in {path}")
+
+    def get_links_statistics(self) -> Dict[str, Any]:
+        """
+        [ru] Возвращает статистику по всем связям.
+        [en] Returns statistics for all connections.
+        """
+        total_links = (len(self.causal_links) +
+                       len(self.emotion_chain_links) +
+                       len(self.event_emotion_links) +
+                       len(self.emotion_event_links))
+
+        # [ru] Считаем средние веса
+        # [en] We calculate average weights
+        def avg_weight(links_dict):
+            if not links_dict:
+                return 0.0
+            return sum(l.weight for l in links_dict.values()) / len(links_dict)
+
+        return {
+            'total_links': total_links,
+            'causal_links': len(self.causal_links),
+            'emotion_chain_links': len(self.emotion_chain_links),
+            'event_emotion_links': len(self.event_emotion_links),
+            'emotion_event_links': len(self.emotion_event_links),
+            'avg_causal_weight': avg_weight(self.causal_links),
+            'avg_emotion_chain_weight': avg_weight(self.emotion_chain_links),
+            'avg_event_emotion_weight': avg_weight(self.event_emotion_links),
+            'avg_emotion_event_weight': avg_weight(self.emotion_event_links),
+        }
+
+    def has_node(self, node_id: str, graph_type: str = 'event') -> bool:
+        """
+        Проверяет существование узла в указанном графе.
+        [ru]
+
+        Args:
+            node_id: ID of node
+            graph_type: 'event', 'emotion', 'event_to_emotion', 'emotion_to_event'
+
+        """
+        if graph_type == 'event':
+            return node_id in self.events or node_id in self.event_graph
+        elif graph_type == 'emotion':
+            return node_id in self.emotions or node_id in self.emotion_graph
+        elif graph_type == 'event_to_emotion':
+            return node_id in self.event_to_emotion
+        elif graph_type == 'emotion_to_event':
+            return node_id in self.emotion_to_event
+        return False
+
+
+
+
+# core/emotions/emotion_graph_db.py
+"""
+[ru] Расширение EmotionGraph с поддержкой БД.
+[en] EmotionGraph extension with database support.
+"""
+
+from core.emotions.emotion_graph import EmotionGraph
+from db.emotion_db import EmotionDB
+from typing import Optional
+from core.emotions.emotion_base import EmotionalEvent, EmotionalResponse, EmotionType
+
+class EmotionGraphDB(EmotionGraph):
+    """
+    [ru] Биграф с поддержкой сохранения в БД.
+    [en] Bi`graph with support for saving to a database.
+    """
+
+    def __init__(self, db: Optional[EmotionDB] = None, load_from_db: bool = True):
+        # [ru]  Инициализируем родительский класс
+        # [en]  Initialize the parent class
+        super().__init__()
+
+        self.db = db or EmotionDB()
+
+        if load_from_db:
+            self._load_from_db()
+
+    def _load_from_db(self):
+        """
+        [ru] Загружает данные из БД.
+        [en] Loads data from the database.
+        """
+        print("[ru] Загрузка биграфа из БД...")
+        print("[en] Loading bi`graph from database...")
+
+        graph_data = self.db.load_full_graph()
+
+        # [ru] Загружаем события
+        # [en] Loading events
+        for event in graph_data['events']:
+            # Используем метод родительского класса для добавления события
+            self._add_event_internal(event)
+
+        # [ru] Загружаем эмоции
+        # [en] Loading emotions
+        for emotion in graph_data['emotions']:
+            # [ru] Используем метод родительского класса для добавления эмоции
+            # [en] We use the parent class method to add an emotion
+            self._add_emotion_internal(emotion)
+
+        # [ru] Загружаем причинные связи
+        # [en] Loading causal relationships
+        for link in graph_data['causal_links'].values():
+            self.causal_links[link.id] = link
+            self.event_graph.add_edge(link.source_id, link.target_id,
+                                      weight=link.weight, delay=link.delay)
+            self._add_to_index(self._event_outgoing, link.source_id, link.id)
+            self._add_to_index(self._event_incoming, link.target_id, link.id)
+
+        # [ru] Загружаем цепочки эмоций
+        # [en] Loading emotion chains
+        for link in graph_data['emotion_chain_links'].values():
+            self.emotion_chain_links[link.id] = link
+            self.emotion_graph.add_edge(link.source_id, link.target_id,
+                                        weight=link.weight)
+            self._add_to_index(self._emotion_outgoing, link.source_id, link.id)
+            self._add_to_index(self._emotion_incoming, link.target_id, link.id)
+
+        # [ru] Загружаем связи событие→эмоция
+        # [en] Loading event→emotion links
+        for link in graph_data['event_emotion_links'].values():
+            self.event_emotion_links[link.id] = link
+            self.event_to_emotion.add_edge(link.source_id, link.target_id,
+                                           probability=link.probability)
+            self._add_to_index(self._event_outgoing, link.source_id, link.id)
+            self._add_to_index(self._emotion_incoming, link.target_id, link.id)
+
+        # [ru] Загружаем связи эмоция→событие
+        # [en] Loading emotion→event connections
+        for link in graph_data['emotion_event_links'].values():
+            self.emotion_event_links[link.id] = link
+            self.emotion_to_event.add_edge(link.source_id, link.target_id,
+                                           probability=link.probability)
+            self._add_to_index(self._emotion_outgoing, link.source_id, link.id)
+            self._add_to_index(self._event_incoming, link.target_id, link.id)
+
+        print(f"[ru] Биграф загружен из БД")
+        print(f"[en] Bi`graph loaded from the database")
+
+    def _add_event_internal(self, event: EmotionalEvent):
+        """
+        [ru] Внутренний метод добавления события (без сохранения в БД).
+        [en] Internal method for adding an event (without saving to the database).
+        """
+        self.events[event.id] = event
+        self.event_graph.add_node(event.id, embedding=event.embedding)
+        self.event_embeddings.append(event.embedding)
+
+    def _add_emotion_internal(self, emotion: EmotionalResponse):
+        """
+        [ru] Внутренний метод добавления эмоции (без сохранения в БД).
+        [en] Internal method for adding an emotion (without saving to the database).
+        """
+        # [ru] Получаем строковое представление типа эмоции
+        # [en] We get a string representation of the emotion type
+        emotion_type_str = emotion.emotion_type.value if hasattr(emotion.emotion_type, 'value') else str(emotion.emotion_type)
+
+        self.emotions[emotion_type_str] = emotion
+        self.emotion_graph.add_node(emotion_type_str,
+                                    embedding=emotion.embedding)
+        self.emotion_embeddings.append(emotion.embedding)
+
+    def _save_to_db(self):
+        """
+        [ru] Сохраняет текущее состояние в БД.
+        [en] Saves the current state in the database.
+        """
+        print("[ru] Сохранение биграфа в БД...")
+        print("[en] Saving the bi`graph to the database...")
+
+        # [ru] Сохраняем события
+        # [en] Saving events
+        for event in self.events.values():
+            self.db.save_event(event)
+
+        # [ru] Сохраняем эмоции
+        # [en] Saving emotions
+        for emotion in self.emotions.values():
+            self.db.save_emotion(emotion)
+
+        # [ru] Сохраняем связи
+        # [en] Saving connections
+        for link in self.causal_links.values():
+            self.db.save_causal_link(link)
+        for link in self.emotion_chain_links.values():
+            self.db.save_emotion_chain_link(link)
+        for link in self.event_emotion_links.values():
+            self.db.save_event_emotion_link(link)
+        for link in self.emotion_event_links.values():
+            self.db.save_emotion_event_link(link)
+
+        print(f"[ru] Биграф сохранен в БД")
+        print(f"[en] The bi`graph is saved in the database")
+
+    def save(self):
+        """
+        [ru] Сохраняет текущее состояние в БД.
+        [en] Saves the current state in the database.
+        """
+        self._save_to_db()
+
+    def add_event(self, event: EmotionalEvent):
+        """
+        [ru] Добавляет событие и сохраняет в БД.
+        [en] Adds an event and saves it to the database.
+        """
+        self._add_event_internal(event)
+        self.db.save_event(event)
+
+    def add_emotion(self, emotion: EmotionalResponse):
+        """
+        [ru] Добавляет эмоцию и сохраняет в БД.
+        [en] Adds an emotion and saves it in the database.
+        """
+        self._add_emotion_internal(emotion)
+        self.db.save_emotion(emotion)
+
+
+
+
+# core/emotions/emotion_system.py
+"""
+[ru] Главный модуль эмоциональной системы.
+
+Интегрирует все компоненты:
+- Биграф событий/эмоций
+- Движок эмоциональных реакций
+- Ментальные модели
+- Интуицию
+- Эволюцию эмоций
+
+[en] The main module of the emotional system.
+
+Integrates all components:
+- Event/emotion bigraph
+- Emotional response engine
+- Mental models
+- Intuition
+- Emotional evolution
+"""
+
+import numpy as np
+from typing import List, Dict, Optional, Tuple, Any, Union
+from .emotion_engine import EmotionEngine
+from .mental_model import MentalModelManager
+from core.emotions.emotion_base import MentalModel
+from .intuition_engine import IntuitionEngine
+from core.emotions.emotion_base import EmotionalEvent, EmotionalResponse, EmotionType
+from core.emotions.emotion_graph import EmotionGraph
+
+
+class EmotionSystem:
+    """
+    [ru] Полная эмоциональная подсистема AGI.
+    Интеграция всех компонентов эмоционального восприятия и реагирования.
+
+    [en]AGI's complete emotional subsystem.
+    Integration of all components of emotional perception and response.
+    """
+
+    def __init__(self):
+        # Основные компоненты
+        self.engine = EmotionEngine()
+        self.models = MentalModelManager()
+        self.intuition = IntuitionEngine(self.engine.graph)
+
+        # Состояние системы
+        self.current_emotions: List[EmotionalResponse] = []
+        self.emotion_history: List[Dict] = []
+        self.insight_history: List[Dict] = []
+
+        # Связь с другими подсистемами
+        self.reflex_system = None  # Будет подключен позже
+        self.instinct_system = None  # Будет подключен позже
+
+        print("[ru] Полная эмоциональная подсистема инициализирована")
+        print("[en] The complete emotional subsystem is initialized")
+
+    def synchronize_with_knowledge_graph(self, model_id: str) -> bool:
+        """
+        [ru] Синхронизирует ментальную модель с глобальным графом знаний.
+        [en] Synchronizes the mental model with the global knowledge graph.
+        """
+        model = self.models.get_model(model_id)
+        if not model:
+            return False
+
+        try:
+            from core.knowledge.knowledge_node import KnowledgeNode
+            from db.knowledge_db import KnowledgeDB
+
+            db = KnowledgeDB()
+
+            # Создаём узел в ГЗ
+            # [ru]
+            # [en]
+            node = KnowledgeNode(
+                id=model.id,
+                name=model.name,
+                node_type="mental_model",
+                properties=list(model.attributes.keys()),
+                description=f"Ментальная модель: {model.name} (тип: {model.type})"
+            )
+
+            # [ru] Добавляем эмбеддинг
+            # [en] Adding embedding
+            if hasattr(model, 'embedding') and model.embedding is not None:
+                node.embedding = model.embedding
+
+            # [ru] Сохраняем
+            # [en] Save
+            db.save_node(node)
+            print(f"Модель {model.name} синхронизирована с ГЗ")
+            print(f"Model {model.name} synchronized with the KG")
+            return True
+
+        except Exception as e:
+            print(f"Ошибка синхронизации модели {model.name}: {e}")
+            print(f"Model synchronization error {model.name}: {e}")
+            return False
+
+    def process_sensory_input(self, sensory_data: Dict) -> List[EmotionalResponse]:
+        """
+        [ru] Обрабатывает сенсорные данные и генерирует эмоциональные реакции.
+        [en] Processes sensory data and generates emotional responses.
+        """
+        # [ru] 1. Создаем событие из сенсорных данных
+        # [en] 1. Create an event from sensor data
+        event = self._sensory_to_event(sensory_data)
+
+        # [ru] 2. Генерируем эмоциональные реакции
+        # [en] 2. Generate emotional reactions
+        responses = self.engine.process_event(event)
+
+        # [ru] 3. Обновляем текущее состояние
+        # [en] 3. Update the current state
+        self.current_emotions = responses
+
+        # [ru] 4. Сохраняем в историю
+        # [en] 4. Save to history
+        self.emotion_history.append({
+            'timestamp': event.timestamp,
+            'event': event,
+            'responses': responses
+        })
+
+        # [ru] 5. Проверяем интуитивные инсайты (с обработкой ошибок)
+        # [en] 5. Testing intuitive insights (with error handling)
+        try:
+            insight = self.intuition.get_insight(event)
+            if insight and insight.get('confidence', 0) > 0.7:
+                self.insight_history.append(insight)
+                print(f"[ru] Интуитивный инсайт: {insight.get('explanation', '')}")
+                print(f"[en] Intuitive insight: {insight.get('explanation', '')}")
+        except Exception as e:
+            # [ru] Игнорируем ошибки интуиции, чтобы не прерывать основной процесс
+            # [en] Ignore intuition errors to avoid interrupting the main process
+            pass
+
+        return responses
+
+
+    def get_emotional_state(self) -> Dict:
+        """
+        [ru] Возвращает текущее эмоциональное состояние.
+        [en] Returns the current emotional state.
+        """
+        if not self.current_emotions:
+            return {'state': 'neutral', 'intensity': 0.0}
+
+        # [ru] Определяем доминирующую эмоцию
+        # [en] Identifying the dominant emotion
+        dominant = max(self.current_emotions, key=lambda x: x.intensity)
+
+        return {
+            'dominant_emotion': dominant.emotion_type.value,
+            'intensity': dominant.intensity,
+            'valence': dominant.valence,
+            'arousal': dominant.arousal,
+            'all_emotions': [{
+                'type': e.emotion_type.value,
+                'intensity': e.intensity,
+                'valence': e.valence
+            } for e in self.current_emotions]
+        }
+
+    def trace_emotional_chain(self, depth: int = 10) -> List[Dict]:
+        """
+        [ru] Трассирует цепочку эмоциональных реакций.
+        [en] Traces the chain of emotional reactions.
+        """
+        if not self.emotion_history:
+            return []
+
+        # Начинаем с последней реакции
+        # [ru]
+        # [en]
+        last_response = self.emotion_history[-1]['responses'][0]
+        chain = self.engine.trace_response_chain(last_response)
+
+        return chain[:depth]
+
+    def predict_emotional_development(self, emotion_type: EmotionType,
+                                      max_depth: int = 5) -> List[List[str]]:
+        """
+        [ru] Прогнозирует развитие эмоциональной цепочки.
+        [en] Predicts the development of the emotional chain.
+        """
+        return self.engine.predict_emotion_chain(emotion_type, max_depth)
+
+    def compare_mental_models(self, model1_name: str, model2_name: str) -> Dict:
+        """
+        [ru] Сравнивает две ментальные модели.
+        [en] Compares two mental models.
+
+        """
+        # [ru] Находим модели по имени
+        # [en] Find models by name
+        model1 = None
+        model2 = None
+
+        for m in self.models.models.values():
+            if m.name == model1_name:
+                model1 = m
+            if m.name == model2_name:
+                model2 = m
+
+        if not model1 or not model2:
+            return {'error': 'Model not found'}
+
+        return self.models.compare_models(model1.id, model2.id)
+
+    def synchronize_mental_models(self, model1_name: str, model2_name: str):
+        """
+        [ru] Синхронизирует две ментальные модели.
+        [en] Synchronizes two mental models.
+        """
+
+        # [ru] Находим модели по имени
+        # [en] Find models by name
+        model1 = None
+        model2 = None
+
+        for m in self.models.models.values():
+            if m.name == model1_name:
+                model1 = m
+            if m.name == model2_name:
+                model2 = m
+
+        if not model1 or not model2:
+            print(f"[ru] Модели не найдены: {model1_name}, {model2_name}")
+            print(f"[en] No models found: {model1_name}, {model2_name}")
+            return None
+
+        return self.models.synchronize_models(model1.id, model2.id)
+
+    def _sensory_to_event(self, sensory_data: Dict) -> EmotionalEvent:
+        """
+        [ru] Преобразует сенсорные данные в событие.
+        [en] Converts sensor data into an event.
+
+        """
+        import time
+
+        # [ru] Создаем эмбеддинг из сенсорных данных
+        # [en] Creating an embedding from sensory data
+        embedding = self._sensory_to_embedding(sensory_data)
+
+        event = EmotionalEvent(
+            id=f"event_{len(self.emotion_history)}",
+            description=self._describe_sensory(sensory_data),
+            timestamp=time.time(),
+            context=sensory_data.get('context', {}),
+            participants=sensory_data.get('participants', []),
+            embedding=embedding
+        )
+
+        return event
+
+    def _sensory_to_embedding(self, sensory_data: Dict) -> np.ndarray:
+        """
+        [ru] Преобразует сенсорные данные в эмбеддинг.
+        [en] Converts sensory data into embedding.
+        """
+        embedding = np.zeros(128)
+
+        # [ru] Зрение
+        # [en] Vision
+        if 'vision' in sensory_data:
+            vision = sensory_data['vision']
+            if len(vision) >= 64:
+                embedding[:64] = vision[:64]
+            else:
+                embedding[:len(vision)] = vision
+
+        # [ru] Слух
+        # [en] Sound
+        if 'sound' in sensory_data:
+            sound = sensory_data['sound']
+            if len(sound) >= 32:
+                embedding[64:96] = sound[:32]
+            else:
+                embedding[64:64 + len(sound)] = sound
+
+        # [ru] Запах
+        # [en] Smell
+        if 'smell' in sensory_data:
+            smell = sensory_data['smell']
+            if len(smell) >= 32:
+                embedding[96:128] = smell[:32]
+            else:
+                embedding[96:96 + len(smell)] = smell
+
+        # [ru] Нормализуем
+        # [en] Let's normalize
+        norm = np.linalg.norm(embedding) + 1e-8
+        return embedding / norm
+
+    def _describe_sensory(self, sensory_data: Dict) -> str:
+        """
+        [ru] Генерирует текстовое описание сенсорных данных.
+        [en] Generates a text description of sensory data.
+        """
+        parts = []
+        if 'vision' in sensory_data:
+            parts.append("визуальный стимул")
+        if 'sound' in sensory_data:
+            parts.append("звуковой стимул")
+        if 'smell' in sensory_data:
+            parts.append("запаховой стимул")
+
+        return f"Событие: {', '.join(parts)}"
+
+    def connect_systems(self, reflex_system, instinct_system):
+        """
+        [ru] Подключает эмоциональную систему к рефлексам и инстинктам.
+        [en] Connects the emotional system to reflexes and instincts.
+        """
+        self.reflex_system = reflex_system
+        self.instinct_system = instinct_system
+        print("[ru] Эмоциональная система подключена к рефлексам и инстинктам")
+        print("[en] The emotional system is connected to reflexes and instincts.")
+
+    def influence_reflexes(self):
+        """
+        [ru] Эмоции влияют на рефлексы. Например: страх усиливает рефлекс убегания.
+        [en] Emotions influence reflexes. For example, fear increases the flight reflex.
+        """
+        if not self.reflex_system:
+            return
+
+        state = self.get_emotional_state()
+
+        # [ru] Пример: страх усиливает рефлексы
+        # [en] Example: fear enhances reflexes
+        if state['dominant_emotion'] == EmotionType.FEAR.value:
+            self.reflex_system.boost_reflex('run_away', state['intensity'])
+
+        # [ru] Гнев усиливает агрессивные рефлексы
+        # [en] Anger increases aggressive reflexes
+        if state['dominant_emotion'] == EmotionType.ANGER.value:
+            self.reflex_system.boost_reflex('attack', state['intensity'])
+
+    def influence_instincts(self):
+        """
+        [ru] Эмоции влияют на инстинкты. Например: страх может подавлять инстинкт исследования.
+        [en] Emotions influence instincts. For example, fear can suppress the instinct to explore.
+        """
+        if not self.instinct_system:
+            return
+
+        state = self.get_emotional_state()
+
+        # [ru] Пример: страх подавляет инстинкт исследования
+        # [en] Example: fear suppresses the instinct of exploration
+        if state['dominant_emotion'] == EmotionType.FEAR.value:
+            self.instinct_system.suppress_instinct('explore', state['intensity'])
+
+         # [ru] Радость усиливает инстинкт исследования
+        # [en] Joy strengthens the instinct of exploration
+        if state['dominant_emotion'] == EmotionType.JOY.value:
+            self.instinct_system.boost_instinct('explore', state['intensity'])
+
+
+
+
+# core/emotions/intuition_engine.py 
+import numpy as np
+from typing import List, Dict, Optional, Tuple, Any
+from collections import defaultdict
+from .emotion_graph import EmotionGraph
+from .emotion_base import EmotionalEvent, EmotionalResponse, EmotionType
+import time
+
+class IntuitionEngine:
+    """
+
+    [ru] Движок интуиции. Предсказывает последствия действий на основе прошлого опыта.
+    [en] Intuition Engine. Predicts the consequences of actions based on past experience.
+    """
+
+    def __init__(self, emotion_graph: EmotionGraph):
+        self.graph = emotion_graph
+        self.insight_cache = {}
+        self.chain_cache = {}
+
+        # Память интуиции: (ситуация) → (последствие, эмоция, уверенность)
+        self.intuition_memory: Dict[str, List[Dict]] = defaultdict(list)
+
+        # История опыта для обучения интуиции
+        self.experience_history: List[Dict] = []
+
+        print("Движок интуиции инициализирован")
+
+    def learn_from_experience(self, situation: str, action: str,
+                              consequence: str, emotion: str,
+                              success: bool, intensity: float = 1.0):
+        """
+        Обучает интуицию на основе опыта.
+        """
+        memory_key = f"{situation}_{action}"
+
+        memory = {
+            'situation': situation,
+            'action': action,
+            'consequence': consequence,
+            'emotion': emotion,
+            'success': success,
+            'intensity': intensity,
+            'weight': 1.0 if success else -1.0,
+            'timestamp': time.time()
+        }
+
+        self.intuition_memory[memory_key].append(memory)
+
+        # [ru] Ограничиваем размер памяти
+        # [en] Limiting memory size
+        if len(self.intuition_memory[memory_key]) > 100:
+            self.intuition_memory[memory_key] = self.intuition_memory[memory_key][-100:]
+
+        # Сохраняем в историю опыта
+        # [ru]
+        # [en]
+        self.experience_history.append(memory)
+
+        # [ru] СОХРАНЯЕМ В БД
+        # [en] SAVE IN THE DB
+        try:
+            from db.emotion_db import EmotionDB
+            db = EmotionDB()
+            db.save_intuition_memory(
+                situation=situation,
+                action=action,
+                consequence=consequence,
+                emotion=emotion,
+                success=success,
+                intensity=intensity
+            )
+        except Exception as e:
+            print(f"[ru] Ошибка сохранения интуитивной памяти: {e}")
+            print(f"[en] Intuitive Memory Preservation Error: {e}")
+
+        print(f"[ru] Интуиция запомнила: {situation} → {action} → {consequence} ({emotion})")
+        print(f"[en] Intuition remembered: {situation} → {action} → {consequence} ({emotion})")
+
+
+    def predict_consequence(self, situation: str, action: str) -> Optional[Dict]:
+        """
+        [ru] Предсказывает последствие действия на основе интуиции.
+        [en] Predicts the consequences of an action based on intuition.
+        Returns:
+            dict: {
+                'consequence': str,
+                'emotion': str,
+                'probability': float,
+                'intensity': float
+            }
+        """
+        memory_key = f"{situation}_{action}"
+
+        if memory_key not in self.intuition_memory:
+            return None
+
+        memories = self.intuition_memory[memory_key]
+
+        # [ru] Анализируем память
+        # [en] Analyzing memory
+        consequences = {}
+        emotions = {}
+        total_weight = 0
+
+        for mem in memories:
+            key = (mem['consequence'], mem['emotion'])
+            if key not in consequences:
+                consequences[key] = 0
+                emotions[key] = mem['emotion']
+            consequences[key] += mem['weight']
+            total_weight += abs(mem['weight'])
+
+        if total_weight == 0:
+            return None
+
+        # [ru] Находим наиболее вероятное последствие
+        # [en] We find the most probable consequence
+        best_key = max(consequences.items(), key=lambda x: x[1])
+        (consequence, emotion), weight = best_key
+
+
+        # [ru] Вычисляем вероятность и интенсивность
+        # [en] We calculate the probability and intensity
+        probability = abs(weight) / total_weight
+        intensity = min(1.0, abs(weight) / 10.0)
+
+        return {
+            'consequence': consequence,
+            'emotion': emotion,
+            'probability': probability,
+            'intensity': intensity,
+            'confidence': min(1.0, len(memories) / 20.0)
+        }
+
+    def get_intuition_decision(self, situation: str, actions: List[str]) -> Dict:
+        """
+        [ru] Принимает интуитивное решение на основе опыта.
+        [en] Makes an intuitive decision based on experience.
+        Args:
+            situation: Текущая ситуация
+            actions: Список возможных действий
+
+        Returns:
+            dict: {
+                'best_action': str,
+                'predictions': List[Dict],
+                'confidence': float
+            }
+        """
+        predictions = []
+
+        for action in actions:
+            pred = self.predict_consequence(situation, action)
+            if pred:
+                predictions.append({
+                    'action': action,
+                    'consequence': pred['consequence'],
+                    'emotion': pred['emotion'],
+                    'probability': pred['probability'],
+                    'intensity': pred['intensity'],
+                    'confidence': pred['confidence']
+                })
+
+        if not predictions:
+            return {
+                'best_action': None,
+                'predictions': [],
+                'confidence': 0.0,
+                'message': 'Нет опыта для принятия решения'
+            }
+
+
+        # [ru]  Выбираем действие с наилучшим прогнозом (предпочитаем действия с положительными эмоциями)
+        # [en] We choose the action with the best prognosis (we prefer actions with positive emotions)
+        best = max(predictions, key=lambda x:
+        x['probability'] * (1 if x['emotion'] in ['joy', 'love', 'trust'] else -0.5))
+
+        return {
+            'best_action': best['action'],
+            'predictions': predictions,
+            'confidence': best['confidence'],
+            'message': f"Интуиция подсказывает: {best['action']} → {best['consequence']}"
+        }
+
+    def get_insight(self, event: EmotionalEvent) -> Optional[Dict]:
+        """
+        [ru] Генерирует "озарение" - неожиданное решение или понимание.
+        [en] Generates "insight" - an unexpected solution or understanding.
+        """
+        insights = []
+
+        similar_events = self.graph.get_similar_events(event.embedding, top_k=10)
+
+        for event_id, similarity in similar_events:
+            if similarity < 0.6:
+                continue
+
+            if event_id not in self.graph.event_to_emotion:
+                continue
+
+            for emotion_type in self.graph.event_to_emotion.successors(event_id):
+                if emotion_type not in self.graph.emotion_to_event:
+                    continue
+
+                for consequence in self.graph.emotion_to_event.successors(emotion_type):
+                    if consequence != event_id:
+                        insights.append({
+                            'from_event': event_id,
+                            'through_emotion': emotion_type,
+                            'to_event': consequence,
+                            'confidence': similarity * 0.7
+                        })
+
+        if insights:
+            best_insight = max(insights, key=lambda x: x['confidence'])
+            return {
+                'insight': best_insight,
+                'explanation': f"Через эмоцию {best_insight['through_emotion']}",
+                'confidence': best_insight['confidence'],
+                'chain': self.find_path(event.id, best_insight['to_event'], 5)
+            }
+
+        return None
+
+    def find_path(self, start_event: str, target_event: str,
+                  max_depth: int = 10) -> List[List[str]]:
+        """
+        [ru] Находит пути от начального события к целевому.
+        [en] Finds paths from a start event to a target event.
+        """
+        paths = []
+
+        event_paths = self._find_event_path(start_event, target_event, max_depth)
+        for path in event_paths:
+            paths.append([f"event:{p}" for p in path])
+
+        emotion_paths = self._find_emotion_mediated_path(start_event, target_event, max_depth)
+        for path in emotion_paths:
+            paths.append(path)
+
+        paths.sort(key=len)
+
+        cache_key = f"{start_event}->{target_event}"
+        self.chain_cache[cache_key] = paths
+
+        return paths
+
+    def _find_event_path(self, start: str, target: str,
+                         max_depth: int) -> List[List[str]]:
+        """
+        [ru] Находит пути в графе событий.
+        [en] Finds paths in an event graph.
+        """
+        paths = []
+
+        def dfs(current: str, path: List[str], depth: int):
+            if depth > max_depth:
+                return
+
+            if current == target:
+                paths.append(path.copy())
+                return
+
+            if current not in self.graph.event_graph:
+                return
+
+            for successor in self.graph.event_graph.successors(current):
+                dfs(successor, path + [successor], depth + 1)
+
+        if start in self.graph.event_graph:
+            dfs(start, [start], 0)
+
+        return paths
+
+    def _find_emotion_mediated_path(self, start: str, target: str,
+                                    max_depth: int) -> List[List[str]]:
+        """
+        [ru] Находит пути через эмоции.
+        [en] Finds ways through emotions.
+        """
+        paths = []
+
+        if start not in self.graph.event_to_emotion:
+            return paths
+
+        start_emotions = list(self.graph.event_to_emotion.successors(start))
+        target_emotions = list(self.graph.event_to_emotion.predecessors(target))
+
+        for em1 in start_emotions:
+            for em2 in target_emotions:
+                if em1 == em2:
+                    paths.append([f"event:{start}", f"emotion:{em1}", f"event:{target}"])
+                else:
+                    emotion_path = self._find_emotion_path(em1, em2, max_depth)
+                    if emotion_path:
+                        full_path = [f"event:{start}"]
+                        for e in emotion_path:
+                            full_path.append(f"emotion:{e}")
+                        full_path.append(f"event:{target}")
+                        paths.append(full_path)
+
+        return paths
+
+    def _find_emotion_path(self, start_emotion: str, target_emotion: str,
+                           max_depth: int) -> List[str]:
+        """
+        [ru] Находит путь в графе эмоций.
+        [en] Finds a way in the emotion graph.
+        """
+
+        def dfs(current: str, path: List[str], depth: int):
+            if depth > max_depth:
+                return None
+
+            if current == target_emotion:
+                return path.copy()
+
+            if current not in self.graph.emotion_graph:
+                return None
+
+            for successor in self.graph.emotion_graph.successors(current):
+                result = dfs(successor, path + [successor], depth + 1)
+                if result:
+                    return result
+
+            return None
+
+        if start_emotion not in self.graph.emotion_graph:
+            return []
+
+        return dfs(start_emotion, [start_emotion], 0) or []
+
+    def _evaluate_path_confidence(self, path: List[str]) -> float:
+        """
+        [ru] Оценивает вероятность пути.
+        [en] Estimates the probability of a path.
+        """
+        if not path:
+            return 0.0
+
+        confidence = 1.0
+        for i in range(len(path) - 1):
+            if path[i].startswith('event:'):
+                event_id = path[i].replace('event:', '')
+                if path[i + 1].startswith('emotion:'):
+                    emotion_type = path[i + 1].replace('emotion:', '')
+                    if emotion_type in self.graph.event_to_emotion and event_id in self.graph.event_to_emotion:
+                        if self.graph.event_to_emotion.has_edge(event_id, emotion_type):
+                            prob = self.graph.event_to_emotion[event_id][emotion_type].get('probability', 0.5)
+                            confidence *= prob
+                    else:
+                        confidence *= 0.5
+                else:
+                    confidence *= 0.5
+            elif path[i].startswith('emotion:'):
+                emotion_type = path[i].replace('emotion:', '')
+                if path[i + 1].startswith('emotion:'):
+                    next_emotion = path[i + 1].replace('emotion:', '')
+                    if next_emotion in self.graph.emotion_graph and emotion_type in self.graph.emotion_graph:
+                        if self.graph.emotion_graph.has_edge(emotion_type, next_emotion):
+                            weight = self.graph.emotion_graph[emotion_type][next_emotion].get('weight', 0.5)
+                            confidence *= weight
+                    else:
+                        confidence *= 0.5
+                else:
+                    confidence *= 0.5
+
+        return float(np.clip(confidence, 0.0, 1.0))
+
+    def _predict_likely_emotion(self, path: List[str]) -> Optional[str]:
+        """
+        [ru] Предсказывает наиболее вероятную эмоцию в конце пути.
+        [en] Predicts the most likely emotion at the end of the journey.
+        """
+        for item in reversed(path):
+            if item.startswith('emotion:'):
+                return item.replace('emotion:', '')
+        return None
+
+
+
+# core/emotions/mental_model.py
+import numpy as np
+from typing import List, Dict, Optional, Tuple, Any, Union
+from .emotion_base import MentalModel
+
+class MentalModelManager:
+    """
+    [ru]
+    Управление ментальными моделями.
+
+    Функции:
+    1. Создание и хранение моделей
+    2. Сравнение моделей (синхронизация)
+    3. Обновление моделей на основе опыта
+    4. Прогнозирование на основе моделей
+
+    [en]
+    Mental model management.
+
+    Functions:
+    1. Creating and storing models
+    2. Comparing models (synchronizing)
+    3. Updating models based on experience
+    4. Making predictions based on models
+    """
+
+    def __init__(self):
+        self.models: Dict[str, MentalModel] = {}
+        self.model_embeddings: List[np.ndarray] = []
+
+        # База знаний
+        self.knowledge_base = {}
+
+        print("[ru] Менеджер ментальных моделей инициализирован.")
+        print("[en] The mental model manager has been initialized.")
+
+    def create_model(self, name: str, model_type: str,
+                     attributes: Dict[str, float]) -> MentalModel:
+        """
+        [ru] Создает новую ментальную модель.
+        [en] Creates a new mental model.
+        """
+        model_id = f"{model_type}_{name}_{len(self.models)}"
+
+        # [ru] Создаем эмбеддинг модели
+        # [en] Creating an embedding model
+        embedding = self._model_to_embedding(name, model_type, attributes)
+
+        model = MentalModel(
+            id=model_id,
+            name=name,
+            type=model_type,
+            embedding=embedding,
+            attributes=attributes,
+            related_models=[],
+            predictions=[]
+        )
+
+        self.models[model_id] = model
+        self.model_embeddings.append(embedding)
+
+        print(f"[ru] Создана модель: {name} ({model_type})")
+        print(f"[en] The model has been created: {name} ({model_type})")
+        return model
+
+    def compare_models(self, model1_id: str, model2_id: str) -> Dict:
+        """
+        [ru] Сравнивает две ментальные модели.
+        [en] Compares two mental models.
+
+        Returns:
+            dict: {
+                'similarity': float,
+                'differences': dict,
+                'synchronization_score': float
+            }
+        """
+        model1 = self.models.get(model1_id)
+        model2 = self.models.get(model2_id)
+
+        if not model1 or not model2:
+            return {'error': 'Model not found'}
+
+        # [ru] Косинусное сходство эмбеддингов
+        # [en] Cosine similarity of embeddings
+        sim = np.dot(model1.embedding, model2.embedding) / (
+                np.linalg.norm(model1.embedding) * np.linalg.norm(model2.embedding)
+        )
+
+        # [ru] Сравнение атрибутов
+        # [en] Comparison of attributes
+        differences = {}
+        all_keys = set(model1.attributes.keys()) | set(model2.attributes.keys())
+        for key in all_keys:
+            val1 = model1.attributes.get(key)
+            val2 = model2.attributes.get(key)
+            if val1 is not None and val2 is not None and val1 != val2:
+                differences[key] = (val1, val2)
+
+        # [ru] Оценка синхронизации
+        # [en] Timing Estimation
+        sync_score = sim * (1.0 - len(differences) / (len(all_keys) + 1))
+
+        return {
+            'similarity': sim,
+            'differences': differences,
+            'synchronization_score': sync_score,
+            'is_synchronized': sync_score > 0.7
+        }
+
+    def synchronize_models(self, model1_id: str, model2_id: str) -> MentalModel:
+        """
+        [ru] Синхронизирует две ментальные модели. Создает третью модель, объединяющую обе.
+        [en] Synchronizes two mental models. Creates a third model that combines both.
+        """
+        model1 = self.models.get(model1_id)
+        model2 = self.models.get(model2_id)
+
+        if not model1 or not model2:
+            return None
+
+        # [ru] Создаем объединенную модель
+        # [en] Creating a unified model
+        merged_attributes = {}
+        for key in set(model1.attributes.keys()) | set(model2.attributes.keys()):
+            val1 = model1.attributes.get(key)
+            val2 = model2.attributes.get(key)
+            if val1 is not None and val2 is not None:
+                # [ru] Усредняем с учетом весов
+                # [en] We average taking into account the weights
+                merged_attributes[key] = (val1 + val2) / 2
+            elif val1 is not None:
+                merged_attributes[key] = val1
+            else:
+                merged_attributes[key] = val2
+
+        merged_model = self.create_model(
+            name=f"synchronized_{model1.name}_{model2.name}",
+            model_type="merged",
+            attributes=merged_attributes
+        )
+
+        merged_model.related_models = [model1_id, model2_id]
+
+        print(f"[ru] Создана синхронизированная модель: {merged_model.name}")
+        print(f"[en] A synchronized model has been created: {merged_model.name}")
+        return merged_model
+
+    def update_model_from_experience(self, model_id: str,
+                                     experience: Dict) -> MentalModel:
+        """
+        [ru] Обновляет модель на основе опыта.
+        [en] Updates the model based on experience.
+        """
+        model = self.models.get(model_id)
+        if not model:
+            return None
+
+        # [ru] Обновляем атрибуты
+        # [en] Updating attributes
+        for key, value in experience.get('attributes', {}).items():
+            if key in model.attributes:
+                # [ru] Экспоненциальное скользящее среднее
+                # [en] Exponential moving average
+                alpha = 0.3
+                model.attributes[key] = alpha * value + (1 - alpha) * model.attributes[key]
+
+        # [ru] Обновляем предсказания
+        # [en] Updating predictions
+        if 'new_prediction' in experience:
+            model.predictions.append(experience['new_prediction'])
+            if len(model.predictions) > 100:
+                model.predictions = model.predictions[-100:]
+
+        # [ru] Обновляем эмбеддинг
+        # [en] Updating the embedding
+        model.embedding = self._model_to_embedding(
+            model.name, model.type, model.attributes
+        )
+
+        print(f"[ru] Модель обновлена: {model.name}")
+        print(f"[en] The model has been updated: {model.name}")
+        return model
+
+    def predict_with_model(self, model_id: str,
+                           context: Dict) -> Dict:
+        """
+        [ru] Делает прогноз на основе ментальной модели.
+        [en] Makes a prediction based on a mental model.
+        """
+        model = self.models.get(model_id)
+        if not model:
+            return {'error': 'Model not found'}
+
+        # [ru] Простейший прогноз: среднее по атрибутам
+        # [en] The simplest forecast: average by attributes
+        predictions = {}
+        for key, value in model.attributes.items():
+            # [ru] Добавляем небольшой шум для разнообразия
+            # [en] Adding a little noise for variety
+
+            predictions[key] = value + np.random.randn() * 0.1
+
+        return predictions
+
+    def _model_to_embedding(self, name: str, model_type: str,
+                            attributes: Dict[str, float]) -> np.ndarray:
+        """
+        [ru] Преобразует модель в векторное представление.
+        [en] Converts the model into a vector representation.
+        """
+        embedding = np.zeros(128)
+
+        # [ru] Кодируем тип модели
+        # [en] Encoding the model type
+        type_idx = hash(model_type) % 8
+        embedding[type_idx] = 1.0
+
+        # [ru] Кодируем имя
+        # [en] Encoding the name
+        name_hash = hash(name) % 32
+        embedding[8:40] = np.random.randn(32) * 0.1 + name_hash / 32.0
+
+        # [ru] Кодируем атрибуты
+        # [en] Encoding attributes
+        for i, (key, value) in enumerate(attributes.items()):
+            idx = 40 + (i % 20)
+            embedding[idx] = value
+
+        # [ru] Нормализуем
+        # [en] Let's normalize
+        norm = np.linalg.norm(embedding) + 1e-8
+        return embedding / norm
+
+
+
+# db/emotion_db.py - обновленный метод сохранения
+import psycopg2
+import psycopg2.extras
+import json
+import numpy as np
+from typing import List, Dict, Optional, Any
+from datetime import datetime
+from core.emotions.emotion_base import EmotionalEvent, EmotionalResponse, EmotionType
+from core.emotions.links import (
+    CausalLink, EmotionChainLink, EventEmotionLink, EmotionEventLink,
+    BaseLink
+)
+
+from core.emotions.links import (
+    CausalLink, EmotionChainLink, EventEmotionLink, EmotionEventLink,
+    BaseLink
+)
+
+
+def save_emotion(self, emotion: EmotionalResponse) -> bool:
+    """
+    [ru] Сохраняет эмоциональную реакцию в БД.
+    [en] Saves an emotional response to the database.
+    """
+    try:
+        conn = self._get_connection()
+        cur = conn.cursor()
+
+        cur.execute(f"""
+            INSERT INTO {self.schema}.emotion_responses 
+            (id, emotion_type, intensity, valence, arousal, context, source, embedding)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET
+                emotion_type = EXCLUDED.emotion_type,
+                intensity = EXCLUDED.intensity,
+                valence = EXCLUDED.valence,
+                arousal = EXCLUDED.arousal,
+                context = EXCLUDED.context,
+                source = EXCLUDED.source,
+                embedding = EXCLUDED.embedding,
+                updated_at = CURRENT_TIMESTAMP
+        """, (
+            emotion.id,  # [ru] ← ИСПОЛЬЗУЕМ UUID, А НЕ emotion_type!
+            # [en] ← USE UUID, NOT emotion_type!
+            emotion.emotion_type.value,
+            emotion.intensity,
+            emotion.valence,
+            emotion.arousal,
+            json.dumps(emotion.context),
+            emotion.source,
+            emotion.embedding.tolist() if hasattr(emotion.embedding, 'tolist') else emotion.embedding
+        ))
+
+        conn.commit()
+        cur.close()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[ru] Ошибка сохранения эмоции {emotion.id}: {e}")
+        print(f"[en] Error saving emotion {emotion.id}: {e}")
+        return False
+
+
+class EmotionDB:
+    """
+    [ru] Класс для сохранения и загрузки биграфа эмоций в/из БД.
+    [en] Class for saving and loading the emotion bigraph to/from the database.
+    """
+
+    def __init__(self, host='localhost', port=5432,
+                 dbname='postgres', user='postgres', password='postgres'):
+        self.conn_params = {
+            'host': host,
+            'port': port,
+            'dbname': dbname,
+            'user': user,
+            'password': password
+        }
+        self.schema = 'agi_evolution'
+
+    def _get_connection(self):
+        """
+        [ru] Возвращает соединение с БД.
+        [en] Returns a database connection.
+        """
+        return psycopg2.connect(**self.conn_params)
+
+    # ============================================================
+    # [ru] СОХРАНЕНИЕ
+    # [en] SAVING
+    # ============================================================
+
+    def save_event(self, event: EmotionalEvent) -> bool:
+        """
+        [ru] Сохраняет событие в БД.
+        [en] Saves an event to the database.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor()
+
+            cur.execute(f"""
+                INSERT INTO {self.schema}.emotion_events
+                (id, description, timestamp, context, participants, embedding)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    description = EXCLUDED.description,
+                    timestamp = EXCLUDED.timestamp,
+                    context = EXCLUDED.context,
+                    participants = EXCLUDED.participants,
+                    embedding = EXCLUDED.embedding
+            """, (
+                event.id,
+                event.description,
+                event.timestamp,
+                json.dumps(event.context),
+                event.participants,
+                event.embedding.tolist() if hasattr(event.embedding, 'tolist') else event.embedding
+            ))
+
+            conn.commit()
+            cur.close()
+            conn.close()
+            return True
+        except Exception as e:
+            print(f"[ru] Ошибка сохранения события {event.id}: {e}")
+            print(f"[en] Error saving event {event.id}: {e}")
+            return False
+
+    def save_emotion(self, emotion: EmotionalResponse) -> bool:
+        """
+        [ru] Сохраняет эмоциональную реакцию в БД.
+        [en] Saves an emotional response to the database.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor()
+
+            cur.execute(f"""
+                INSERT INTO {self.schema}.emotion_responses
+                (id, emotion_type, intensity, valence, arousal, embedding)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    emotion_type = EXCLUDED.emotion_type,
+                    intensity = EXCLUDED.intensity,
+                    valence = EXCLUDED.valence,
+                    arousal = EXCLUDED.arousal,
+                    embedding = EXCLUDED.embedding
+            """, (
+                emotion.emotion_type.value,
+                emotion.emotion_type.value,
+                emotion.intensity,
+                emotion.valence,
+                emotion.arousal,
+                emotion.embedding.tolist() if hasattr(emotion.embedding, 'tolist') else emotion.embedding
+            ))
+
+            conn.commit()
+            cur.close()
+            conn.close()
+            return True
+        except Exception as e:
+            print(f"[ru] Ошибка сохранения эмоции {emotion.emotion_type.value}: {e}")
+            print(f"[en] Error saving emotion {emotion.emotion_type.value}: {e}")
+            return False
+
+    def save_causal_link(self, link: CausalLink) -> bool:
+        """
+        [ru] Сохраняет причинно-следственную связь.
+        [en] Saves a causal link.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor()
+
+            cur.execute(f"""
+                INSERT INTO {self.schema}.causal_links
+                (id, source_id, target_id, weight, delay, probability,
+                 usage_count, success_count, metadata, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    weight = EXCLUDED.weight,
+                    delay = EXCLUDED.delay,
+                    probability = EXCLUDED.probability,
+                    usage_count = EXCLUDED.usage_count,
+                    success_count = EXCLUDED.success_count,
+                    metadata = EXCLUDED.metadata,
+                    updated_at = EXCLUDED.updated_at
+            """, (
+                link.id,
+                link.source_id,
+                link.target_id,
+                link.weight,
+                link.delay,
+                link.probability,
+                link.usage_count,
+                link.success_count,
+                json.dumps(link.metadata),
+                link.updated_at
+            ))
+
+            conn.commit()
+            cur.close()
+            conn.close()
+            return True
+        except Exception as e:
+            print(f"[ru] Ошибка сохранения связи {link.id}: {e}")
+            print(f"[en] Error saving link {link.id}: {e}")
+            return False
+
+    def save_emotion_chain_link(self, link: EmotionChainLink) -> bool:
+        """
+        [ru] Сохраняет цепочку эмоций.
+        [en] Saves an emotion chain.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor()
+
+            cur.execute(f"""
+                INSERT INTO {self.schema}.emotion_chain_links
+                (id, source_id, target_id, weight, intensity_amplification,
+                 threshold, usage_count, success_count, metadata, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    weight = EXCLUDED.weight,
+                    intensity_amplification = EXCLUDED.intensity_amplification,
+                    threshold = EXCLUDED.threshold,
+                    usage_count = EXCLUDED.usage_count,
+                    success_count = EXCLUDED.success_count,
+                    metadata = EXCLUDED.metadata,
+                    updated_at = EXCLUDED.updated_at
+            """, (
+                link.id,
+                link.source_id,
+                link.target_id,
+                link.weight,
+                link.intensity_amplification,
+                link.threshold,
+                link.usage_count,
+                link.success_count,
+                json.dumps(link.metadata),
+                link.updated_at
+            ))
+
+            conn.commit()
+            cur.close()
+            conn.close()
+            return True
+        except Exception as e:
+            print(f"[ru] Ошибка сохранения цепочки эмоций {link.id}: {e}")
+            print(f"[en] Error saving emotion chain {link.id}: {e}")
+            return False
+
+    def save_event_emotion_link(self, link: EventEmotionLink) -> bool:
+        """
+        [ru] Сохраняет связь событие→эмоция.
+        [en] Saves an event→emotion link.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor()
+
+            cur.execute(f"""
+                INSERT INTO {self.schema}.event_emotion_links
+                (id, source_id, target_id, weight, probability,
+                 intensity_factor, valence_shift, conditions,
+                 usage_count, success_count, metadata, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    weight = EXCLUDED.weight,
+                    probability = EXCLUDED.probability,
+                    intensity_factor = EXCLUDED.intensity_factor,
+                    valence_shift = EXCLUDED.valence_shift,
+                    conditions = EXCLUDED.conditions,
+                    usage_count = EXCLUDED.usage_count,
+                    success_count = EXCLUDED.success_count,
+                    metadata = EXCLUDED.metadata,
+                    updated_at = EXCLUDED.updated_at
+            """, (
+                link.id,
+                link.source_id,
+                link.target_id,
+                link.weight,
+                link.probability,
+                link.intensity_factor,
+                link.valence_shift,
+                json.dumps(link.conditions),
+                link.usage_count,
+                link.success_count,
+                json.dumps(link.metadata),
+                link.updated_at
+            ))
+
+            conn.commit()
+            cur.close()
+            conn.close()
+            return True
+        except Exception as e:
+            print(f"[ru] Ошибка сохранения связи событие→эмоция {link.id}: {e}")
+            print(f"[en] Error saving event→emotion link {link.id}: {e}")
+            return False
+
+    def save_emotion_event_link(self, link: EmotionEventLink) -> bool:
+        """
+        [ru] Сохраняет связь эмоция→событие.
+        [en] Saves an emotion→event link.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor()
+
+            cur.execute(f"""
+                INSERT INTO {self.schema}.emotion_event_links
+                (id, source_id, target_id, weight, probability,
+                 action_urgency, action_duration,
+                 usage_count, success_count, metadata, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    weight = EXCLUDED.weight,
+                    probability = EXCLUDED.probability,
+                    action_urgency = EXCLUDED.action_urgency,
+                    action_duration = EXCLUDED.action_duration,
+                    usage_count = EXCLUDED.usage_count,
+                    success_count = EXCLUDED.success_count,
+                    metadata = EXCLUDED.metadata,
+                    updated_at = EXCLUDED.updated_at
+            """, (
+                link.id,
+                link.source_id,
+                link.target_id,
+                link.weight,
+                link.probability,
+                link.action_urgency,
+                link.action_duration,
+                link.usage_count,
+                link.success_count,
+                json.dumps(link.metadata),
+                link.updated_at
+            ))
+
+            conn.commit()
+            cur.close()
+            conn.close()
+            return True
+        except Exception as e:
+            print(f"[ru] Ошибка сохранения связи эмоция→событие {link.id}: {e}")
+            print(f"[en] Error saving emotion→event link {link.id}: {e}")
+            return False
+
+    # ============================================================
+    # [ru] ЗАГРУЗКА
+    # [en] LOADING
+    # ============================================================
+
+    def load_events(self) -> List[EmotionalEvent]:
+        """
+        [ru] Загружает все события из БД.
+        [en] Loads all events from the database.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+            cur.execute(f"""
+                SELECT id, description, timestamp, context, participants, embedding
+                FROM {self.schema}.emotion_events
+            """)
+
+            rows = cur.fetchall()
+            events = []
+            for row in rows:
+                event = EmotionalEvent(
+                    id=row['id'],
+                    description=row['description'],
+                    timestamp=row['timestamp'],
+                    context=row['context'] if row['context'] else {},
+                    participants=row['participants'] if row['participants'] else [],
+                    embedding=np.array(row['embedding']) if row['embedding'] else np.zeros(128)
+                )
+                events.append(event)
+
+            cur.close()
+            conn.close()
+            return events
+        except Exception as e:
+            print(f"[ru] Ошибка загрузки событий: {e}")
+            print(f"[en] Error loading events: {e}")
+            return []
+
+    def load_emotions(self) -> List[EmotionalResponse]:
+        """
+        [ru] Загружает все эмоции из БД.
+        [en] Loads all emotions from the database.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+            cur.execute(f"""
+                SELECT id, emotion_type, intensity, valence, arousal, context, source, embedding
+                FROM {self.schema}.emotion_responses
+            """)
+
+            rows = cur.fetchall()
+            emotions = []
+            for row in rows:
+                # [ru] Создаем объект EmotionalResponse
+                # [en] Create EmotionalResponse object
+                emotion = EmotionalResponse(
+                    id=row['id'],
+                    emotion_type=EmotionType(row['emotion_type']),
+                    intensity=row['intensity'] or 0.3,
+                    valence=row['valence'] or 0.0,
+                    arousal=row['arousal'] or 0.0,
+                    context=row['context'] if row['context'] else {},
+                    source=row['source'] or 'inherited',
+                    embedding=np.array(row['embedding']) if row['embedding'] else np.zeros(64)
+                )
+                emotions.append(emotion)
+
+            cur.close()
+            conn.close()
+            return emotions
+        except Exception as e:
+            print(f"[ru] Ошибка загрузки эмоций: {e}")
+            print(f"[en] Error loading emotions: {e}")
+            return []
+
+
+
+    def load_causal_links(self) -> Dict[str, CausalLink]:
+        """
+        [ru] Загружает причинно-следственные связи.
+        [en] Loads causal links.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+            cur.execute(f"""
+                SELECT id, source_id, target_id, weight, delay, probability,
+                       usage_count, success_count, metadata
+                FROM {self.schema}.causal_links
+            """)
+
+            rows = cur.fetchall()
+            links = {}
+            for row in rows:
+                link = CausalLink(
+                    id=row['id'],
+                    source_id=row['source_id'],
+                    target_id=row['target_id'],
+                    weight=row['weight'],
+                    delay=row['delay'],
+                    probability=row['probability'],
+                    metadata=row['metadata'] if row['metadata'] else {}
+                )
+                link.usage_count = row['usage_count'] or 0
+                link.success_count = row['success_count'] or 0
+                links[link.id] = link
+
+            cur.close()
+            conn.close()
+            return links
+        except Exception as e:
+            print(f"[ru] Ошибка загрузки причинных связей: {e}")
+            print(f"[en] Error loading causal links: {e}")
+            return {}
+
+    def load_emotion_chain_links(self) -> Dict[str, EmotionChainLink]:
+        """
+        [ru] Загружает цепочки эмоций.
+        [en] Loads emotion chains.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+            cur.execute(f"""
+                SELECT id, source_id, target_id, weight, intensity_amplification,
+                       threshold, usage_count, success_count, metadata
+                FROM {self.schema}.emotion_chain_links
+            """)
+
+            rows = cur.fetchall()
+            links = {}
+            for row in rows:
+                link = EmotionChainLink(
+                    id=row['id'],
+                    source_id=row['source_id'],
+                    target_id=row['target_id'],
+                    weight=row['weight'],
+                    intensity_amplification=row['intensity_amplification'],
+                    threshold=row['threshold'],
+                    metadata=row['metadata'] if row['metadata'] else {}
+                )
+                link.usage_count = row['usage_count'] or 0
+                link.success_count = row['success_count'] or 0
+                links[link.id] = link
+
+            cur.close()
+            conn.close()
+            return links
+        except Exception as e:
+            print(f"[ru] Ошибка загрузки цепочек эмоций: {e}")
+            print(f"[en] Error loading emotion chains: {e}")
+            return {}
+
+    def load_event_emotion_links(self) -> Dict[str, EventEmotionLink]:
+        """
+        [ru] Загружает связи событие→эмоция.
+        [en] Loads event→emotion links.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+            cur.execute(f"""
+                SELECT id, source_id, target_id, weight, probability,
+                       intensity_factor, valence_shift, conditions,
+                       usage_count, success_count, metadata
+                FROM {self.schema}.event_emotion_links
+            """)
+
+            rows = cur.fetchall()
+            links = {}
+            for row in rows:
+                link = EventEmotionLink(
+                    id=row['id'],
+                    source_id=row['source_id'],
+                    target_id=row['target_id'],
+                    weight=row['weight'],
+                    probability=row['probability'],
+                    intensity_factor=row['intensity_factor'],
+                    valence_shift=row['valence_shift'] or 0.0,
+                    conditions=row['conditions'] if row['conditions'] else [],
+                    metadata=row['metadata'] if row['metadata'] else {}
+                )
+                link.usage_count = row['usage_count'] or 0
+                link.success_count = row['success_count'] or 0
+                links[link.id] = link
+
+            cur.close()
+            conn.close()
+            return links
+        except Exception as e:
+            print(f"[ru] Ошибка загрузки связей событие→эмоция: {e}")
+            print(f"[en] Error loading event→emotion links: {e}")
+            return {}
+
+    def load_emotion_event_links(self) -> Dict[str, EmotionEventLink]:
+        """
+        [ru] Загружает связи эмоция→событие.
+        [en] Loads emotion→event links.
+        """
+        try:
+            conn = self._get_connection()
+            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+            cur.execute(f"""
+                SELECT id, source_id, target_id, weight, probability,
+                       action_urgency, action_duration,
+                       usage_count, success_count, metadata
+                FROM {self.schema}.emotion_event_links
+            """)
+
+            rows = cur.fetchall()
+            links = {}
+            for row in rows:
+                link = EmotionEventLink(
+                    id=row['id'],
+                    source_id=row['source_id'],
+                    target_id=row['target_id'],
+                    weight=row['weight'],
+                    probability=row['probability'],
+                    action_urgency=row['action_urgency'],
+                    action_duration=row['action_duration'] or 1.0,
+                    metadata=row['metadata'] if row['metadata'] else {}
+                )
+                link.usage_count = row['usage_count'] or 0
+                link.success_count = row['success_count'] or 0
+                links[link.id] = link
+
+            cur.close()
+            conn.close()
+            return links
+        except Exception as e:
+            print(f"[ru] Ошибка загрузки связей эмоция→событие: {e}")
+            print(f"[en] Error loading emotion→event links: {e}")
+            return {}
+
+    # ============================================================
+    # [ru] ПОЛНАЯ ЗАГРУЗКА БИГРАФА
+    # [en] FULL BIGRAPH LOADING
+    # ============================================================
+
+    def load_full_graph(self) -> Dict[str, Any]:
+        """
+        [ru] Загружает полный биграф из БД. Возвращает словарь с данными для восстановления EmotionGraph.
+        [en] Loads the full bigraph from the database. Returns a dictionary with data to restore EmotionGraph.
+        """
+        print("[ru] Загрузка биграфа из БД...")
+        print("[en] Loading bigraph from database...")
+
+        graph_data = {
+            'events': self.load_events(),
+            'emotions': self.load_emotions(),
+            'causal_links': self.load_causal_links(),
+            'emotion_chain_links': self.load_emotion_chain_links(),
+            'event_emotion_links': self.load_event_emotion_links(),
+            'emotion_event_links': self.load_emotion_event_links()
+        }
+
+        print(f"[ru] Загружено: {len(graph_data['events'])} событий, "
+              f"{len(graph_data['emotions'])} эмоций, "
+              f"{len(graph_data['causal_links'])} причинных связей, "
+              f"{len(graph_data['emotion_chain_links'])} цепочек эмоций, "
+              f"{len(graph_data['event_emotion_links'])} связей событие→эмоция, "
+              f"{len(graph_data['emotion_event_links'])} связей эмоция→событие")
+        print(f"[en] Loaded: {len(graph_data['events'])} events, "
+              f"{len(graph_data['emotions'])} emotions, "
+              f"{len(graph_data['causal_links'])} causal links, "
+              f"{len(graph_data['emotion_chain_links'])} emotion chains, "
+              f"{len(graph_data['event_emotion_links'])} event→emotion links, "
+              f"{len(graph_data['emotion_event_links'])} emotion→event links")
+
+        return graph_data

@@ -1,0 +1,1402 @@
+# agi_evolution/environment/universe.py
+"""
+[ru] Universe: виртуальная тренировочная, тестовая и демонстрационная среда.
+[en] Universe: a virtual training, test and demo environment.
+
+The Universe owns the landscape, world objects, bots, the episode state machine
+and developer commands. It is a pure Python logic engine: it does not render,
+does not import pygame and does not reach into the psyche of a bot.
+
+Interaction with a bot happens through sensory setters (``receive_sensation``)
+and the normal ``Bot.step(world)`` control loop. The Universe never chooses an
+action for the bot.
+"""
+
+from __future__ import annotations
+
+import copy
+import inspect
+import math
+import random
+from collections import deque
+from dataclasses import asdict, dataclass, field
+from typing import Any, Deque, Dict, Iterable, List, Optional, Tuple
+
+from agi_evolution.environment.landscape import Landscape
+from agi_evolution.environment.objects import (
+    UniverseObject,
+    distance,
+    make_object,
+)
+
+VALID_MODES = ("training", "test", "demo")
+VALID_STATES = ("idle", "running", "paused", "stopped", "finished")
+
+
+@dataclass
+class UniverseConfig:
+    """[ru] Настройки эпизода Universe."""
+    """[en] Universe episode settings."""
+
+    width: int = 20
+    height: int = 20
+    cell_size: float = 1.0
+    seed: int = 0
+    mode: str = "demo"
+    scenario: str = "universe"
+    max_steps: int = 1000
+    default_terrain: str = "plain"
+    task: Optional[str] = None
+    goal: Optional[Tuple[float, float]] = None
+    success_criteria: Dict[str, Any] = field(default_factory=dict)
+    fire_decay: float = 0.25
+    fire_damage: float = 8.0
+    predator_damage: float = 10.0
+    predator_range: float = 12.0
+    prey_flee_range: float = 3.0
+    log_limit: int = 2000
+    log_steps: bool = False
+
+    def __post_init__(self) -> None:
+        self.width = max(1, int(self.width))
+        self.height = max(1, int(self.height))
+        self.cell_size = max(0.01, float(self.cell_size))
+        self.max_steps = max(0, int(self.max_steps))
+        self.fire_decay = max(0.0, float(self.fire_decay))
+        self.fire_damage = max(0.0, float(self.fire_damage))
+        self.predator_damage = max(0.0, float(self.predator_damage))
+        self.predator_range = max(0.0, float(self.predator_range))
+        self.prey_flee_range = max(0.0, float(self.prey_flee_range))
+        self.log_limit = max(1, int(self.log_limit))
+        if self.mode not in VALID_MODES:
+            raise ValueError(f"unknown universe mode: {self.mode!r}")
+        if isinstance(self.goal, dict):
+            self.goal = (float(self.goal.get("x", 0.0)), float(self.goal.get("z", 0.0)))
+        elif self.goal is not None:
+            self.goal = (float(self.goal[0]), float(self.goal[1]))
+
+
+@dataclass
+class ViewState:
+    """[ru] Состояние камеры для будущего рендера."""
+    """[en] Camera state for a future renderer."""
+
+    yaw: float = 45.0
+    pitch: float = 30.0
+    zoom: float = 1.0
+    pan_x: float = 0.0
+    pan_z: float = 0.0
+    selected_id: Optional[str] = None
+    selected_type: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "yaw": self.yaw,
+            "pitch": self.pitch,
+            "zoom": self.zoom,
+            "pan_x": self.pan_x,
+            "pan_z": self.pan_z,
+            "selected_id": self.selected_id,
+            "selected_type": self.selected_type,
+        }
+
+
+def _clamp(value: float, low: float, high: float) -> float:
+    return max(low, min(high, value))
+
+
+def _sign(value: float) -> int:
+    if value > 0:
+        return 1
+    if value < 0:
+        return -1
+    return 0
+
+
+class Universe:
+    """[ru] Логический движок виртуальной среды."""
+    """[en] Logic engine of the virtual environment."""
+
+    def __init__(
+        self,
+        config: Optional[UniverseConfig] = None,
+        *,
+        landscape: Any = None,
+        landscape_patches: Optional[Iterable[Dict[str, Any]]] = None,
+        objects: Optional[Iterable[Any]] = None,
+        bots: Optional[Iterable[Any]] = None,
+    ) -> None:
+        self.config = config or UniverseConfig()
+        self.rng = random.Random(self.config.seed)
+        self.landscape = self._build_landscape(landscape, landscape_patches)
+        self.objects: List[UniverseObject] = []
+        self.bots: List[Any] = []
+        self.task: Optional[str] = self.config.task
+        self.goal: Optional[Tuple[float, float]] = self.config.goal
+        self.state = "idle"
+        self.step_index = 0
+        self.success: Optional[bool] = None
+        self.finish_reason: Optional[str] = None
+        self.logs: Deque[Dict[str, Any]] = deque(maxlen=self.config.log_limit)
+        self.view = ViewState()
+        self._baseline_objects: Optional[List[Dict[str, Any]]] = None
+        self._baseline_bots: Optional[Dict[str, Dict[str, Any]]] = None
+
+        for spec in objects or []:
+            self.add_object(spec)
+        for bot in bots or []:
+            self.add_bot(bot)
+
+        # [ru] Полный reset возвращает сцену к состоянию конструирования.
+        # [en] A full reset returns the stage to its construction state.
+        self._construction_landscape = copy.deepcopy(self.landscape.to_dict())
+        self._construction_objects = [
+            copy.deepcopy(obj.to_dict()) for obj in self.objects
+        ]
+        self._construction_bots = list(self.bots)
+
+        self.log(
+            "world",
+            "universe",
+            "created",
+            mode=self.config.mode,
+            scenario=self.config.scenario,
+            bounds=self.landscape.bounds,
+            objects=len(self.objects),
+            bots=len(self.bots),
+        )
+
+    # ------------------------------------------------------------------- setup
+    def _build_landscape(
+        self,
+        landscape: Any,
+        patches: Optional[Iterable[Dict[str, Any]]],
+    ) -> Landscape:
+        if isinstance(landscape, Landscape):
+            result = landscape
+        elif isinstance(landscape, dict):
+            result = Landscape.from_dict(landscape)
+        else:
+            result = Landscape.default(
+                self.config.width,
+                self.config.height,
+                terrain=self.config.default_terrain,
+                patches=patches,
+            )
+        result.cell_size = self.config.cell_size
+        return result
+
+    @property
+    def world_size(self) -> int:
+        return self.landscape.width
+
+    @property
+    def bounds(self) -> Tuple[int, int, int, int]:
+        return self.landscape.bounds
+
+    @property
+    def running(self) -> bool:
+        return self.state == "running"
+
+    @property
+    def finished(self) -> bool:
+        return self.state == "finished"
+
+    # ------------------------------------------------------------------- world
+    def is_within_world(self, x: Any, z: Any) -> bool:
+        """[ru] Координата внутри границ сетки."""
+        return bool(self.landscape.in_bounds(x, z))
+
+    def is_walkable(self, x: Any, z: Any) -> bool:
+        """[ru] Координата внутри сетки и проходима по рельефу."""
+        return bool(self.landscape.in_bounds(x, z) and self.landscape.is_passable(x, z))
+
+    def terrain_at(self, x: Any, z: Any) -> Optional[str]:
+        return self.landscape.terrain_at(x, z)
+
+    def terrain_cost(self, x: Any, z: Any) -> Optional[float]:
+        cell = self.landscape.cell_at(x, z)
+        if cell is None:
+            return None
+        return float(cell.resolved()["cost"])
+
+    def get_object_at(self, x: Any, z: Any) -> Optional[UniverseObject]:
+        for obj in self.objects:
+            if not obj.active:
+                continue
+            half = float(obj.radius or 0.5)
+            if abs(float(x) - obj.x) < half and abs(float(z) - obj.z) < half:
+                return obj
+        return None
+
+    def object_by_id(self, object_id: str) -> Optional[UniverseObject]:
+        for obj in self.objects:
+            if obj.object_id == object_id:
+                return obj
+        return None
+
+    def add_object(
+        self,
+        spec: Any = None,
+        *,
+        kind: Optional[str] = None,
+        x: Optional[float] = None,
+        z: Optional[float] = None,
+        **kwargs: Any,
+    ) -> UniverseObject:
+        if kind is not None:
+            kwargs["kind"] = kind
+        if x is not None:
+            kwargs["x"] = float(x)
+        if z is not None:
+            kwargs["z"] = float(z)
+        obj = make_object(spec, **kwargs)
+        obj.created_step = self.step_index
+        obj.last_step = self.step_index
+        self.objects.append(obj)
+        in_bounds = self.landscape.in_bounds(obj.x, obj.z)
+        passable = self.landscape.is_passable(obj.x, obj.z)
+        self.log(
+            "object",
+            obj.object_id,
+            "spawned",
+            kind=obj.kind,
+            x=obj.x,
+            z=obj.z,
+            in_bounds=in_bounds,
+            passable=passable,
+        )
+        if not in_bounds:
+            self.log("world", "universe", "object_out_of_bounds", object_id=obj.object_id)
+        elif not passable:
+            self.log("world", "universe", "object_on_impassable_terrain", object_id=obj.object_id)
+        return obj
+
+    def add_food(self, x: float, z: float, **kwargs: Any) -> UniverseObject:
+        return self.add_object(kind="food", x=x, z=z, **kwargs)
+
+    def add_fire(self, x: float, z: float, **kwargs: Any) -> UniverseObject:
+        return self.add_object(kind="fire", x=x, z=z, **kwargs)
+
+    def add_prey(self, x: float, z: float, **kwargs: Any) -> UniverseObject:
+        return self.add_object(kind="prey", x=x, z=z, **kwargs)
+
+    def add_predator(self, x: float, z: float, **kwargs: Any) -> UniverseObject:
+        return self.add_object(kind="predator", x=x, z=z, **kwargs)
+
+    def remove_object(self, target: Any = None, *, object_id: Optional[str] = None) -> bool:
+        obj = self._resolve_object(target if target is not None else object_id)
+        if obj is None:
+            return False
+        if obj in self.objects:
+            self.objects.remove(obj)
+        obj.active = False
+        self.log("object", obj.object_id, "removed", kind=obj.kind, x=obj.x, z=obj.z)
+        return True
+
+    def _resolve_object(self, target: Any) -> Optional[UniverseObject]:
+        if isinstance(target, UniverseObject):
+            return target
+        if isinstance(target, str):
+            return self.object_by_id(target)
+        if isinstance(target, dict):
+            return self.object_by_id(str(target.get("object_id") or target.get("id")))
+        return None
+
+    # -------------------------------------------------------------------- bots
+    def add_bot(
+        self,
+        bot: Any,
+        *,
+        x: Optional[float] = None,
+        z: Optional[float] = None,
+        heading: Optional[int] = None,
+    ) -> Any:
+        if bot is None:
+            raise ValueError("bot is required")
+        if bot not in self.bots:
+            self.bots.append(bot)
+        self._place_bot(bot, x=x, z=z, heading=heading)
+        self.log(
+            "world",
+            "universe",
+            "bot_added",
+            bot_id=self._bot_id(bot),
+            x=self._bot_x(bot),
+            z=self._bot_z(bot),
+        )
+        return bot
+
+    def remove_bot(self, target: Any = None) -> bool:
+        bot = self._resolve_bot(target)
+        if bot is None:
+            return False
+        if bot in self.bots:
+            self.bots.remove(bot)
+        self.log("world", "universe", "bot_removed", bot_id=self._bot_id(bot))
+        return True
+
+    def _place_bot(
+        self,
+        bot: Any,
+        *,
+        x: Optional[float] = None,
+        z: Optional[float] = None,
+        heading: Optional[int] = None,
+    ) -> None:
+        if x is not None:
+            try:
+                bot.x = float(x)
+            except Exception:
+                body = getattr(bot, "body", None)
+                if body is not None:
+                    body.x = float(x)
+        if z is not None:
+            try:
+                bot.z = float(z)
+            except Exception:
+                body = getattr(bot, "body", None)
+                if body is not None:
+                    body.z = float(z)
+        if heading is not None:
+            body = getattr(bot, "body", bot)
+            if hasattr(body, "dir_index"):
+                body.dir_index = int(heading) % 4
+            elif hasattr(bot, "angle"):
+                bot.angle = float(heading) * 90.0
+
+    def _resolve_bot(self, target: Any) -> Optional[Any]:
+        if target is None:
+            return None
+        if target in self.bots:
+            return target
+        if isinstance(target, str):
+            for bot in self.bots:
+                if self._bot_id(bot) == target:
+                    return bot
+            return None
+        bot_id = getattr(target, "bot_id", None)
+        if bot_id is not None:
+            for bot in self.bots:
+                if self._bot_id(bot) == bot_id:
+                    return bot
+        return None
+
+    @staticmethod
+    def _bot_id(bot: Any) -> str:
+        return str(getattr(bot, "bot_id", None) or f"bot-{id(bot):x}")
+
+    @staticmethod
+    def _bot_x(bot: Any) -> float:
+        return float(getattr(bot, "x", getattr(getattr(bot, "body", None), "x", 0.0)) or 0.0)
+
+    @staticmethod
+    def _bot_z(bot: Any) -> float:
+        return float(getattr(bot, "z", getattr(getattr(bot, "body", None), "z", 0.0)) or 0.0)
+
+    @staticmethod
+    def _bot_health(bot: Any) -> float:
+        value = getattr(bot, "health", None)
+        if value is None:
+            value = getattr(getattr(bot, "body", None), "health", 0.0)
+        return float(value or 0.0)
+
+    @staticmethod
+    def _bot_alive(bot: Any) -> bool:
+        value = getattr(bot, "alive", None)
+        if value is None:
+            return Universe._bot_health(bot) > 0.0
+        return bool(value)
+
+    @staticmethod
+    def _bot_food_collected(bot: Any) -> int:
+        body = getattr(bot, "body", None)
+        if body is not None and hasattr(body, "food_collected"):
+            return int(getattr(body, "food_collected", 0) or 0)
+        return int(getattr(bot, "food_collected", 0) or 0)
+
+    # -------------------------------------------------------------- sensations
+    def notify_bot(
+        self,
+        bot: Any,
+        channel: str = "signal",
+        payload: Any = None,
+        **kwargs: Any,
+    ) -> Optional[Dict[str, Any]]:
+        """
+        [ru] Подать сигнал боту через сеттер органа чувств.
+        [en] Inject a signal into a bot through its sensory setter.
+        """
+        target = self._resolve_bot(bot)
+        if target is None:
+            self.log("world", "universe", "notify_unknown_bot", bot_id=str(bot))
+            return None
+        result: Optional[Dict[str, Any]] = None
+        receiver = getattr(target, "receive_sensation", None)
+        if callable(receiver):
+            result = receiver(channel, payload, **kwargs)
+        else:
+            body = getattr(target, "body", None)
+            body_receiver = getattr(body, "receive_sensation", None)
+            if callable(body_receiver):
+                result = body_receiver(channel, payload, **kwargs)
+            else:
+                notifier = getattr(target, "notify", None)
+                if callable(notifier):
+                    notifier(channel, payload)
+                    result = {"channel": channel, "payload": payload}
+        self.log(
+            "bot",
+            self._bot_id(target),
+            "sensation",
+            channel=channel,
+            payload=payload,
+        )
+        return result
+
+    def notify_bots(
+        self,
+        channel: str = "signal",
+        payload: Any = None,
+        **kwargs: Any,
+    ) -> List[Optional[Dict[str, Any]]]:
+        return [self.notify_bot(bot, channel, payload, **kwargs) for bot in self.bots]
+
+    # ------------------------------------------------------------------- state
+    def start(self) -> Dict[str, Any]:
+        if self.state == "finished":
+            return {"ok": False, "error": "finished; restart or reset first"}
+        if self.state == "stopped":
+            return {"ok": False, "error": "stopped; restart or reset first"}
+        if self.state == "running":
+            return {"ok": True, "state": self.state, "already_running": True}
+        if self._baseline_objects is None:
+            self._capture_baseline()
+        if self.state == "paused":
+            self.state = "running"
+            self.log("world", "universe", "resumed")
+            return {"ok": True, "state": self.state}
+        self.state = "running"
+        self.log("world", "universe", "started", scenario=self.config.scenario)
+        return {"ok": True, "state": self.state}
+
+    def pause(self) -> Dict[str, Any]:
+        if self.state != "running":
+            return {"ok": False, "error": f"cannot pause from {self.state}"}
+        self.state = "paused"
+        self.log("world", "universe", "paused")
+        return {"ok": True, "state": self.state}
+
+    def resume(self) -> Dict[str, Any]:
+        if self.state == "paused":
+            self.state = "running"
+            self.log("world", "universe", "resumed")
+            return {"ok": True, "state": self.state}
+        if self.state == "idle":
+            return self.start()
+        return {"ok": False, "error": f"cannot resume from {self.state}"}
+
+    def stop(self) -> Dict[str, Any]:
+        if self.state == "stopped":
+            return {"ok": True, "state": self.state, "already_stopped": True}
+        self.state = "stopped"
+        self.log("world", "universe", "stopped", step=self.step_index)
+        return {"ok": True, "state": self.state}
+
+    def restart(self, *, autostart: bool = True) -> Dict[str, Any]:
+        if self._baseline_objects is None:
+            self._capture_baseline()
+        self.objects = [
+            UniverseObject.from_dict(copy.deepcopy(data))
+            for data in (self._baseline_objects or [])
+        ]
+        self._restore_bots(self._baseline_bots or {})
+        self.step_index = 0
+        self.success = None
+        self.finish_reason = None
+        self.state = "running" if autostart else "idle"
+        self.log(
+            "world",
+            "universe",
+            "restarted",
+            autostart=autostart,
+            objects=len(self.objects),
+        )
+        return {"ok": True, "state": self.state}
+
+    def reset(self) -> Dict[str, Any]:
+        self.landscape = Landscape.from_dict(
+            copy.deepcopy(self._construction_landscape)
+        )
+        self.landscape.cell_size = self.config.cell_size
+        self.objects = [
+            UniverseObject.from_dict(copy.deepcopy(data))
+            for data in self._construction_objects
+        ]
+        self.bots = []
+        for bot in self._construction_bots:
+            self._reset_bot(bot)
+            self.bots.append(bot)
+        self.step_index = 0
+        self.state = "idle"
+        self.success = None
+        self.finish_reason = None
+        self._baseline_objects = None
+        self._baseline_bots = None
+        self.log("world", "universe", "reset")
+        return {"ok": True, "state": self.state}
+
+    def _capture_baseline(self) -> None:
+        self._baseline_objects = [
+            copy.deepcopy(obj.to_dict()) for obj in self.objects
+        ]
+        self._baseline_bots = {
+            self._bot_id(bot): self._bot_state(bot) for bot in self.bots
+        }
+
+    def _bot_state(self, bot: Any) -> Dict[str, Any]:
+        body = getattr(bot, "body", None)
+        return {
+            "x": self._bot_x(bot),
+            "z": self._bot_z(bot),
+            "health": self._bot_health(bot),
+            "alive": self._bot_alive(bot),
+            "food_reserve": int(getattr(bot, "food_reserve", 0) or 0),
+            "food_collected": self._bot_food_collected(bot),
+            "heading": int(getattr(body, "dir_index", 0) or 0),
+        }
+
+    def _restore_bots(self, states: Dict[str, Dict[str, Any]]) -> None:
+        for bot in self.bots:
+            state = states.get(self._bot_id(bot))
+            self._reset_bot(bot)
+            if state is None:
+                continue
+            self._place_bot(bot, x=state["x"], z=state["z"], heading=state["heading"])
+            self._set_bot_health(bot, state["health"])
+            body = getattr(bot, "body", bot)
+            if hasattr(body, "food_reserve"):
+                body.food_reserve = int(state["food_reserve"])
+            if hasattr(body, "food_collected"):
+                body.food_collected = int(state["food_collected"])
+            if hasattr(body, "alive"):
+                body.alive = bool(state["alive"]) and float(state["health"]) > 0.0
+
+    def _reset_bot(self, bot: Any) -> None:
+        resetter = getattr(bot, "reset", None)
+        if callable(resetter):
+            try:
+                resetter(full=False)
+            except TypeError:
+                resetter()
+            return
+        body = getattr(bot, "body", bot)
+        resetter = getattr(body, "reset", None)
+        if callable(resetter):
+            resetter()
+        self._set_bot_health(bot, float(getattr(body, "max_hp", 100) or 100))
+
+    # ------------------------------------------------------------------- engine
+    def step(self) -> Dict[str, Any]:
+        if self.state in ("stopped", "finished"):
+            return {"ok": False, "error": f"cannot step from {self.state}"}
+        if self._baseline_objects is None:
+            self._capture_baseline()
+        self.step_index += 1
+        self._update_objects()
+        self._step_bots()
+        self._check_completion()
+        if self.config.log_steps:
+            self.log("world", "universe", "step", state=self.state)
+        return {
+            "ok": True,
+            "state": self.state,
+            "step": self.step_index,
+        }
+
+    def run(self, steps: Optional[int] = None) -> Dict[str, Any]:
+        if self.state != "running":
+            return {
+                "ok": False,
+                "error": f"cannot run from {self.state}; call start first",
+                "state": self.state,
+            }
+        limit = int(self.config.max_steps if steps is None else steps)
+        ran = 0
+        for _ in range(max(0, limit)):
+            if self.state != "running":
+                break
+            self.step()
+            ran += 1
+        result = self.metrics()
+        result.update({"ok": True, "ran": ran})
+        return result
+
+    def _step_bots(self) -> None:
+        for bot in list(self.bots):
+            if not self._bot_alive(bot):
+                continue
+            stepper = getattr(bot, "step", None)
+            if not callable(stepper):
+                self.log("bot", self._bot_id(bot), "step_skipped", reason="no_step_method")
+                continue
+            was_alive = True
+            try:
+                result = stepper(self, scenario=self.config.scenario)
+            except Exception as exc:  # pragma: no cover - defensive isolation
+                self.log(
+                    "bot",
+                    self._bot_id(bot),
+                    "step_error",
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+                continue
+            action = getattr(result, "action", None)
+            action_kind = getattr(action, "kind", None)
+            self.log(
+                "bot",
+                self._bot_id(bot),
+                "action",
+                action=action_kind,
+                success=bool(getattr(result, "success", False)),
+                reason=getattr(result, "reason", None),
+                reward=float(getattr(result, "reward", 0.0) or 0.0),
+            )
+            if was_alive and not self._bot_alive(bot):
+                self.log("bot", self._bot_id(bot), "died", step=self.step_index)
+
+    # ------------------------------------------------------------ object logic
+    def _update_objects(self) -> None:
+        for obj in list(self.objects):
+            if not obj.active:
+                continue
+            obj.last_step = self.step_index
+            if obj.behavior == "fire":
+                self._update_fire(obj)
+            elif obj.behavior == "prey":
+                self._update_prey(obj)
+            elif obj.behavior == "predator":
+                self._update_predator(obj)
+
+    def _update_fire(self, obj: UniverseObject) -> None:
+        initial = float(obj.metadata.setdefault("initial_fuel", max(1.0, float(obj.metadata.get("fuel", 5.0)))))
+        fuel = max(0.0, float(obj.metadata.get("fuel", initial)) - self.config.fire_decay)
+        obj.metadata["fuel"] = fuel
+        ratio = fuel / max(1e-9, initial)
+        obj.temperature = float(obj.metadata.get("temperature_base", 800.0)) * max(0.1, ratio)
+        if fuel <= 0.0:
+            obj.active = False
+            obj.temperature = 0.0
+            self.log("object", obj.object_id, "extinguished", step=self.step_index)
+            return
+        for bot in self.bots:
+            if not self._bot_alive(bot):
+                continue
+            if distance(bot, obj) <= float(obj.radius) + 0.5:
+                amount = self.config.fire_damage * max(0.25, ratio)
+                dealt = self._damage_bot(bot, amount, source=obj, cause="fire")
+                self.log(
+                    "object",
+                    obj.object_id,
+                    "burned_bot",
+                    bot_id=self._bot_id(bot),
+                    damage=dealt,
+                )
+
+    def _update_predator(self, obj: UniverseObject) -> None:
+        bot = self._nearest_bot(obj)
+        if bot is None:
+            if self.rng.random() < 0.25:
+                self._wander(obj)
+            return
+        gap = distance(bot, obj)
+        if gap <= 1.05:
+            amount = self._damage_bot(bot, self.config.predator_damage, source=obj, cause="predator")
+            self.log(
+                "object",
+                obj.object_id,
+                "attacked_bot",
+                bot_id=self._bot_id(bot),
+                damage=amount,
+            )
+            return
+        if gap <= self.config.predator_range:
+            self._move_object_toward(obj, self._bot_x(bot), self._bot_z(bot))
+
+    def _update_prey(self, obj: UniverseObject) -> None:
+        bot = self._nearest_bot(obj)
+        if bot is not None and distance(bot, obj) <= self.config.prey_flee_range:
+            self._move_object_away(obj, self._bot_x(bot), self._bot_z(bot))
+            return
+        if self.rng.random() < 0.5:
+            self._wander(obj)
+
+    def _nearest_bot(self, obj: UniverseObject) -> Optional[Any]:
+        alive = [bot for bot in self.bots if self._bot_alive(bot)]
+        if not alive:
+            return None
+        return min(alive, key=lambda bot: distance(bot, obj))
+
+    def _move_object_toward(self, obj: UniverseObject, x: float, z: float) -> bool:
+        dx = float(x) - obj.x
+        dz = float(z) - obj.z
+        if abs(dx) >= abs(dz):
+            preferred = [(_sign(dx), 0), (0, _sign(dz))]
+        else:
+            preferred = [(0, _sign(dz)), (_sign(dx), 0)]
+        return self._move_object(obj, preferred)
+
+    def _move_object_away(self, obj: UniverseObject, x: float, z: float) -> bool:
+        dx = obj.x - float(x)
+        dz = obj.z - float(z)
+        if abs(dx) >= abs(dz):
+            preferred = [(_sign(dx), 0), (0, _sign(dz))]
+        else:
+            preferred = [(0, _sign(dz)), (_sign(dx), 0)]
+        return self._move_object(obj, preferred)
+
+    def _wander(self, obj: UniverseObject) -> bool:
+        directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        self.rng.shuffle(directions)
+        return self._move_object(obj, directions)
+
+    def _move_object(self, obj: UniverseObject, preferred: List[Tuple[int, int]]) -> bool:
+        seen = set()
+        for dx, dz in list(preferred) + [(0, 1), (1, 0), (0, -1), (-1, 0)]:
+            if dx == 0 and dz == 0:
+                continue
+            step = (int(dx), int(dz))
+            if step in seen:
+                continue
+            seen.add(step)
+            nx = obj.x + step[0]
+            nz = obj.z + step[1]
+            if not self.is_walkable(nx, nz):
+                continue
+            if self._object_at_excluding(nx, nz, obj) is not None:
+                continue
+            if self._bot_at(nx, nz) is not None:
+                continue
+            obj.x, obj.z = nx, nz
+            return True
+        return False
+
+    def _object_at_excluding(
+        self,
+        x: float,
+        z: float,
+        excluded: UniverseObject,
+    ) -> Optional[UniverseObject]:
+        for obj in self.objects:
+            if obj is excluded or not obj.active:
+                continue
+            half = float(obj.radius or 0.5)
+            if abs(float(x) - obj.x) < half and abs(float(z) - obj.z) < half:
+                return obj
+        return None
+
+    def _bot_at(self, x: float, z: float) -> Optional[Any]:
+        for bot in self.bots:
+            if not self._bot_alive(bot):
+                continue
+            if abs(float(x) - self._bot_x(bot)) < 0.5 and abs(float(z) - self._bot_z(bot)) < 0.5:
+                return bot
+        return None
+
+    def _set_bot_health(self, bot: Any, value: float) -> None:
+        try:
+            bot.health = float(value)
+        except Exception:
+            body = getattr(bot, "body", None)
+            if body is not None:
+                body.health = float(value)
+        if float(value) <= 0.0:
+            body = getattr(bot, "body", bot)
+            if hasattr(body, "alive"):
+                body.alive = False
+
+    def _damage_bot(
+        self,
+        bot: Any,
+        amount: float,
+        *,
+        source: Any = None,
+        cause: str = "damage",
+    ) -> float:
+        if amount <= 0 or not self._bot_alive(bot):
+            return 0.0
+        before = self._bot_health(bot)
+        after = max(0.0, before - float(amount))
+        self._set_bot_health(bot, after)
+        dealt = before - after
+        if dealt > 0:
+            source_id = getattr(source, "object_id", None)
+            self.notify_bot(
+                bot,
+                "touch",
+                {
+                    "value": 1.0,
+                    "damage": dealt,
+                    "cause": cause,
+                    "source": source_id,
+                },
+                source=source_id,
+            )
+            self.log(
+                "world",
+                "universe",
+                "bot_damaged",
+                bot_id=self._bot_id(bot),
+                cause=cause,
+                source_id=source_id,
+                damage=dealt,
+                health=after,
+            )
+            if after <= 0:
+                self.log(
+                    "bot",
+                    self._bot_id(bot),
+                    "died",
+                    cause=cause,
+                    source_id=source_id,
+                )
+        return dealt
+
+    # --------------------------------------------------------------- scenario
+    def _check_completion(self) -> None:
+        if not self.bots:
+            return
+        criteria = dict(self.config.success_criteria or {})
+        alive = sum(1 for bot in self.bots if self._bot_alive(bot))
+        if criteria.get("all_dead") and alive == 0:
+            self._finish(False, "all_dead")
+            return
+        if alive == 0:
+            self._finish(False, "all_bots_dead")
+            return
+        if self.step_index >= self.config.max_steps:
+            self._finish(self._criteria_met(criteria), "max_steps")
+            return
+        if criteria and self._criteria_met(criteria):
+            self._finish(True, "criteria_met")
+
+    def _criteria_met(self, criteria: Dict[str, Any]) -> bool:
+        checks: List[bool] = []
+        total_food = sum(self._bot_food_collected(bot) for bot in self.bots)
+        if "min_food_collected" in criteria:
+            checks.append(total_food >= int(criteria["min_food_collected"]))
+        if "min_alive" in criteria:
+            checks.append(
+                sum(1 for bot in self.bots if self._bot_alive(bot))
+                >= int(criteria["min_alive"])
+            )
+        if "survive_steps" in criteria:
+            checks.append(
+                self.step_index >= int(criteria["survive_steps"])
+                and any(self._bot_alive(bot) for bot in self.bots)
+            )
+        if criteria.get("reach_goal") and self.goal is not None:
+            checks.append(
+                any(
+                    self._bot_alive(bot)
+                    and math.hypot(
+                        self._bot_x(bot) - float(self.goal[0]),
+                        self._bot_z(bot) - float(self.goal[1]),
+                    ) <= 1.0
+                    for bot in self.bots
+                )
+            )
+        return bool(checks) and all(checks)
+
+    def _finish(self, success: bool, reason: str) -> None:
+        self.state = "finished"
+        self.success = bool(success)
+        self.finish_reason = reason
+        self.log(
+            "world",
+            "universe",
+            "finished",
+            success=self.success,
+            reason=reason,
+            step=self.step_index,
+        )
+
+    # ------------------------------------------------------------------ camera
+    def rotate(
+        self,
+        delta: Optional[float] = None,
+        *,
+        yaw: Optional[float] = None,
+        pitch: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        if yaw is not None:
+            self.view.yaw = float(yaw) % 360.0
+        elif delta is not None:
+            self.view.yaw = (self.view.yaw + float(delta)) % 360.0
+        if pitch is not None:
+            self.view.pitch = _clamp(float(pitch), 0.0, 89.0)
+        return {"ok": True, "view": self.view.to_dict()}
+
+    def zoom(
+        self,
+        factor: Optional[float] = None,
+        *,
+        value: Optional[float] = None,
+        direction: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if value is not None:
+            self.view.zoom = float(value)
+        elif direction is not None:
+            normalized = str(direction).lower()
+            if normalized in ("in", "+", "closer"):
+                self.view.zoom *= 1.25
+            elif normalized in ("out", "-", "farther"):
+                self.view.zoom *= 0.8
+            else:
+                return {"ok": False, "error": f"unknown zoom direction: {direction}"}
+        elif factor is not None:
+            self.view.zoom *= float(factor)
+        self.view.zoom = _clamp(self.view.zoom, 0.1, 10.0)
+        return {"ok": True, "view": self.view.to_dict()}
+
+    def pan(self, dx: float = 0.0, dz: float = 0.0) -> Dict[str, Any]:
+        self.view.pan_x = float(dx)
+        self.view.pan_z = float(dz)
+        return {"ok": True, "view": self.view.to_dict()}
+
+    def focus(self, target: Any = None, *, object_id: Optional[str] = None) -> Dict[str, Any]:
+        if target is None:
+            target = object_id
+        obj = self._resolve_object(target)
+        if obj is not None:
+            self.view.pan_x = obj.x
+            self.view.pan_z = obj.z
+            self.view.selected_id = obj.object_id
+            self.view.selected_type = "object"
+            return {"ok": True, "view": self.view.to_dict(), "target": obj.to_dict()}
+        bot = self._resolve_bot(target)
+        if bot is not None:
+            self.view.pan_x = self._bot_x(bot)
+            self.view.pan_z = self._bot_z(bot)
+            self.view.selected_id = self._bot_id(bot)
+            self.view.selected_type = "bot"
+            return {"ok": True, "view": self.view.to_dict(), "bot_id": self._bot_id(bot)}
+        if isinstance(target, (tuple, list)) and len(target) == 2:
+            self.view.pan_x = float(target[0])
+            self.view.pan_z = float(target[1])
+            return {"ok": True, "view": self.view.to_dict()}
+        return {"ok": False, "error": "target_not_found"}
+
+    def select(self, target: Any = None, *, object_id: Optional[str] = None) -> Dict[str, Any]:
+        if target is None:
+            target = object_id
+        obj = self._resolve_object(target)
+        if obj is not None:
+            self.view.selected_id = obj.object_id
+            self.view.selected_type = "object"
+            return {"ok": True, "selected": obj.object_id, "type": "object"}
+        bot = self._resolve_bot(target)
+        if bot is not None:
+            self.view.selected_id = self._bot_id(bot)
+            self.view.selected_type = "bot"
+            return {"ok": True, "selected": self.view.selected_id, "type": "bot"}
+        return {"ok": False, "error": "target_not_found"}
+
+    # ----------------------------------------------------------------- terrain
+    def set_terrain(self, x: Any, z: Any, terrain: str, **overrides: Any) -> Dict[str, Any]:
+        changed = self.landscape.set_terrain(x, z, terrain, **overrides)
+        info = self.landscape.cell_info(x, z)
+        if changed:
+            self.log("world", "universe", "terrain_changed", x=x, z=z, terrain=terrain)
+        return {"ok": bool(changed), "cell": info}
+
+    def paint_terrain(
+        self,
+        terrain: str,
+        x0: int,
+        z0: int,
+        x1: int,
+        z1: int,
+        **overrides: Any,
+    ) -> Dict[str, Any]:
+        changed = self.landscape.paint_terrain(
+            terrain, x0, z0, x1, z1, **overrides
+        )
+        self.log(
+            "world",
+            "universe",
+            "terrain_painted",
+            terrain=terrain,
+            rect=[x0, z0, x1, z1],
+            changed=changed,
+        )
+        return {"ok": changed > 0, "changed": changed}
+
+    def load_landscape(self, landscape: Any) -> Dict[str, Any]:
+        self.landscape = self._build_landscape(landscape, None)
+        self.log(
+            "world",
+            "universe",
+            "landscape_loaded",
+            bounds=self.landscape.bounds,
+        )
+        return {
+            "ok": True,
+            "bounds": self.landscape.bounds,
+            "counts": self.landscape.counts(),
+        }
+
+    # ----------------------------------------------------------------- logging
+    def log(self, scope: str, source: str, event: str, **data: Any) -> Dict[str, Any]:
+        entry = {
+            "step": self.step_index,
+            "scope": str(scope),
+            "source": str(source),
+            "event": str(event),
+            "data": data,
+        }
+        self.logs.append(entry)
+        return entry
+
+    def logs_view(
+        self,
+        scope: Optional[str] = None,
+        source_id: Optional[str] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        selected = list(self.logs)
+        if scope is not None:
+            selected = [entry for entry in selected if entry["scope"] == scope]
+        if source_id is not None:
+            selected = [entry for entry in selected if entry["source"] == source_id]
+        return selected[-max(1, int(limit)):]
+
+    def world_logs(self, limit: int = 100) -> List[Dict[str, Any]]:
+        return self.logs_view(scope="world", limit=limit)
+
+    def bot_logs(self, bot_id: str, limit: int = 100) -> List[Dict[str, Any]]:
+        return self.logs_view(scope="bot", source_id=str(bot_id), limit=limit)
+
+    def object_logs(self, object_id: str, limit: int = 100) -> List[Dict[str, Any]]:
+        return self.logs_view(scope="object", source_id=str(object_id), limit=limit)
+
+    # ----------------------------------------------------------------- reports
+    def _bot_summary(self, bot: Any) -> Dict[str, Any]:
+        body = getattr(bot, "body", None)
+        return {
+            "bot_id": self._bot_id(bot),
+            "name": getattr(bot, "full_name", None),
+            "x": self._bot_x(bot),
+            "z": self._bot_z(bot),
+            "health": self._bot_health(bot),
+            "max_hp": float(getattr(body, "max_hp", getattr(bot, "max_hp", 0)) or 0),
+            "alive": self._bot_alive(bot),
+            "food_reserve": int(getattr(bot, "food_reserve", 0) or 0),
+            "food_collected": self._bot_food_collected(bot),
+            "step_index": int(getattr(bot, "step_index", 0) or 0),
+        }
+
+    def metrics(self) -> Dict[str, Any]:
+        active_objects = [obj for obj in self.objects if obj.active]
+        by_kind: Dict[str, int] = {}
+        for obj in active_objects:
+            by_kind[obj.kind] = by_kind.get(obj.kind, 0) + 1
+        alive = [bot for bot in self.bots if self._bot_alive(bot)]
+        goal_distance = None
+        if self.goal is not None and alive:
+            goal_distance = min(
+                math.hypot(
+                    self._bot_x(bot) - float(self.goal[0]),
+                    self._bot_z(bot) - float(self.goal[1]),
+                )
+                for bot in alive
+            )
+        return {
+            "scenario": self.config.scenario,
+            "mode": self.config.mode,
+            "state": self.state,
+            "step": self.step_index,
+            "max_steps": self.config.max_steps,
+            "progress": (
+                round(self.step_index / self.config.max_steps, 4)
+                if self.config.max_steps
+                else 0.0
+            ),
+            "success": self.success if self.state == "finished" else None,
+            "finish_reason": self.finish_reason,
+            "bots": len(self.bots),
+            "alive": len(alive),
+            "dead": len(self.bots) - len(alive),
+            "food_collected": sum(self._bot_food_collected(bot) for bot in self.bots),
+            "total_health": sum(self._bot_health(bot) for bot in self.bots),
+            "objects": len(active_objects),
+            "objects_total": len(self.objects),
+            "object_counts": by_kind,
+            "predators": by_kind.get("predator", 0),
+            "prey": by_kind.get("prey", 0),
+            "fires": by_kind.get("fire", 0),
+            "food": by_kind.get("food", 0),
+            "goal": list(self.goal) if self.goal is not None else None,
+            "goal_distance": goal_distance,
+            "logs": len(self.logs),
+        }
+
+    def status(self) -> Dict[str, Any]:
+        result = self.metrics()
+        result.update(
+            {
+                "bounds": self.landscape.bounds,
+                "terrain": self.landscape.counts(),
+                "view": self.view.to_dict(),
+                "task": self.task,
+            }
+        )
+        return result
+
+    def snapshot(self, *, log_limit: int = 20) -> Dict[str, Any]:
+        return {
+            "state": self.state,
+            "step": self.step_index,
+            "config": asdict(self.config),
+            "bounds": self.landscape.bounds,
+            "terrain": self.landscape.counts(),
+            "objects": [obj.to_dict() for obj in self.objects],
+            "bots": [self._bot_summary(bot) for bot in self.bots],
+            "view": self.view.to_dict(),
+            "task": self.task,
+            "goal": list(self.goal) if self.goal is not None else None,
+            "metrics": self.metrics(),
+            "logs": self.logs_view(limit=log_limit),
+        }
+
+    def set_task(self, task: Optional[str]) -> Dict[str, Any]:
+        self.task = None if task is None else str(task)
+        return {"ok": True, "task": self.task}
+
+    def set_goal(self, goal: Any) -> Dict[str, Any]:
+        if goal is None:
+            self.goal = None
+        elif isinstance(goal, dict):
+            self.goal = (float(goal.get("x", 0.0)), float(goal.get("z", 0.0)))
+        else:
+            self.goal = (float(goal[0]), float(goal[1]))
+        return {"ok": True, "goal": list(self.goal) if self.goal is not None else None}
+
+    # ----------------------------------------------------------------- commands
+    def execute(self, command: Any, **kwargs: Any) -> Dict[str, Any]:
+        """[ru] Выполнить команду разработчика."""
+        """[en] Execute a developer command."""
+        if isinstance(command, dict):
+            payload = dict(command)
+            name = str(
+                payload.pop("name", payload.pop("command", ""))
+            ).strip().lower()
+            payload.update(kwargs)
+            kwargs = payload
+        else:
+            name = str(command or "").strip().lower().replace("-", "_")
+        handler = self._command_map().get(name)
+        if handler is None:
+            return self._reply(False, name, error=f"unknown_command:{name}")
+        try:
+            inspect.signature(handler).bind(**kwargs)
+        except TypeError as exc:
+            return self._reply(False, name, error=f"bad_arguments:{exc}")
+        try:
+            payload = handler(**kwargs)
+        except Exception as exc:  # pragma: no cover - developer safety net
+            return self._reply(
+                False,
+                name,
+                error=f"{type(exc).__name__}: {exc}",
+            )
+        if isinstance(payload, dict):
+            result = dict(payload)
+        elif payload is None:
+            result = {}
+        else:
+            result = {"result": payload}
+        result.setdefault("ok", True)
+        result.setdefault("command", name)
+        result.setdefault("state", self.state)
+        return result
+
+    def _reply(self, ok: bool, command: str, **payload: Any) -> Dict[str, Any]:
+        result = {"ok": bool(ok), "command": command, "state": self.state}
+        result.update(payload)
+        return result
+
+    def _command_step(self, steps: int = 1) -> Dict[str, Any]:
+        if self.state in ("stopped", "finished"):
+            return {
+                "ok": False,
+                "error": f"cannot step from {self.state}",
+                "state": self.state,
+            }
+        ran = 0
+        last: Dict[str, Any] = {}
+        for _ in range(max(0, int(steps))):
+            if self.state in ("stopped", "finished"):
+                break
+            last = self.step()
+            ran += 1
+        result = self.metrics()
+        result.update({"ran": ran})
+        if last and not last.get("ok", True):
+            result["ok"] = False
+            result["error"] = last.get("error")
+        return result
+
+    def _command_snapshot(self, log_limit: int = 20) -> Dict[str, Any]:
+        return {"snapshot": self.snapshot(log_limit=log_limit)}
+
+    def _command_logs(
+        self,
+        scope: Optional[str] = None,
+        source_id: Optional[str] = None,
+        limit: int = 100,
+    ) -> Dict[str, Any]:
+        return {"entries": self.logs_view(scope=scope, source_id=source_id, limit=limit)}
+
+    def _command_world_logs(self, limit: int = 100) -> Dict[str, Any]:
+        return {"entries": self.world_logs(limit=limit)}
+
+    def _command_bot_logs(self, bot_id: str, limit: int = 100) -> Dict[str, Any]:
+        return {"entries": self.bot_logs(bot_id, limit=limit)}
+
+    def _command_object_logs(self, object_id: str, limit: int = 100) -> Dict[str, Any]:
+        return {"entries": self.object_logs(object_id, limit=limit)}
+
+    def _command_remove_object(
+        self,
+        target: Any = None,
+        object_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        removed = self.remove_object(target if target is not None else object_id)
+        return {"ok": removed, "removed": removed}
+
+    def _command_remove_bot(self, target: Any = None, bot_id: Optional[str] = None) -> Dict[str, Any]:
+        removed = self.remove_bot(target if target is not None else bot_id)
+        return {"ok": removed, "removed": removed}
+
+    def _command_select(
+        self,
+        target: Any = None,
+        object_id: Optional[str] = None,
+        id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        return self.select(target if target is not None else (object_id or id))
+
+    def _command_focus(
+        self,
+        target: Any = None,
+        object_id: Optional[str] = None,
+        id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        return self.focus(target if target is not None else (object_id or id))
+
+    def _command_add_food(self, x: float, z: float, **kwargs: Any) -> Dict[str, Any]:
+        return {"object": self.add_food(x, z, **kwargs).to_dict()}
+
+    def _command_add_fire(self, x: float, z: float, **kwargs: Any) -> Dict[str, Any]:
+        return {"object": self.add_fire(x, z, **kwargs).to_dict()}
+
+    def _command_add_prey(self, x: float, z: float, **kwargs: Any) -> Dict[str, Any]:
+        return {"object": self.add_prey(x, z, **kwargs).to_dict()}
+
+    def _command_add_predator(self, x: float, z: float, **kwargs: Any) -> Dict[str, Any]:
+        return {"object": self.add_predator(x, z, **kwargs).to_dict()}
+
+    def _command_add_object(
+        self,
+        spec: Any = None,
+        kind: Optional[str] = None,
+        x: Optional[float] = None,
+        z: Optional[float] = None,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        obj = self.add_object(spec, kind=kind, x=x, z=z, **kwargs)
+        return {"object": obj.to_dict()}
+
+    def _command_add_bot(
+        self,
+        bot: Any = None,
+        x: Optional[float] = None,
+        z: Optional[float] = None,
+        heading: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        added = self.add_bot(bot, x=x, z=z, heading=heading)
+        return {"bot": self._bot_summary(added)}
+
+    def _command_notify_bot(
+        self,
+        bot: Any = None,
+        channel: str = "signal",
+        payload: Any = None,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        if bot is None and self.bots:
+            bot = self.bots[0]
+        signal = self.notify_bot(bot, channel, payload, **kwargs)
+        return {"signal": signal}
+
+    def _command_get_object(self, object_id: str) -> Dict[str, Any]:
+        obj = self.object_by_id(object_id)
+        if obj is None:
+            return {"ok": False, "error": "object_not_found"}
+        return {"object": obj.to_dict()}
+
+    def _command_map(self) -> Dict[str, Any]:
+        return {
+            "start": self.start,
+            "pause": self.pause,
+            "resume": self.resume,
+            "stop": self.stop,
+            "restart": self.restart,
+            "reset": self.reset,
+            "step": self._command_step,
+            "run": self.run,
+            "rotate": self.rotate,
+            "zoom": self.zoom,
+            "pan": self.pan,
+            "focus": self._command_focus,
+            "select": self._command_select,
+            "add_object": self._command_add_object,
+            "spawn": self._command_add_object,
+            "place": self._command_add_object,
+            "add_food": self._command_add_food,
+            "add_fire": self._command_add_fire,
+            "add_campfire": self._command_add_fire,
+            "add_prey": self._command_add_prey,
+            "add_predator": self._command_add_predator,
+            "remove_object": self._command_remove_object,
+            "despawn": self._command_remove_object,
+            "remove": self._command_remove_object,
+            "get_object": self._command_get_object,
+            "add_bot": self._command_add_bot,
+            "spawn_bot": self._command_add_bot,
+            "remove_bot": self._command_remove_bot,
+            "set_terrain": self.set_terrain,
+            "paint": self.paint_terrain,
+            "paint_terrain": self.paint_terrain,
+            "load_landscape": self.load_landscape,
+            "notify": self._command_notify_bot,
+            "notify_bot": self._command_notify_bot,
+            "sensation": self._command_notify_bot,
+            "logs": self._command_logs,
+            "world_logs": self._command_world_logs,
+            "bot_logs": self._command_bot_logs,
+            "object_logs": self._command_object_logs,
+            "status": self.status,
+            "metrics": self.metrics,
+            "snapshot": self._command_snapshot,
+            "set_task": self.set_task,
+            "set_goal": self.set_goal,
+        }
+
+    def __repr__(self) -> str:
+        return (
+            f"Universe({self.config.scenario!r}, state={self.state!r}, "
+            f"step={self.step_index}, bounds={self.bounds}, "
+            f"objects={len(self.objects)}, bots={len(self.bots)})"
+        )

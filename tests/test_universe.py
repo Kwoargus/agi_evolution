@@ -1,0 +1,500 @@
+# tests/test_universe.py
+"""
+[ru] Тесты виртуальной среды Universe.
+[en] Tests for the Universe virtual environment.
+
+Run with:
+    python3 -m unittest tests.test_universe -v
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from agi_evolution.domain.entities.genome import BotGenome
+from agi_evolution.domain.values.action import Action, ActionResult, Decision
+from agi_evolution.environment import (
+    Landscape,
+    Universe,
+    UniverseConfig,
+    make_object,
+)
+from agi_evolution.runtime.action_executor import Executor
+from agi_evolution.runtime.agent import Bot
+from agi_evolution.runtime.embodiment import GridBody
+
+
+class DummyBody:
+    def __init__(self, x=0.0, z=0.0, health=100.0) -> None:
+        self.x = float(x)
+        self.z = float(z)
+        self.max_hp = 100.0
+        self.health = float(health)
+        self.alive = self.health > 0
+        self.dir_index = 0
+        self.food_reserve = 0
+        self.food_collected = 0
+        self.external_signals = {}
+
+    def receive_sensation(self, channel, payload=None, **kwargs):
+        entry = {"channel": channel, "payload": payload, "kwargs": kwargs}
+        self.external_signals[str(channel)] = entry
+        return entry
+
+    def reset(self, x=0.0, z=0.0, heading=0, **kwargs) -> None:
+        self.x = float(x)
+        self.z = float(z)
+        self.dir_index = int(heading) % 4
+        self.health = self.max_hp
+        self.alive = True
+        self.external_signals = {}
+
+
+class DummyBot:
+    def __init__(self, bot_id="bot-1", x=0.0, z=0.0, health=100.0, on_step=None) -> None:
+        self.bot_id = bot_id
+        self.full_name = "Тестовый Бот Тестович"
+        self.body = DummyBody(x=x, z=z, health=health)
+        self.step_index = 0
+        self.on_step = on_step
+
+    @property
+    def x(self):
+        return self.body.x
+
+    @x.setter
+    def x(self, value):
+        self.body.x = float(value)
+
+    @property
+    def z(self):
+        return self.body.z
+
+    @z.setter
+    def z(self, value):
+        self.body.z = float(value)
+
+    @property
+    def health(self):
+        return self.body.health
+
+    @health.setter
+    def health(self, value):
+        self.body.health = float(value)
+        if self.body.health <= 0:
+            self.body.alive = False
+
+    @property
+    def alive(self):
+        return self.body.alive
+
+    @alive.setter
+    def alive(self, value):
+        self.body.alive = bool(value)
+
+    @property
+    def food_reserve(self):
+        return self.body.food_reserve
+
+    def step(self, world, scenario=None):
+        self.step_index += 1
+        if self.on_step is not None:
+            self.on_step(self, world)
+        return ActionResult(action=Action("wait"), success=True, reason="ok")
+
+    def reset(self, *, full=False, x=0.0, z=0.0) -> None:
+        self.body.reset(x=x, z=z)
+        self.step_index = 0
+
+    def receive_sensation(self, channel, payload=None, **kwargs):
+        return self.body.receive_sensation(channel, payload, **kwargs)
+
+
+def reflex_grab_genome() -> BotGenome:
+    return BotGenome(
+        skills=[
+            spec
+            for spec in BotGenome.default().skills
+            if spec["kind"] in ("reflex", "consciousness")
+        ],
+        reflex_rules=[{
+            "id": "rf-food",
+            "signal_type": "food_smell",
+            "signal_threshold": 0.2,
+            "action": "grab",
+            "priority": 2.0,
+        }],
+        instinct_patterns=[],
+    )
+
+
+class LandscapeTests(unittest.TestCase):
+    def test_default_grid_is_twenty_by_twenty(self):
+        landscape = Landscape.default()
+        self.assertEqual(landscape.width, 20)
+        self.assertEqual(landscape.height, 20)
+        self.assertEqual(landscape.cell_count, 400)
+        self.assertEqual(landscape.bounds, (-10, -10, 9, 9))
+        self.assertEqual(landscape.counts(), {"plain": 400})
+        self.assertTrue(landscape.in_bounds(0, 0))
+        self.assertFalse(landscape.in_bounds(10, 0))
+
+    def test_relief_is_deterministic_and_varied(self):
+        landscape = Landscape.relief(20, 20, seed=7)
+        again = Landscape.relief(20, 20, seed=7)
+        self.assertEqual(landscape.to_dict(), again.to_dict())
+        counts = landscape.counts()
+        self.assertGreater(counts.get("plain", 0), 0)
+        self.assertGreater(counts.get("forest", 0), 0)
+        self.assertGreater(counts.get("water", 0), 0)
+        self.assertTrue(any(
+            abs(cell.elevation) > 0.0
+            for _, _, cell in landscape.iter_cells()
+        ))
+
+    def test_terrain_editing_and_roundtrip(self):
+        landscape = Landscape.default()
+        self.assertEqual(landscape.paint_terrain("forest", -2, -2, 2, 2), 25)
+        self.assertTrue(landscape.set_terrain(0, 0, "water"))
+
+        self.assertEqual(landscape.terrain_at(1, 1), "forest")
+        self.assertTrue(landscape.is_passable(1, 1))
+        self.assertEqual(landscape.cell_info(1, 1)["cost"], 1.5)
+        self.assertFalse(landscape.is_passable(0, 0))
+        self.assertEqual(landscape.terrain_at(0, 0), "water")
+
+        restored = Landscape.from_dict(landscape.to_dict())
+        self.assertEqual(restored.counts(), landscape.counts())
+        self.assertEqual(restored.cell_info(0, 0)["terrain"], "water")
+        self.assertEqual(restored.cell_info(1, 1)["elevation"], 0.0)
+
+    def test_object_factory_builds_world_objects(self):
+        food = make_object("food", x=1, z=2)
+        fire = make_object({"kind": "fire", "x": 3, "z": 4, "metadata": {"fuel": 2}})
+        predator = make_object("predator", x=5, z=6)
+
+        self.assertEqual(food.type, "food")
+        self.assertEqual(food.nutrition, 1.0)
+        self.assertEqual(fire.type, "fire")
+        self.assertEqual(fire.metadata["fuel"], 2)
+        self.assertEqual(predator.danger_level, 1.0)
+
+        restored = type(food).from_dict(food.to_dict())
+        self.assertEqual(restored.object_id, food.object_id)
+        self.assertEqual(restored.position, food.position)
+
+
+class UniverseSetupTests(unittest.TestCase):
+    def test_objects_can_be_placed_found_and_removed(self):
+        universe = Universe(UniverseConfig(seed=1))
+        food = universe.add_food(0, 1)
+        fire = universe.add_fire(3, 3)
+        prey = universe.add_prey(-3, 0)
+        predator = universe.add_predator(4, 0)
+
+        self.assertIs(universe.get_object_at(0, 1), food)
+        self.assertEqual(universe.metrics()["object_counts"],
+                         {"food": 1, "fire": 1, "prey": 1, "predator": 1})
+        self.assertEqual(
+            universe.execute("get_object", object_id=fire.object_id)["object"]["kind"],
+            "fire",
+        )
+        self.assertTrue(
+            universe.execute("remove_object", object_id=predator.object_id)["removed"]
+        )
+        self.assertIsNone(universe.get_object_at(4, 0))
+        self.assertIn(prey.object_id, [obj.object_id for obj in universe.objects])
+
+    def test_terrain_blocks_grid_body_movement(self):
+        universe = Universe(UniverseConfig(seed=1))
+        universe.set_terrain(0, 1, "water")
+        body = GridBody(0, 0, heading=0)
+        body.sense(universe)
+
+        self.assertTrue(universe.is_within_world(0, 1))
+        self.assertFalse(universe.is_walkable(0, 1))
+        result = Executor().execute(Decision(Action("move_forward")), None, body)
+        self.assertFalse(result.success)
+        self.assertEqual((body.x, body.z), (0.0, 0.0))
+
+    def test_grid_body_senses_food_and_injected_signals(self):
+        universe = Universe(UniverseConfig(seed=1))
+        food = universe.add_food(0, 1)
+        bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
+        universe.add_bot(bot)
+
+        perception = bot.body.sense(universe)
+        self.assertEqual(perception["food_detected"], 1.0)
+        self.assertEqual(perception["context"]["nearby_type"], "food")
+
+        entry = universe.notify_bot(
+            bot,
+            "sound",
+            {"value": 0.8, "text": "рык хищника"},
+            source="test",
+        )
+        self.assertEqual(entry["channel"], "sound")
+        perception = bot.body.sense(universe)
+        self.assertEqual(perception["external_signals"]["sound"]["value"], 0.8)
+        self.assertGreaterEqual(perception["sound"], 0.8)
+        self.assertIn("sound", bot.body.sensation("sound")["channel"])
+
+        bot.body.clear_sensations("sound")
+        self.assertEqual(bot.body.external_signals, {})
+        self.assertIsNotNone(food)
+
+    def test_bot_grabs_food_through_universe_objects_api(self):
+        universe = Universe(UniverseConfig(seed=1))
+        food = universe.add_food(0, 1)
+        bot = Bot(reflex_grab_genome(), GridBody(x=0, z=0, seed=1))
+        universe.add_bot(bot)
+
+        self.assertTrue(universe.execute("start")["ok"])
+        universe.execute("step")
+
+        self.assertNotIn(food, universe.objects)
+        self.assertEqual(bot.body.food_collected, 1)
+        self.assertGreaterEqual(universe.metrics()["food_collected"], 1)
+
+
+class UniverseCommandTests(unittest.TestCase):
+    def test_state_machine_start_pause_resume_stop_restart(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        bot = DummyBot()
+        universe.add_bot(bot)
+
+        self.assertEqual(universe.state, "idle")
+        self.assertEqual(universe.execute("start")["state"], "running")
+        self.assertEqual(universe.execute("pause")["state"], "paused")
+        self.assertTrue(universe.execute("step")["ok"])
+        self.assertEqual(universe.execute("resume")["state"], "running")
+        universe.execute("step", steps=2)
+        self.assertEqual(universe.step_index, 3)
+
+        self.assertEqual(universe.execute("stop")["state"], "stopped")
+        self.assertFalse(universe.execute("step")["ok"])
+        self.assertEqual(universe.execute("restart")["state"], "running")
+        self.assertEqual(universe.step_index, 0)
+
+    def test_camera_select_and_focus_commands(self):
+        universe = Universe(UniverseConfig(seed=1))
+        food = universe.add_food(2, -3)
+
+        view = universe.execute("rotate", delta=15)["view"]
+        self.assertEqual(view["yaw"], 60.0)
+        view = universe.execute("rotate", yaw=-10, pitch=120)["view"]
+        self.assertEqual(view["yaw"], 350.0)
+        self.assertEqual(view["pitch"], 89.0)
+
+        self.assertAlmostEqual(universe.execute("zoom", direction="in")["view"]["zoom"], 1.25)
+        self.assertAlmostEqual(universe.execute("zoom", factor=100)["view"]["zoom"], 10.0)
+        self.assertAlmostEqual(universe.execute("zoom", value=0.01)["view"]["zoom"], 0.1)
+
+        selected = universe.execute("select", object_id=food.object_id)
+        self.assertEqual(selected["selected"], food.object_id)
+        focused = universe.execute("focus", object_id=food.object_id)
+        self.assertEqual(focused["view"]["pan_x"], 2.0)
+        self.assertEqual(focused["view"]["pan_z"], -3.0)
+        self.assertEqual(focused["view"]["selected_type"], "object")
+
+        universe.execute("pan", dx=-1, dz=1)
+        self.assertEqual(universe.view.pan_x, -1.0)
+        self.assertEqual(universe.view.pan_z, 1.0)
+
+    def test_logs_are_scoped_to_world_bot_and_object(self):
+        universe = Universe(UniverseConfig(seed=1))
+        bot = DummyBot()
+        universe.add_bot(bot)
+        food = universe.add_food(0, 1)
+        universe.notify_bot(bot, "smell", {"value": 1.0})
+        universe.execute("start")
+
+        all_logs = universe.execute("logs", limit=50)["entries"]
+        self.assertTrue(all_logs)
+        self.assertTrue(any(e["event"] == "bot_added" for e in all_logs))
+        self.assertTrue(universe.world_logs())
+        self.assertTrue(universe.bot_logs(bot.bot_id))
+        self.assertTrue(
+            any(e["event"] == "spawned" for e in universe.object_logs(food.object_id))
+        )
+        self.assertEqual(
+            universe.execute("bot_logs", bot_id=bot.bot_id)["entries"],
+            universe.bot_logs(bot.bot_id),
+        )
+
+    def test_snapshot_is_serializable_and_contains_metrics(self):
+        universe = Universe(UniverseConfig(seed=1, scenario="smoke"))
+        universe.add_food(0, 1)
+        universe.add_bot(DummyBot(), x=0, z=0)
+        snapshot = universe.execute("snapshot")["snapshot"]
+
+        self.assertEqual(snapshot["state"], "idle")
+        self.assertEqual(snapshot["metrics"]["scenario"], "smoke")
+        self.assertEqual(snapshot["metrics"]["bots"], 1)
+        self.assertEqual(snapshot["objects"][0]["kind"], "food")
+        self.assertEqual(snapshot["bots"][0]["bot_id"], "bot-1")
+        self.assertIn("logs", snapshot)
+
+    def test_unknown_command_and_bad_arguments_return_errors(self):
+        universe = Universe(UniverseConfig(seed=1))
+        self.assertFalse(universe.execute("does_not_exist")["ok"])
+        self.assertFalse(universe.execute("rotate", unknown_argument=1)["ok"])
+
+
+class UniverseLogicTests(unittest.TestCase):
+    def test_fire_decays_damages_and_extinguishes(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=20,
+                fire_decay=0.5,
+                fire_damage=20.0,
+            )
+        )
+        bot = DummyBot(health=100.0)
+        universe.add_bot(bot, x=0, z=0)
+        fire = universe.add_fire(0, 0, radius=1.5, metadata={"fuel": 1.0})
+        universe.execute("start")
+
+        universe.execute("step")
+        self.assertEqual(fire.metadata["fuel"], 0.5)
+        self.assertLess(bot.health, 100.0)
+        health_after_first = bot.health
+
+        universe.execute("step")
+        self.assertFalse(fire.active)
+        self.assertEqual(bot.health, health_after_first)
+        self.assertTrue(
+            any(e["event"] == "extinguished" for e in universe.object_logs(fire.object_id))
+        )
+        self.assertTrue(
+            any(e["event"] == "burned_bot" for e in universe.object_logs(fire.object_id))
+        )
+
+    def test_predator_chases_and_attacks_nearest_bot(self):
+        universe = Universe(
+            UniverseConfig(seed=1, max_steps=30, predator_damage=10.0)
+        )
+        bot = DummyBot(health=100.0)
+        universe.add_bot(bot, x=0, z=0)
+        predator = universe.add_predator(0, 3)
+        universe.execute("start")
+
+        for _ in range(6):
+            universe.execute("step")
+
+        self.assertLessEqual(predator.z, 1)
+        self.assertLess(bot.health, 100.0)
+        self.assertTrue(
+            any(e["event"] == "attacked_bot"
+                for e in universe.object_logs(predator.object_id))
+        )
+
+    def test_prey_flees_from_nearby_bot(self):
+        universe = Universe(UniverseConfig(seed=3, max_steps=20))
+        bot = DummyBot(health=100.0)
+        universe.add_bot(bot, x=1, z=0)
+        prey = universe.add_prey(0, 0)
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertLess(prey.x, 0.0)
+        self.assertLess(prey.z, 1.0)
+
+    def test_scenario_finishes_on_max_steps(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=2))
+        universe.add_bot(DummyBot())
+        universe.execute("start")
+        result = universe.execute("run", steps=10)
+
+        self.assertEqual(result["state"], "finished")
+        self.assertFalse(result["success"])
+        self.assertEqual(result["finish_reason"], "max_steps")
+        self.assertEqual(result["step"], 2)
+
+    def test_scenario_finishes_when_food_criterion_is_met(self):
+        def collect(bot, world):
+            bot.body.food_collected += 1
+
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=10,
+                success_criteria={"min_food_collected": 2},
+            )
+        )
+        universe.add_bot(DummyBot(on_step=collect))
+        universe.execute("start")
+
+        self.assertFalse(universe.execute("step")["state"] == "finished")
+        result = universe.execute("step")
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
+
+    def test_scenario_finishes_when_all_bots_are_dead(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        bot = DummyBot(health=100.0)
+        universe.add_bot(bot)
+        universe.execute("start")
+        bot.health = 0
+
+        result = universe.execute("step")
+        self.assertEqual(result["state"], "finished")
+        self.assertFalse(result["success"])
+        self.assertEqual(result["finish_reason"], "all_bots_dead")
+
+    def test_scenario_reach_goal(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=10,
+                goal=(0, 0),
+                success_criteria={"reach_goal": True},
+            )
+        )
+        universe.add_bot(DummyBot(x=0, z=0))
+        universe.execute("start")
+        result = universe.execute("step")
+
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
+
+    def test_restart_restores_objects_and_bot_runtime(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        food = universe.add_food(0, 1)
+        bot = DummyBot(health=100.0)
+        universe.add_bot(bot, x=0, z=0)
+        universe.execute("start")
+        universe.execute("step")
+        bot.health = 40
+        bot.x = 5
+
+        result = universe.execute("restart")
+        self.assertEqual(result["state"], "running")
+        self.assertEqual(universe.step_index, 0)
+        self.assertEqual(bot.health, 100.0)
+        self.assertEqual((bot.x, bot.z), (0.0, 0.0))
+        self.assertEqual(
+            [obj.object_id for obj in universe.objects],
+            [food.object_id],
+        )
+
+    def test_reset_returns_to_construction_state_and_clears_bots(self):
+        universe = Universe(
+            UniverseConfig(seed=1),
+            objects=[{"kind": "food", "x": 0, "z": 1}],
+        )
+        universe.add_bot(DummyBot())
+        universe.set_terrain(0, 0, "water")
+
+        result = universe.execute("reset")
+        self.assertEqual(result["state"], "idle")
+        self.assertEqual(universe.bots, [])
+        self.assertEqual(len(universe.objects), 1)
+        self.assertEqual(universe.terrain_at(0, 0), "plain")
+
+
+if __name__ == "__main__":
+    unittest.main()

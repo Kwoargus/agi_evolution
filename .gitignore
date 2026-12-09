@@ -1,0 +1,21 @@
+add_article_concepts.py
+build_knowledge_graph_full.py
+add_typed_edges_to_llm_nodes.py
+build_quality_knowledge_graph.py
+clear_knowledge_graph.py
+context_emotion_20260713.txt
+context_reflex_instinkt 20260713.txt
+github link.txt
+llm_expander.py
+load_conceptnet.py
+requirements_no_pygame.txt
+technet_adapter.py
+test_conceptnet_api.p
+test_ollama_speed.py
+workspace.xml
+
+# Python envs and caches
+venv/
+.venv/
+__pycache__/
+*.pyc

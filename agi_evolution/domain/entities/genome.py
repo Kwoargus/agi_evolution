@@ -1,0 +1,574 @@
+# agi_evolution/domain/entities/genome.py
+"""
+[ru] Геном нового бота: параметры, правила, паттерны и скилы.
+[en] New bot genome: parameters, rules, patterns and skills.
+
+The legacy ``core.genome.Genome`` remains untouched for ``Individual``.
+``BotGenome`` is the new, self-contained format used by ``Bot`` / ``Mind``:
+  * params          - inherited scalar parameters (max_hp, strength, ...)
+  * reflex_rules    - inherited stimulus -> reaction table
+  * instinct_patterns - inherited situation -> behavioural pattern table
+  * skills          - trainable predictor specs with genealogy
+  * lineage         - generation, parent genome ids, origin bot id
+
+It is a plain data object. It does not import pygame, torch or legacy
+modules, so it can be evolved and tested headlessly.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import random
+import uuid
+from typing import Any, Dict, List, Optional
+
+SCHEMA_VERSION = 2
+SKILL_KINDS = ("reflex", "instinct", "emotion", "thinking", "consciousness")
+ACTION_KINDS = (
+    "move_forward", "move_backward", "move_on", "turn_right", "turn_left",
+    "turn_to", "avoid", "grab", "release", "wait", "flee", "run_away",
+    "approach", "investigate", "explore", "vocalize", "share_food", "think",
+    "attack", "harm", "kill", "steal",
+)
+
+DEFAULT_PARAMS: Dict[str, Any] = {
+    "max_hp": 100,
+    "health": 100,  # legacy convenience; runtime health lives in Body
+    "strength": 1.0,
+    "speed": 1.0,
+    "step_size": 1.0,
+    "intellectual_level": 1.0,
+    "perception_range": 8.0,
+    "thinking_threshold": 0.55,
+    "exploration_bias": 0.5,
+    "curiosity": 0.5,
+    "caution": 0.5,
+    "empathy": 0.5,
+    "aggression": 0.2,
+    "emotional_sensitivity": 1.0,
+    "move_delay": 10,
+    "max_steps": 2000,
+    "reflex_thresholds": {},
+    "reflex_priorities": {"grab": 1.0, "move_on": 0.8, "avoid": 0.6},
+    "instinct_priorities": {"run_away": 1.0},
+}
+
+_SPECIAL_KEYS = {
+    "params", "reflex_rules", "instinct_patterns", "skills", "lineage",
+    "schema_version", "genome_id", "identity_ref", "metadata", "content_hash",
+}
+
+
+def _new_id(prefix: str) -> str:
+    return f"{prefix}-{uuid.uuid4().hex}"
+
+
+def _default_reflex_rules() -> List[Dict[str, Any]]:
+    return [
+        {
+            "id": "rf-food-smell",
+            "sense_type": "smell",
+            "signal_type": "food_smell",
+            "signal_threshold": 0.35,
+            "threshold": 0.35,
+            "action": "grab",
+            "priority": 1.0,
+            "params": {},
+        },
+        {
+            "id": "rf-fire",
+            "sense_type": "vision",
+            "signal_type": "fire_temperature",
+            "signal_threshold": 0.5,
+            "threshold": 0.5,
+            "action": "avoid",
+            "priority": 1.2,
+            "params": {},
+        },
+    ]
+
+
+def _default_instinct_patterns() -> List[Dict[str, Any]]:
+    return [
+        {
+            "id": "in-predator-low-health",
+            "signals": {"predator_smell": 0.8, "health_ratio": 0.3},
+            "tolerance": 0.3,
+            "min_score": 0.3,
+            "action": "run_away",
+            "priority": 1.5,
+        },
+        {
+            "id": "in-food-detected",
+            "signals": {"food_detected": 1.0},
+            "tolerance": 0.1,
+            "min_score": 0.3,
+            "action": "approach",
+            "priority": 0.8,
+        },
+    ]
+
+
+def _default_skills(genome_id: str) -> List[Dict[str, Any]]:
+    short = genome_id[:8]
+    architectures = {
+        "reflex": {"type": "rules"},
+        "instinct": {"type": "similarity_rules"},
+        "emotion": {"type": "appraisal_rules"},
+        "thinking": {"type": "retrieval_analogy"},
+        "consciousness": {"type": "rules_filter"},
+    }
+    hyperparams = {
+        "reflex": {"min_priority": 0.05},
+        "instinct": {"min_score": 0.3, "tolerance": 0.3},
+        "emotion": {"expression_threshold": 0.55, "sensitivity": 1.0},
+        "thinking": {"activation_threshold": 0.55, "retrieval_limit": 5, "analogy_limit": 3},
+        "consciousness": {
+            "min_confidence": 0.05,
+            "max_risk": 0.95,
+            "max_proposals": 32,
+            "forbidden_action_kinds": ["attack", "kill", "harm", "steal"],
+            "harmful_action_kinds": ["attack", "kill", "harm"],
+            "protected_target_types": ["bot", "agent", "child"],
+            "forbidden_intents": ["hate", "humiliate", "torture"],
+        },
+    }
+    result = []
+    for kind in SKILL_KINDS:
+        result.append(
+            {
+                "skill_id": f"sk-{kind}-{short}",
+                "kind": kind,
+                "version": 1,
+                "enabled": True,
+                "architecture": copy.deepcopy(architectures[kind]),
+                "hyperparams": copy.deepcopy(hyperparams[kind]),
+                "weights_ref": None,
+                "training": {"generation": 0, "fitness": None, "examples": 0},
+                "parent_ids": [],
+                "origin_bot_id": None,
+            }
+        )
+    return result
+
+
+def _mix_number(a: Any, b: Any, rng: random.Random) -> Any:
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a if rng.random() < 0.5 else b
+    if isinstance(a, int) and isinstance(b, int):
+        return int(round((a + b) / 2.0))
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return (float(a) + float(b)) / 2.0
+    return copy.deepcopy(a) if rng.random() < 0.5 else copy.deepcopy(b)
+
+
+def _merge_numeric_dict(a: Dict[str, Any], b: Dict[str, Any], rng: random.Random) -> Dict[str, Any]:
+    result: Dict[str, Any] = {}
+    for key in set(a) | set(b):
+        if key in a and key in b:
+            av, bv = a[key], b[key]
+            if isinstance(av, (int, float)) and isinstance(bv, (int, float)):
+                result[key] = _mix_number(av, bv, rng)
+            else:
+                result[key] = copy.deepcopy(av if rng.random() < 0.5 else bv)
+        else:
+            result[key] = copy.deepcopy(a[key] if key in a else b[key])
+    return result
+
+
+class BotGenome:
+    """[ru] Наследуемый геном бота нового поколения."""
+    """[en] Inheritable genome of the new bot generation."""
+
+    def __init__(
+        self,
+        params: Optional[Dict[str, Any]] = None,
+        *,
+        reflex_rules: Optional[List[Dict[str, Any]]] = None,
+        instinct_patterns: Optional[List[Dict[str, Any]]] = None,
+        skills: Optional[List[Dict[str, Any]]] = None,
+        lineage: Optional[Dict[str, Any]] = None,
+        schema_version: int = SCHEMA_VERSION,
+        genome_id: Optional[str] = None,
+        identity_ref: Optional[str] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        self.genome_id = str(genome_id or uuid.uuid4())
+        raw_params = copy.deepcopy(params or {})
+        self.params: Dict[str, Any] = copy.deepcopy(DEFAULT_PARAMS)
+        extra_rules = None
+        extra_patterns = None
+        if isinstance(raw_params, dict):
+            extra_rules = raw_params.pop("reflex_rules", None)
+            extra_patterns = raw_params.pop("instinct_patterns", None)
+            # Support old flat genome dicts as input.
+            for key in list(raw_params):
+                if key in _SPECIAL_KEYS:
+                    raw_params.pop(key)
+            self.params.update(raw_params)
+
+        self.reflex_rules: List[Dict[str, Any]] = copy.deepcopy(
+            reflex_rules if reflex_rules is not None else (extra_rules or _default_reflex_rules())
+        )
+        self.instinct_patterns: List[Dict[str, Any]] = copy.deepcopy(
+            instinct_patterns if instinct_patterns is not None else (extra_patterns or _default_instinct_patterns())
+        )
+        self.skills: List[Dict[str, Any]] = copy.deepcopy(
+            skills if skills is not None else _default_skills(self.genome_id)
+        )
+        self.lineage: Dict[str, Any] = {
+            "generation": 0,
+            "parents": [],
+            "origin_bot_id": None,
+        }
+        if lineage:
+            self.lineage.update(copy.deepcopy(lineage))
+        self.schema_version = int(schema_version)
+        self.identity_ref = identity_ref
+        self.metadata: Dict[str, Any] = copy.deepcopy(metadata or {})
+        self._ensure_ids()
+
+    def _ensure_ids(self) -> None:
+        for index, rule in enumerate(self.reflex_rules):
+            if not rule.get("id"):
+                rule["id"] = f"rf-{index}-{uuid.uuid4().hex[:8]}"
+            rule.setdefault("priority", 1.0)
+            rule.setdefault("params", {})
+            rule.setdefault("signal_threshold", rule.get("threshold", 0.5))
+        for index, pattern in enumerate(self.instinct_patterns):
+            if not pattern.get("id"):
+                pattern["id"] = f"in-{index}-{uuid.uuid4().hex[:8]}"
+            pattern.setdefault("priority", 1.0)
+            pattern.setdefault("tolerance", 0.3)
+            pattern.setdefault("min_score", 0.3)
+        for spec in self.skills:
+            spec.setdefault("skill_id", _new_id(f"sk-{spec.get('kind', 'unknown')}"))
+            spec.setdefault("version", 1)
+            spec.setdefault("enabled", True)
+            spec.setdefault("hyperparams", {})
+            spec.setdefault("training", {"generation": 0, "fitness": None, "examples": 0})
+            spec.setdefault("parent_ids", [])
+            spec.setdefault("origin_bot_id", None)
+            spec.setdefault("weights_ref", None)
+
+    # ------------------------------------------------------------------ access
+    def get(self, key: str, default: Any = None) -> Any:
+        if key in self.params:
+            return self.params[key]
+        if key in ("reflex_rules", "instinct_patterns", "skills", "lineage",
+                   "schema_version", "genome_id", "identity_ref", "metadata"):
+            return getattr(self, key)
+        return default
+
+    def set(self, key: str, value: Any) -> None:
+        if key in ("reflex_rules", "instinct_patterns", "skills", "lineage",
+                   "schema_version", "genome_id", "identity_ref", "metadata"):
+            setattr(self, key, copy.deepcopy(value))
+        else:
+            self.params[key] = copy.deepcopy(value)
+
+    def skill_spec(self, kind: str) -> Optional[Dict[str, Any]]:
+        for spec in self.skills:
+            if spec.get("kind") == kind:
+                return spec
+        return None
+
+    def ensure_default_skills(self) -> None:
+        """[ru] Добавить отсутствующие базовые скилы (для старых геномов)."""
+        existing = {s.get("kind") for s in self.skills}
+        for spec in _default_skills(self.genome_id):
+            if spec["kind"] not in existing:
+                self.skills.append(spec)
+        self._ensure_ids()
+
+    # --------------------------------------------------------------- lifecycle
+    def clone(self) -> "BotGenome":
+        return BotGenome.from_dict(self.to_dict())
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "genome_id": self.genome_id,
+            "params": copy.deepcopy(self.params),
+            "reflex_rules": copy.deepcopy(self.reflex_rules),
+            "instinct_patterns": copy.deepcopy(self.instinct_patterns),
+            "skills": copy.deepcopy(self.skills),
+            "lineage": copy.deepcopy(self.lineage),
+            "identity_ref": self.identity_ref,
+            "metadata": copy.deepcopy(self.metadata),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Optional[Dict[str, Any]]) -> "BotGenome":
+        if isinstance(data, BotGenome):
+            return data.clone()
+        data = copy.deepcopy(data or {})
+        params = data.get("params")
+        if params is None:
+            # Legacy flat genome: keep known and unknown flat keys as params.
+            params = {k: v for k, v in data.items() if k not in _SPECIAL_KEYS}
+        skills = data.get("skills")
+        if skills is None:
+            skills = _default_skills(str(data.get("genome_id") or uuid.uuid4()))
+        return cls(
+            params=params,
+            reflex_rules=data.get("reflex_rules"),
+            instinct_patterns=data.get("instinct_patterns"),
+            skills=skills,
+            lineage=data.get("lineage"),
+            schema_version=int(data.get("schema_version", SCHEMA_VERSION)),
+            genome_id=data.get("genome_id"),
+            identity_ref=data.get("identity_ref"),
+            metadata=data.get("metadata"),
+        )
+
+    @classmethod
+    def default(cls) -> "BotGenome":
+        return cls()
+
+    @classmethod
+    def from_legacy(cls, legacy: Any) -> "BotGenome":
+        """[ru] Конвертировать старый Genome/словарь в новый формат."""
+        if hasattr(legacy, "to_dict"):
+            legacy = legacy.to_dict()
+        if not isinstance(legacy, dict):
+            raise TypeError("legacy genome must be a dict or expose to_dict()")
+        genome = cls.from_dict(legacy)
+        genome.ensure_default_skills()
+        return genome
+
+    def content_hash(self) -> str:
+        payload = self.to_dict()
+        encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+    # ---------------------------------------------------------------- mutation
+    def mutate(self, mutation_rate: float = 0.1, rng: Optional[random.Random] = None) -> "BotGenome":
+        """[ru] Мутировать параметры и правила, сохраняя устойчивые id."""
+        rng = rng or random
+        rate = max(0.0, min(1.0, float(mutation_rate)))
+        child = self.clone()
+
+        for key, value in list(child.params.items()):
+            if rng.random() >= rate:
+                continue
+            if isinstance(value, bool):
+                child.params[key] = not value
+            elif isinstance(value, int):
+                delta = rng.choice((-1, 1)) * max(1, int(abs(value) * 0.15))
+                child.params[key] = max(1 if key in ("max_hp", "max_steps") else 0, value + delta)
+            elif isinstance(value, float):
+                delta = rng.uniform(-0.15, 0.15) * max(1.0, abs(value))
+                child.params[key] = max(0.0, value + delta)
+            elif isinstance(value, dict):
+                for sub_key, sub_value in list(value.items()):
+                    if rng.random() < rate and isinstance(sub_value, (int, float)) and not isinstance(sub_value, bool):
+                        if isinstance(sub_value, int):
+                            value[sub_key] = max(0, sub_value + rng.choice((-1, 1)))
+                        else:
+                            value[sub_key] = max(0.0, sub_value * rng.uniform(0.8, 1.2))
+
+        for rule in child.reflex_rules:
+            if rng.random() < rate:
+                threshold = float(rule.get("signal_threshold", rule.get("threshold", 0.5)))
+                rule["signal_threshold"] = min(1.0, max(0.0, threshold + rng.uniform(-0.1, 0.1)))
+                rule["threshold"] = rule["signal_threshold"]
+                rule["priority"] = max(0.05, float(rule.get("priority", 1.0)) * rng.uniform(0.8, 1.2))
+            if rng.random() < rate / 6.0:
+                rule["action"] = rng.choice(ACTION_KINDS)
+        if child.reflex_rules and rng.random() < rate / 4.0:
+            child.reflex_rules.pop(rng.randrange(len(child.reflex_rules)))
+        if rng.random() < rate / 4.0:
+            child.reflex_rules.append({
+                "id": _new_id("rf"),
+                "sense_type": rng.choice(("smell", "vision", "sound", "touch")),
+                "signal_type": rng.choice(("food_smell", "predator_smell", "fire_temperature", "novelty")),
+                "signal_threshold": rng.uniform(0.1, 0.9),
+                "threshold": rng.uniform(0.1, 0.9),
+                "action": rng.choice(("grab", "avoid", "move_on", "investigate", "run_away")),
+                "priority": rng.uniform(0.2, 1.5),
+                "params": {},
+            })
+
+        for pattern in child.instinct_patterns:
+            if rng.random() < rate:
+                pattern["priority"] = max(0.05, float(pattern.get("priority", 1.0)) * rng.uniform(0.8, 1.2))
+                pattern["tolerance"] = min(1.0, max(0.05, float(pattern.get("tolerance", 0.3)) + rng.uniform(-0.05, 0.05)))
+        if child.instinct_patterns and rng.random() < rate / 4.0:
+            child.instinct_patterns.pop(rng.randrange(len(child.instinct_patterns)))
+        if rng.random() < rate / 4.0:
+            child.instinct_patterns.append({
+                "id": _new_id("in"),
+                "signals": {rng.choice(("predator_smell", "food_smell", "health_ratio", "novelty")): rng.uniform(0.2, 0.9)},
+                "tolerance": rng.uniform(0.1, 0.4),
+                "min_score": 0.3,
+                "action": rng.choice(("run_away", "grab", "approach", "investigate", "share_food")),
+                "priority": rng.uniform(0.3, 1.5),
+            })
+
+        for spec in child.skills:
+            hyper = spec.get("hyperparams", {})
+            for key, value in list(hyper.items()):
+                if rng.random() < rate and isinstance(value, (int, float)) and not isinstance(value, bool):
+                    if isinstance(value, int):
+                        hyper[key] = max(0, value + rng.choice((-1, 1)))
+                    else:
+                        hyper[key] = max(0.0, float(value) * rng.uniform(0.85, 1.15))
+        child._ensure_ids()
+        return child
+
+    # -------------------------------------------------------------- crossover
+    def crossover(self, other: "BotGenome", rng: Optional[random.Random] = None) -> "BotGenome":
+        """[ru] Скрещивание с union-ключами и стабильными id."""
+        if not isinstance(other, BotGenome):
+            other = BotGenome.from_dict(other)
+        rng = rng or random
+
+        params: Dict[str, Any] = {}
+        for key in set(self.params) | set(other.params):
+            if key in self.params and key in other.params:
+                params[key] = _mix_number(self.params[key], other.params[key], rng) \
+                    if isinstance(self.params[key], (int, float)) and isinstance(other.params[key], (int, float)) \
+                    else _merge_numeric_dict(self.params[key], other.params[key], rng) \
+                    if isinstance(self.params[key], dict) and isinstance(other.params[key], dict) \
+                    else copy.deepcopy(self.params[key] if rng.random() < 0.5 else other.params[key])
+            else:
+                params[key] = copy.deepcopy(self.params.get(key, other.params.get(key)))
+
+        rules = self._crossover_rules(self.reflex_rules, other.reflex_rules, rng)
+        patterns = self._crossover_patterns(self.instinct_patterns, other.instinct_patterns, rng)
+
+        child_id = str(uuid.uuid4())
+        skills = self._crossover_skills(other, child_id, rng)
+        generation = max(int(self.lineage.get("generation", 0)), int(other.lineage.get("generation", 0))) + 1
+        return BotGenome(
+            params=params,
+            reflex_rules=rules,
+            instinct_patterns=patterns,
+            skills=skills,
+            lineage={
+                "generation": generation,
+                "parents": [self.genome_id, other.genome_id],
+                "origin_bot_id": self.lineage.get("origin_bot_id"),
+            },
+            genome_id=child_id,
+            identity_ref=None,
+            metadata={"crossover": True},
+        )
+
+    @staticmethod
+    def _crossover_rules(
+        left: List[Dict[str, Any]],
+        right: List[Dict[str, Any]],
+        rng: random.Random,
+    ) -> List[Dict[str, Any]]:
+        by_id: Dict[str, Dict[str, Any]] = {r["id"]: copy.deepcopy(r) for r in left}
+        for rule in right:
+            rid = rule.get("id") or _new_id("rf")
+            if rid in by_id:
+                chosen = by_id[rid]
+                if rng.random() < 0.5:
+                    chosen["signal_threshold"] = rule.get("signal_threshold", rule.get("threshold", 0.5))
+                    chosen["threshold"] = chosen["signal_threshold"]
+                chosen["priority"] = _mix_number(chosen.get("priority", 1.0), rule.get("priority", 1.0), rng)
+            else:
+                by_id[rid] = copy.deepcopy(rule)
+        return list(by_id.values())
+
+    @staticmethod
+    def _crossover_patterns(
+        left: List[Dict[str, Any]],
+        right: List[Dict[str, Any]],
+        rng: random.Random,
+    ) -> List[Dict[str, Any]]:
+        by_id: Dict[str, Dict[str, Any]] = {p["id"]: copy.deepcopy(p) for p in left}
+        for pattern in right:
+            pid = pattern.get("id") or _new_id("in")
+            if pid in by_id:
+                chosen = by_id[pid]
+                chosen["priority"] = _mix_number(chosen.get("priority", 1.0), pattern.get("priority", 1.0), rng)
+                chosen["tolerance"] = _mix_number(chosen.get("tolerance", 0.3), pattern.get("tolerance", 0.3), rng)
+            else:
+                by_id[pid] = copy.deepcopy(pattern)
+        return list(by_id.values())
+
+    def _crossover_skills(
+        self,
+        other: "BotGenome",
+        child_id: str,
+        rng: random.Random,
+    ) -> List[Dict[str, Any]]:
+        left = {s.get("kind", s.get("skill_id")): s for s in self.skills}
+        right = {s.get("kind", s.get("skill_id")): s for s in other.skills}
+        result: List[Dict[str, Any]] = []
+        for key in set(left) | set(right):
+            a = left.get(key)
+            b = right.get(key)
+            if a and b:
+                spec = copy.deepcopy(a if rng.random() < 0.5 else b)
+                parent_ids = list({a.get("skill_id"), b.get("skill_id")} - {None})
+                spec["parent_ids"] = parent_ids
+                spec["skill_id"] = _new_id(f"sk-{spec.get('kind', 'unknown')}")
+                spec["version"] = max(int(a.get("version", 1)), int(b.get("version", 1))) + 1
+                spec["training"] = {
+                    "generation": max(
+                        int((a.get("training") or {}).get("generation", 0)),
+                        int((b.get("training") or {}).get("generation", 0)),
+                    ) + 1,
+                    "fitness": None,
+                    "examples": 0,
+                }
+                left_h = a.get("hyperparams", {})
+                right_h = b.get("hyperparams", {})
+                spec["hyperparams"] = _merge_numeric_dict(left_h, right_h, rng)
+                spec["origin_bot_id"] = a.get("origin_bot_id") or b.get("origin_bot_id")
+            else:
+                spec = copy.deepcopy(a or b)
+                spec["skill_id"] = _new_id(f"sk-{spec.get('kind', 'unknown')}")
+                spec.setdefault("parent_ids", [])
+                spec["parent_ids"] = list({(a or b).get("skill_id")} - {None})
+            spec.setdefault("enabled", True)
+            result.append(spec)
+        return result
+
+    # --------------------------------------------------------------- validation
+    def validate(self) -> List[str]:
+        errors: List[str] = []
+        if self.schema_version != SCHEMA_VERSION:
+            errors.append(f"unsupported schema_version={self.schema_version}")
+        for key in ("max_hp", "strength", "speed", "step_size", "perception_range"):
+            value = self.params.get(key)
+            if not isinstance(value, (int, float)) or value <= 0:
+                errors.append(f"param {key!r} must be a positive number")
+        rule_ids = [r.get("id") for r in self.reflex_rules]
+        if len(rule_ids) != len(set(rule_ids)):
+            errors.append("duplicate reflex rule ids")
+        for rule in self.reflex_rules:
+            if not rule.get("action"):
+                errors.append(f"reflex rule {rule.get('id')!r} has no action")
+        pattern_ids = [p.get("id") for p in self.instinct_patterns]
+        if len(pattern_ids) != len(set(pattern_ids)):
+            errors.append("duplicate instinct pattern ids")
+        for pattern in self.instinct_patterns:
+            if not pattern.get("action"):
+                errors.append(f"instinct pattern {pattern.get('id')!r} has no action")
+        kinds = [s.get("kind") for s in self.skills]
+        for kind in kinds:
+            if kind not in SKILL_KINDS:
+                errors.append(f"unknown skill kind {kind!r}")
+        skill_ids = [s.get("skill_id") for s in self.skills]
+        if len(skill_ids) != len(set(skill_ids)):
+            errors.append("duplicate skill ids")
+        return errors
+
+    def is_valid(self) -> bool:
+        return not self.validate()
+
+    def __repr__(self) -> str:
+        return (
+            f"BotGenome(id={self.genome_id[:8]}, gen={self.lineage.get('generation', 0)}, "
+            f"params={len(self.params)}, rules={len(self.reflex_rules)}, "
+            f"patterns={len(self.instinct_patterns)}, skills={len(self.skills)})"
+        )

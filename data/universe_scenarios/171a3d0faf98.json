@@ -1,0 +1,3670 @@
+{
+  "scenario_id": "171a3d0faf98",
+  "name": "Новый сценарий",
+  "mode": "training",
+  "task": "найти еду и выжить",
+  "max_steps": 200,
+  "success_criteria": {
+    "min_food_collected": 3,
+    "min_alive": 1
+  },
+  "landscape": {
+    "width": 20,
+    "height": 20,
+    "origin_x": -10,
+    "origin_z": -10,
+    "default_terrain": "plain",
+    "cells": [
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.06625824325167122,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.018646004420607865,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.3633666845111585,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.008611953810139487,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.029089734369106057,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.027666036892879747,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.09728335670057806,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.25730995824341885,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.24756311826685543,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.20643624994219625,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.027511571748337182,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.30623071941177893,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.03369272109847385,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.10049563746716256,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.008612205666512645,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.032889078680585354,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.2735485367683299,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.17810648196474127,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.06210291365733843,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.2175823630195962,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.25060166847475995,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.36701028862710683,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.28026137531957884,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.059133453019987785,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.37173726944129193,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.01616112339480097,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.3525459571591022,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.19328220534526228,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.09322686120003357,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.18641212859791897,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.2564325219576604,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.1697986971703801,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.015771112231704992,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.24270664805587724,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.03905664498971585,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.19849532658596003,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.12680562435230772,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.3698910912113218,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.25658868583324435,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.008549751937985628,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.25163453398247293,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.3296326875534844,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.0016481569009651753,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.12559355152188903,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.07876495659513368,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.04732165485506018,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.21201588608074542,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.32213369040678985,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.21159319386605183,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": -0.023196298432065943,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.16984596898279966,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.20960596022756484,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.07166653020154241,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.029903560178975098,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.10382673788788443,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.005770071442284419,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.37827724923884887,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.34234234492314164,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.21021016975364756,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.047848030727923305,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.04918621718298595,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.027613825243140978,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.31218255786218063,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.022100128796621796,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.036496659202357215,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": -0.002249275599558214,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.12412449486727808,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.13709642364226024,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.1625760788457954,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.1801997822554785,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.10048079542179947,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.033889317523681114,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.02521753928229414,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.36589428227771226,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3538258731508524,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.29396629186298945,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.32984989391474,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.33463619008782003,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.049111461388103766,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.037044197614422486,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.0005505107062273939,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.08663912938986135,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.31438363083599385,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.015654463636983466,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.32910188462686985,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.34240528304689505,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3654612920237895,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3641187562610694,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.42294071016352613,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3203478592217604,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.31543793784797025,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.008227760593195518,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "swamp",
+          "elevation": -0.04768423229984339,
+          "passable": true,
+          "cost": 2.0,
+          "cover": 0.2,
+          "visibility": 0.6,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.04489761298037072,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.016684788440456882,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.28192315498891907,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3191702510443582,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.37811453268641887,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.2816817755060732,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3602250647091741,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.32175514926563764,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.39788788954358956,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.02588081765755455,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.07636120273714743,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "swamp",
+          "elevation": -0.10054265831030601,
+          "passable": true,
+          "cost": 2.0,
+          "cover": 0.2,
+          "visibility": 0.6,
+          "metadata": {}
+        },
+        {
+          "terrain": "swamp",
+          "elevation": -0.0011805814973791795,
+          "passable": true,
+          "cost": 2.0,
+          "cover": 0.2,
+          "visibility": 0.6,
+          "metadata": {}
+        },
+        {
+          "terrain": "swamp",
+          "elevation": -0.0887223105287042,
+          "passable": true,
+          "cost": 2.0,
+          "cover": 0.2,
+          "visibility": 0.6,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "sand",
+          "elevation": -0.001194579521934757,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.34044236607923245,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.30036988471571263,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.35734327329276194,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.31435039792514025,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.41614334187746843,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.33610966090117667,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.37288607165310683,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.307484494549705,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.27907340759225147,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.02972784122405107,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "swamp",
+          "elevation": -0.07325489827092552,
+          "passable": true,
+          "cost": 2.0,
+          "cover": 0.2,
+          "visibility": 0.6,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.013638912143018279,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.047770753289462384,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3715285420653895,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3972328855033604,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.307638664739306,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.38429750323166334,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3958054662299558,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.33514914225703846,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3162282464238662,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": -0.005298200975324307,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.2779820549725305,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.011754613712209767,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.4002472364262064,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.39711357662453617,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.4148672022595415,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.41365491018519984,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3090605413084026,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3727041378752522,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3175466480634855,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.025580788311092898,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.03616183469515172,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.15530706705590505,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.11772783413604902,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.09375548792733583,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.04001392799373961,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.011800397362392953,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.32988549367725534,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3111747945764422,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.30187774500572107,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3654483813304288,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.3899624855153813,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": -0.0075725111780028526,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.024900782570103214,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.12407248684003178,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.03245585384258955,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.012750460658818925,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.047491197381803366,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "water",
+          "elevation": -0.4276686103421675,
+          "passable": false,
+          "cost": Infinity,
+          "cover": 0.0,
+          "visibility": 0.8,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": -0.007378460770928012,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.044690465418146905,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.03815787005595521,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "forest",
+          "elevation": 0.262947897620469,
+          "passable": true,
+          "cost": 1.5,
+          "cover": 0.5,
+          "visibility": 0.55,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.04064389073308559,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "grass",
+          "elevation": 0.014417265228416793,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.1,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ],
+      [
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "sand",
+          "elevation": 0.01295939366441183,
+          "passable": true,
+          "cost": 1.3,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        },
+        {
+          "terrain": "plain",
+          "elevation": 0.0,
+          "passable": true,
+          "cost": 1.0,
+          "cover": 0.0,
+          "visibility": 1.0,
+          "metadata": {}
+        }
+      ]
+    ]
+  },
+  "objects": [],
+  "bot_start": {
+    "x": 0.0,
+    "z": 0.0,
+    "heading": 0
+  },
+  "goal": null,
+  "seed": 566777,
+  "created_at": "2026-12-08T17:51:46+00:00",
+  "updated_at": "2026-12-08T17:51:46+00:00"
+}

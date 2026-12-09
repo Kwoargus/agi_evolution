@@ -1,0 +1,4053 @@
+# core/base_strategy.py
+from typing import Dict, Any, Optional
+
+class Perception(Dict[str, Any]):
+    """
+    [ru] Словарь с сенсорными данными.
+    [en] Dictionary with sensory data.
+    """
+    pass
+
+class ActionSuggestion:
+    def __init__(self, action_id: str, priority: float = 1.0, params: Optional[Dict] = None):
+        self.action_id = action_id
+        self.priority = priority
+        self.params = params or {}
+
+
+# core/evolution.py
+"""
+[ru] Движок эволюции с поддержкой GAN и визуализацией.
+[en] Evolution engine with GAN support and visualization.
+"""
+
+import time
+import numpy as np
+from typing import List, Dict, Optional, Tuple, Any
+
+from core.population import Population
+from db.connector import save_generation, save_genome
+from models.gan import GAN, PatternEvaluator, PatternRepository
+
+
+class EvolutionEngine:
+    """
+    [ru] Движок эволюции ботов с использованием GAN.
+    [en] Bot evolution engine using GAN.
+    """
+
+    def __init__(self, world, population_size: int = 20, generations: int = 50,
+                 steps_per_episode: int = 500, elite_count: int = 2,
+                 mutation_rate: float = 0.1, use_gan: bool = True,
+                 gan_training_epochs: int = 5, visualize: bool = True):
+        """
+        [ru] Инициализирует движок эволюции.
+        Args:
+            [ru] world: Объект мира
+            [ru] population_size: Размер популяции
+            [ru] generations: Количество поколений
+            [ru] steps_per_episode: Шагов за эпизод
+            [ru] elite_count: Количество элитных особей
+            [ru] mutation_rate: Скорость мутации
+            [ru] use_gan: Использовать GAN
+            [ru] gan_training_epochs: Эпох обучения GAN
+            [ru] visualize: Включить визуализацию
+
+        [en] Initializes the evolution engine.
+        Args:
+            [en] world: World object
+            [en] population_size: Population size
+            [en] generations: Number of generations
+            [en] steps_per_episode: Steps per episode
+            [en] elite_count: Number of elite individuals
+            [en] mutation_rate: Mutation rate
+            [en] use_gan: Use GAN
+            [en] gan_training_epochs: GAN training epochs
+            [en] visualize: Enable visualization
+        """
+        self.world = world
+        self.population = Population(population_size, world)
+        self.generations = generations
+        self.steps_per_episode = steps_per_episode
+        self.elite_count = elite_count
+        self.mutation_rate = mutation_rate
+        self.best_fitness_history = []
+        self.gan_stats = []
+        self.visualize = visualize
+
+        self.use_gan = use_gan
+        self.gan_training_epochs = gan_training_epochs
+
+        # ============================================================
+        # [ru] ИНИЦИАЛИЗАЦИЯ GAN
+        # [en] GAN INITIALIZATION
+        # ============================================================
+        if use_gan:
+            self.gan = GAN(
+                latent_dim=128,
+                pattern_dim=47,
+                batch_size=16,
+                state_dim=21,
+                action_dim=4
+            )
+
+            self.pattern_repository = PatternRepository()
+            self.pattern_evaluator = PatternEvaluator(
+                self.gan.discriminator,
+                self.gan.generator
+            )
+
+            # ============================================================
+            # [ru] ИНИЦИАЛИЗАЦИЯ ИНСТИНКТОВ
+            # [en] INSTINCTS INITIALIZATION
+            # ============================================================
+            try:
+                from models.instinct_gan import InstinctGAN
+                from core.instinct_evolution import InstinctEvolutionEngine
+
+                self.instinct_gan = InstinctGAN(
+                    latent_dim=64,
+                    pattern_dim=256,
+                    batch_size=8
+                )
+
+                self.instinct_engine = InstinctEvolutionEngine(
+                    population_size=20,
+                    pattern_dim=256,
+                    gan_generator=self.instinct_gan.generator,
+                    gan_discriminator=self.instinct_gan.discriminator,
+                    experience_buffer=self.gan.experience_buffer
+                )
+            except ImportError as e:
+                print(f"[ru] Инстинкты не загружены: {e}")
+                print(f"[en] Instincts not loaded: {e}")
+                self.instinct_gan = None
+                self.instinct_engine = None
+        else:
+            self.gan = None
+            self.pattern_repository = None
+            self.pattern_evaluator = None
+            self.instinct_gan = None
+            self.instinct_engine = None
+
+        # ============================================================
+        # [ru] ИНИЦИАЛИЗАЦИЯ ВИЗУАЛИЗАЦИИ
+        # [en] VISUALIZATION INITIALIZATION
+        # ============================================================
+        if self.visualize:
+            try:
+                from core.visualization import TrainingVisualizer
+                self.visualizer = TrainingVisualizer()
+                self.training_data = {
+                    'generations': [],
+                    'best_fitness': [],
+                    'avg_fitness': [],
+                    'g_loss': [],
+                    'd_loss': [],
+                    'diversity': [],
+                    'reflex_success': {},
+                    'patterns_generated': 0,
+                    'patterns_stored': 0
+                }
+            except ImportError as e:
+                print(f"[ru] Визуализация не загружена: {e}")
+                print(f"[en] Visualization not loaded: {e}")
+                self.visualizer = None
+                self.training_data = None
+        else:
+            self.visualizer = None
+            self.training_data = None
+
+    def _collect_training_data(self, generation: int, fitnesses: List[float],
+                               experiences: List) -> None:
+        """
+        [ru] Собирает данные для визуализации.
+        [en] Collects data for visualization.
+        """
+        if not self.visualize or self.training_data is None:
+            return
+
+        self.training_data['generations'].append(generation)
+        self.training_data['best_fitness'].append(max(fitnesses))
+        self.training_data['avg_fitness'].append(np.mean(fitnesses))
+
+        # [ru] Разнообразие паттернов
+        # [en] Pattern diversity
+        if self.pattern_repository:
+            patterns = self.pattern_repository.get_all_patterns()
+            if patterns:
+                unique = len(set(tuple(p) for p in patterns))
+                total = len(patterns)
+                self.training_data['diversity'].append(unique / total if total > 0 else 0)
+            else:
+                self.training_data['diversity'].append(0)
+        else:
+            self.training_data['diversity'].append(0)
+
+        # [ru] Статистика рефлексов из популяции
+        # [en] Reflex statistics from population
+        for ind in self.population.individuals:
+            if hasattr(ind, 'reflex_stats'):
+                for action_id, stats in ind.reflex_stats.items():
+                    if action_id not in self.training_data['reflex_success']:
+                        self.training_data['reflex_success'][action_id] = []
+                    rate = stats['success'] / stats['total'] if stats['total'] > 0 else 0
+                    self.training_data['reflex_success'][action_id].append(rate)
+
+        # [ru] Сохраняем потери GAN, если есть
+        # [en] Save GAN losses if available
+        if self.gan_stats:
+            last_stats = self.gan_stats[-1]
+            self.training_data['g_loss'].append(last_stats.get('avg_g_loss', 0))
+            self.training_data['d_loss'].append(last_stats.get('avg_d_loss', 0))
+        else:
+            self.training_data['g_loss'].append(0)
+            self.training_data['d_loss'].append(0)
+
+    def _generate_visualizations(self) -> None:
+        """
+        [ru] Генерирует все визуализации.
+        [en] Generates all visualizations.
+        """
+        if not self.visualize or self.visualizer is None or self.training_data is None:
+            return
+
+        print("\n[ru] Генерация визуализаций...")
+        print("\n[en] Generating visualizations...")
+
+        try:
+            # [ru] Основные графики
+            # [en] Main plots
+            if self.training_data['generations']:
+                self.visualizer.plot_fitness_progress(
+                    self.training_data['generations'],
+                    self.training_data['best_fitness'],
+                    self.training_data['avg_fitness']
+                )
+
+            if self.training_data['g_loss'] and any(self.training_data['g_loss']):
+                self.visualizer.plot_gan_progress(
+                    self.training_data['generations'],
+                    self.training_data['g_loss'],
+                    self.training_data['d_loss']
+                )
+
+            if self.training_data['diversity'] and any(self.training_data['diversity']):
+                self.visualizer.plot_pattern_diversity(
+                    self.training_data['generations'],
+                    self.training_data['diversity']
+                )
+
+            if self.training_data['reflex_success']:
+                self.visualizer.plot_reflex_success(
+                    self.training_data['reflex_success']
+                )
+
+            # [ru] Полная панель
+            # [en] Full dashboard
+            dashboard_data = {
+                'generations': self.training_data['generations'],
+                'best_fitness': self.training_data['best_fitness'],
+                'avg_fitness': self.training_data['avg_fitness'],
+                'g_loss': self.training_data['g_loss'] or [0] * len(self.training_data['generations']),
+                'd_loss': self.training_data['d_loss'] or [0] * len(self.training_data['generations']),
+                'diversity': self.training_data['diversity'] or [0] * len(self.training_data['generations']),
+                'reflex_success': self.training_data['reflex_success'],
+                'population_stats': self.population.get_statistics() if hasattr(self.population, 'get_statistics') else {},
+                'patterns_generated': len(self.pattern_repository.get_all_patterns()) if self.pattern_repository else 0,
+                'patterns_stored': 0
+            }
+            self.visualizer.create_dashboard(dashboard_data)
+
+            # [ru] Анимация
+            # [en] Animation
+            try:
+                self.visualizer.create_animation(dashboard_data)
+            except Exception as e:
+                print(f"[ru] Не удалось создать анимацию: {e}")
+                print(f"[en] Failed to create animation: {e}")
+
+            print("[ru] ✅ Все визуализации созданы!")
+            print("[en] ✅ All visualizations created!")
+
+        except Exception as e:
+            print(f"[ru] Ошибка при генерации визуализаций: {e}")
+            print(f"[en] Error generating visualizations: {e}")
+
+    def _generate_and_evaluate_patterns(self, n_patterns: int = 20) -> None:
+        """
+        [ru] Генерирует и оценивает новые паттерны поведения.
+        [en] Generates and evaluates new behavior patterns.
+        """
+        if not self.gan or not self.pattern_repository:
+            return
+
+        try:
+            patterns = self.gan.generate_batch(n_patterns)
+            saved_count = 0
+            for pattern in patterns:
+                if self.pattern_evaluator:
+                    score = self.pattern_evaluator.evaluate_pattern(pattern)
+                    if score >= 0.01:  # [ru] ← БЫЛО 0.2, СТАЛО 0.01  [en] ← WAS 0.2, NOW 0.01
+                        self.pattern_repository.add_pattern(pattern, score)
+                        saved_count += 1
+            print(f"[ru]  Сгенерировано {n_patterns} паттернов, сохранено {saved_count}")
+            print(f"[en]  Generated {n_patterns} patterns, saved {saved_count}")
+        except Exception as e:
+            print(f"[ru] Ошибка при генерации паттернов: {e}")
+            print(f"[en] Error generating patterns: {e}")
+
+
+    def _integrate_best_patterns(self) -> None:
+        """
+        [ru] Интегрирует лучшие сгенерированные паттерны в правила поведения и сохраняет в БД.
+        [en] Integrates the best generated patterns into behavior rules and saves to DB.
+        """
+        if not self.pattern_repository or not self.gan:
+            return
+
+        try:
+            best_patterns = self.pattern_repository.get_best_patterns(5)
+            if not best_patterns:
+                return
+
+            from db.connector import save_generated_pattern  # [ru] ← ТОЛЬКО ЭТОТ ИМПОРТ  [en] ← ONLY THIS IMPORT
+
+            # [ru] Текущее поколение (номер, а не ID из БД)
+            # [en] Current generation (number, not ID from DB)
+            generation_num = len(self.best_fitness_history)  # 1, 2, 3, ...
+
+            new_rules = []
+            for i, pattern in enumerate(best_patterns):
+                # [ru] Генерируем правило из паттерна
+                # [en] Generate rule from pattern
+                rule = self.gan.generate_rule()
+                score = self.pattern_repository.scores[i] if i < len(self.pattern_repository.scores) else 0.7
+                rule['confidence'] = float(score)
+                new_rules.append(rule)
+
+                # [ru] СОХРАНЯЕМ В БД
+                # [en] SAVE TO DB
+                try:
+                    save_generated_pattern(generation_num, pattern, score, rule)
+                    print(f"[ru] Паттерн сохранён в БД: {rule.get('action')} (score: {score:.3f})")
+                    print(f"[en] Pattern saved to DB: {rule.get('action')} (score: {score:.3f})")
+                except Exception as e:
+                    print(f"[ru] Ошибка сохранения паттерна в БД: {e}")
+                    print(f"[en] Error saving pattern to DB: {e}")
+
+            # [ru] Добавляем правила в рефлексы лучших особей
+            # [en] Add rules to best individuals' reflexes
+            best_individuals = self.population.select_best(self.elite_count)
+            for ind in best_individuals:
+                for rule in new_rules[:3]:
+                    if rule not in ind.reflex_module.rules:
+                        ind.reflex_module.rules.append(rule)
+                        print(f"[ru]  Добавлено новое правило рефлекса: {rule.get('action')}")
+                        print(f"[en]  Added new reflex rule: {rule.get('action')}")
+
+        except Exception as e:
+            print(f"[ru] Ошибка при интеграции паттернов: {e}")
+            print(f"[en] Error integrating patterns: {e}")
+
+
+    def run(self, save_to_db: bool = False) -> List[float]:
+        """
+        [ru] Запускает эволюцию с детальным логированием GA.
+        [en] Runs evolution with detailed GA logging.
+        """
+        print("\n" + "=" * 70)
+        print("[ru] ЗАПУСК ГЕНЕТИЧЕСКОГО АЛГОРИТМА")
+        print("[en] STARTING GENETIC ALGORITHM")
+        print("=" * 70)
+        print(f"[ru]  Популяция: {len(self.population.individuals)} особей")
+        print(f"[en]  Population: {len(self.population.individuals)} individuals")
+        print(f"[ru]  Поколений: {self.generations}")
+        print(f"[en]  Generations: {self.generations}")
+        print(f"[ru]  Элита: {self.elite_count} лучших")
+        print(f"[en]  Elite: {self.elite_count} best")
+        print(f"[ru]  Скорость мутации: {self.mutation_rate}")
+        print(f"[en]  Mutation rate: {self.mutation_rate}")
+        print("=" * 70 + "\n")
+
+        for gen in range(self.generations):
+            start_time = time.time()
+            print(f"\n{'=' * 70}")
+            print(f"[ru] ПОКОЛЕНИЕ {gen + 1}/{self.generations}")
+            print(f"[en] GENERATION {gen + 1}/{self.generations}")
+            print(f"{'=' * 70}")
+
+            # ============================================================
+            # [ru] 1. ОЦЕНКА ПОПУЛЯЦИИ
+            # [en] 1. POPULATION EVALUATION
+            # ============================================================
+            print("[ru] Оценка особей...")
+            print("[en] Evaluating individuals...")
+            fitnesses, experiences = self.population.evaluate_all(self.steps_per_episode)
+            best_fit = max(fitnesses)
+            avg_fit = sum(fitnesses) / len(fitnesses)
+            min_fit = min(fitnesses)
+            self.best_fitness_history.append(best_fit)
+
+            print(f"[ru]  Лучший фитнес: {best_fit:.2f}")
+            print(f"[ru]  Средний фитнес: {avg_fit:.2f}")
+            print(f"[ru]  Худший фитнес: {min_fit:.2f}")
+            print(f"[ru]  Собрано переходов: {len(experiences)}")
+            print(f"[en]  Best fitness: {best_fit:.2f}")
+            print(f"[en]  Average fitness: {avg_fit:.2f}")
+            print(f"[en]  Worst fitness: {min_fit:.2f}")
+            print(f"[en]  Collected transitions: {len(experiences)}")
+
+            # ============================================================
+            # [ru] 2. СОХРАНЕНИЕ В БД (опционально)
+            # [en] 2. SAVE TO DB (optional)
+            # ============================================================
+            if save_to_db:
+                gen_id = save_generation(gen + 1, best_fit, avg_fit)
+                best_ind = self.population.select_best(1)[0]
+                if gen_id:
+                    save_genome(gen_id, best_ind.genome.to_dict(), best_ind.fitness)
+                    print(f"[ru]  💾 Поколение {gen + 1} сохранено в БД (ID: {gen_id})")
+                    print(f"[en]  💾 Generation {gen + 1} saved to DB (ID: {gen_id})")
+
+            # ============================================================
+            # [ru] 3. СБОР ДАННЫХ ДЛЯ ВИЗУАЛИЗАЦИИ
+            # [en] 3. COLLECT DATA FOR VISUALIZATION
+            # ============================================================
+            if self.visualize:
+                self._collect_training_data(gen + 1, fitnesses, experiences)
+
+            # ============================================================
+            # [ru] 4. ОБУЧЕНИЕ GAN
+            # [en] 4. GAN TRAINING
+            # ============================================================
+            if self.gan and experiences:
+                print(f"\n[ru] ОБУЧЕНИЕ GAN на {len(experiences)} переходах...")
+                print(f"\n[en] TRAINING GAN on {len(experiences)} transitions...")
+                self.gan.add_experiences(experiences)
+
+                if len(self.gan.experience_buffer) >= self.gan.batch_size:
+                    gan_results = self.gan.train(
+                        epochs=self.gan_training_epochs,
+                        verbose=(gen % 5 == 0)
+                    )
+
+                    if gan_results and gan_results.get('g_loss') and gan_results.get('d_loss'):
+                        avg_g_loss = np.mean(gan_results['g_loss'])
+                        avg_d_loss = np.mean(gan_results['d_loss'])
+
+                        # [ru] Логируем изменение GAN
+                        # [en] Log GAN changes
+                        if gen > 0 and self.gan_stats:
+                            prev_g = self.gan_stats[-1].get('avg_g_loss', avg_g_loss)
+                            prev_d = self.gan_stats[-1].get('avg_d_loss', avg_d_loss)
+                            g_change = ((avg_g_loss - prev_g) / (prev_g + 0.001)) * 100
+                            d_change = ((avg_d_loss - prev_d) / (prev_d + 0.001)) * 100
+                            print(f"[ru] G Loss: {avg_g_loss:.4f} ({g_change:+.1f}% от прошлого)")
+                            print(f"[en] G Loss: {avg_g_loss:.4f} ({g_change:+.1f}% from previous)")
+                            print(f"[ru] D Loss: {avg_d_loss:.4f} ({d_change:+.1f}% от прошлого)")
+                            print(f"[en] D Loss: {avg_d_loss:.4f} ({d_change:+.1f}% from previous)")
+                        else:
+                            print(f"[ru] G Loss: {avg_g_loss:.4f} (начальный)")
+                            print(f"[en] G Loss: {avg_g_loss:.4f} (initial)")
+                            print(f"[ru] D Loss: {avg_d_loss:.4f} (начальный)")
+                            print(f"[en] D Loss: {avg_d_loss:.4f} (initial)")
+
+                        stats = {
+                            'generation': gen + 1,
+                            'avg_g_loss': avg_g_loss,
+                            'avg_d_loss': avg_d_loss,
+                            'min_g_loss': np.min(gan_results['g_loss']),
+                            'max_g_loss': np.max(gan_results['g_loss']),
+                            'min_d_loss': np.min(gan_results['d_loss']),
+                            'max_d_loss': np.max(gan_results['d_loss']),
+                            'steps': len(gan_results['g_loss'])
+                        }
+                        self.gan_stats.append(stats)
+
+                        # [ru] Генерируем и оцениваем новые паттерны
+                        # [en] Generate and evaluate new patterns
+                        self._generate_and_evaluate_patterns()
+                        self._integrate_best_patterns()
+
+            # ============================================================
+            # [ru] 5. ЭВОЛЮЦИЯ ИНСТИНКТОВ (каждые 5 поколений)
+            # [en] 5. INSTINCT EVOLUTION (every 5 generations)
+            # ============================================================
+            if gen % 5 == 0 and self.use_gan and self.instinct_engine is not None:
+                if self.gan and len(self.gan.experience_buffer) > 10:
+                    print("\n[ru] ЭВОЛЮЦИЯ ИНСТИНКТОВ...")
+                    print("\n[en] INSTINCT EVOLUTION...")
+                    try:
+                        instinct_history = self.instinct_engine.evolve(
+                            n_generations=2,
+                            gan_patterns_per_gen=3
+                        )
+                        if instinct_history:
+                            print(f"[ru]  Лучший фитнес инстинктов: {max(instinct_history):.4f}")
+                            print(f"[en]  Best instinct fitness: {max(instinct_history):.4f}")
+                            print(f"[ru]  Средний фитнес инстинктов: {np.mean(instinct_history):.4f}")
+                            print(f"[en]  Average instinct fitness: {np.mean(instinct_history):.4f}")
+                    except Exception as e:
+                        print(f"[ru] Ошибка эволюции инстинктов: {e}")
+                        print(f"[en] Instinct evolution error: {e}")
+
+            # ============================================================
+            # [ru] 6. СОЗДАНИЕ СЛЕДУЮЩЕГО ПОКОЛЕНИЯ (GA)
+            # [en] 6. CREATE NEXT GENERATION (GA)
+            # ============================================================
+            if gen < self.generations - 1:
+                print("\n[ru] СОЗДАНИЕ СЛЕДУЮЩЕГО ПОКОЛЕНИЯ (GA)...")
+                print("\n[en] CREATING NEXT GENERATION (GA)...")
+
+                # [ru] Выбираем элиту
+                # [en] Select elite
+                best_individuals = self.population.select_best(self.elite_count)
+                print(f"[ru]  Элита: {len(best_individuals)} особей, средний фитнес: {np.mean([ind.fitness for ind in best_individuals]):.2f}")
+                print(f"[en]  Elite: {len(best_individuals)} individuals, average fitness: {np.mean([ind.fitness for ind in best_individuals]):.2f}")
+
+                # [ru] Создаём новое поколение
+                # [en] Create new generation
+                self.population.next_generation(
+                    elite_count=self.elite_count,
+                    mutation_rate=self.mutation_rate
+                )
+
+                # [ru] Логируем изменения в геномах
+                # [en] Log genome changes
+                new_best = self.population.select_best(1)[0]
+                old_best = best_individuals[0] if best_individuals else None
+
+                if old_best and hasattr(old_best, 'genome') and hasattr(new_best, 'genome'):
+                    old_params = old_best.genome.params
+                    new_params = new_best.genome.params
+
+                    # [ru] Проверяем, что изменилось
+                    # [en] Check what changed
+                    changes = []
+                    for key in old_params:
+                        if key in new_params and old_params[key] != new_params[key]:
+                            if isinstance(old_params[key], (int, float)):
+                                changes.append(f"{key}: {old_params[key]:.2f} → {new_params[key]:.2f}")
+
+                    if changes:
+                        print(f"[ru] Изменения в геноме лучшей особи:")
+                        print(f"[en] Changes in best individual's genome:")
+                        for change in changes[:5]:
+                            print(f"[ru]    • {change}")
+                            print(f"[en]    • {change}")
+                    else:
+                        print(f"[ru] Геном лучшей особи не изменился (мутации не произошло)")
+                        print(f"[en] Best individual's genome unchanged (no mutation)")
+
+                print(f"[ru]  Популяция: {len(self.population.individuals)} особей")
+                print(f"[en]  Population: {len(self.population.individuals)} individuals")
+
+            elapsed = time.time() - start_time
+            print(f"\n[ru] Время поколения: {elapsed:.2f} сек.")
+            print(f"\n[en] Generation time: {elapsed:.2f} sec.")
+
+        # [============================================================
+        # [ru] 7. ФИНАЛЬНАЯ СТАТИСТИКА
+        # [en] 7. FINAL STATISTICS
+        # ============================================================
+        print("\n" + "=" * 70)
+        print("[ru] ЭВОЛЮЦИЯ ЗАВЕРШЕНА")
+        print("[en] EVOLUTION COMPLETED")
+        print("=" * 70)
+        print(f"[ru]  Лучший фитнес за всё время: {max(self.best_fitness_history):.2f}")
+        print(f"[en]  Best fitness overall: {max(self.best_fitness_history):.2f}")
+        print(f"[ru]  Финальный фитнес: {self.best_fitness_history[-1]:.2f}")
+        print(f"[en]  Final fitness: {self.best_fitness_history[-1]:.2f}")
+        print(f"[ru]  Всего поколений: {len(self.best_fitness_history)}")
+        print(f"[en]  Total generations: {len(self.best_fitness_history)}")
+
+        # [ru] Статистика GAN
+        # [en] GAN statistics
+        if self.gan_stats:
+            final_g = self.gan_stats[-1].get('avg_g_loss', 0)
+            final_d = self.gan_stats[-1].get('avg_d_loss', 0)
+            print(f"\n[ru]  Финальные потери GAN:")
+            print(f"\n[en]  Final GAN losses:")
+            print(f"[ru] G Loss: {final_g:.4f}")
+            print(f"[en] G Loss: {final_g:.4f}")
+            print(f"[ru] D Loss: {final_d:.4f}")
+            print(f"[en]  D Loss: {final_d:.4f}")
+
+        print("=" * 70 + "\n")
+
+        # [ru] Финальная визуализация
+        # [en] Final visualization
+        if self.visualize:
+            self._generate_visualizations()
+
+        return self.best_fitness_history
+
+
+# core/genome.py
+import copy
+import random
+from typing import List, Dict, Optional, Tuple, Any, Union
+
+class Genome:
+    def __init__(self, params=None):
+        if params is None:
+            # [ru] Значения по умолчанию
+            # [en] Default values
+            params = {
+                'move_delay': 5,
+                'step_size': 2.0,
+                'reflex_thresholds': {},  # {'food_smell': 0.2, 'predator_smell': 0.1, ...}
+                'instinct_priorities': {}, # {'run_away': 1.0, ...}
+                'max_steps': 500,
+                'step_size': 2.0,  # длина шага (влияет на манёвренность)
+                'speed': 1.0,  # множитель скорости (задержка)
+                'reflex_priorities': {  # веса для каждого действия
+                    'grab': 1.0,
+                    'move_on': 0.8,
+                    'avoid': 0.5
+                },
+                'instinct_priorities': {  # веса для инстинктов
+                    'run_away': 1.0
+                },
+                'exploration_bias': 0.5,  # склонность к исследованию новых узлов
+                'exploration_rate': 0.0   # параметры, влияющие на исследование
+            }
+        self.params = params
+
+    def get(self, key, default=None):
+        return self.params.get(key, default)
+
+    def set(self, key, value):
+        self.params[key] = value
+
+    def mutate(self, mutation_rate=0.1):
+        """
+        [ru] Мутирует параметры генома.
+        [en] Mutates genome parameters.
+        """
+        new_params = copy.deepcopy(self.params)
+        for key, value in new_params.items():
+            if isinstance(value, (int, float)):
+                if random.random() < mutation_rate:
+                    if isinstance(value, int):
+                        delta = random.randint(-1, 1) * max(1, abs(value) // 2)
+                        new_params[key] = max(0, value + delta)  # неотрицательные
+                    else:
+                        delta = random.uniform(-0.2, 0.2) * abs(value) if value != 0 else random.uniform(-0.5, 0.5)
+                        new_params[key] = max(0.0, value + delta)
+            elif isinstance(value, dict):
+                # [ru] Для словарей мутируем каждый элемент
+                # [en] For dictionaries, we mutate each element
+                for sub_key, sub_value in value.items():
+                    if isinstance(sub_value, (int, float)):
+                        if random.random() < mutation_rate:
+                            if isinstance(sub_value, int):
+                                sub_value = max(0, sub_value + random.randint(-1, 1))
+                            else:
+                                sub_value = max(0.0, sub_value + random.uniform(-0.1, 0.1))
+                            new_params[key][sub_key] = sub_value
+        return Genome(new_params)
+
+    def crossover(self, other):
+        """
+        [ru] Скрещивание двух геномов (усреднение или случайный выбор).
+        [en] Crossing two genomes (averaging or random selection).
+        """
+        child_params = {}
+        for key in self.params:
+            if isinstance(self.params[key], (int, float)):
+                # [ru] Усреднение
+                # [en] Averaging
+                child_params[key] = (self.params[key] + other.params[key]) / 2
+                if isinstance(self.params[key], int):
+                    child_params[key] = int(round(child_params[key]))
+            elif isinstance(self.params[key], dict):
+                # [ru] Для словарей — усреднение значений
+                # [en] For dictionaries - averaging of values
+                child_dict = {}
+                all_keys = set(self.params[key].keys()) | set(other.params[key].keys())
+                for k in all_keys:
+                    v1 = self.params[key].get(k)
+                    v2 = other.params[key].get(k)
+                    if v1 is None:
+                        child_dict[k] = v2
+                    elif v2 is None:
+                        child_dict[k] = v1
+                    elif isinstance(v1, (int, float)) and isinstance(v2, (int, float)):
+                        child_dict[k] = (v1 + v2) / 2
+                        if isinstance(v1, int):
+                            child_dict[k] = int(round(child_dict[k]))
+                    else:
+                        child_dict[k] = v1 if random.random() < 0.5 else v2
+                child_params[key] = child_dict
+            else:
+                # [ru] Остальное — случайный выбор
+                # [en] The rest is random selection
+                child_params[key] = self.params[key] if random.random() < 0.5 else other.params[key]
+        return Genome(child_params)
+
+    def to_dict(self):
+        return self.params
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data)
+
+
+# core/individual.py
+import pygame
+import math
+from core.genome import Genome
+from models.reflex_module import ReflexModule
+from models.instinct_module import InstinctModule
+from core.base_strategy import Perception, ActionSuggestion
+import random
+from collections import deque
+from typing import List, Dict, Optional, Tuple, Any, Union
+import numpy as np
+
+class Individual:
+    def __init__(self, x=0, z=0, angle=0, move_delay=5, reflex_rules=None, instinct_patterns=None, genome=None,  max_buffer_size=10000):
+        self.x = x
+        self.z = z
+        self.angle = angle
+        self.body_w = 0.8
+        self.body_d = 0.5
+        self.body_h = 1.2
+        self.head_r = 0.3
+
+        # [ru] Если передан genome, используем его, иначе создаём из параметров
+        # [en] If genome is provided, use it, otherwise create from parameters
+        if genome is None:
+            genome = Genome({
+                'move_delay': move_delay,
+                'step_size': 2.0,
+                'reflex_rules': reflex_rules if reflex_rules else [],
+                'instinct_patterns': instinct_patterns if instinct_patterns else [],
+                'max_steps': 500
+            })
+        self.genome = genome
+
+        self.fitness = 0.0
+        self.alive = True
+        # [ru] всегда 2, игнорируем геном
+        # [en] always 2, ignore genome
+        self.step_size = 2.0
+        # self.step_size = genome.get('step_size', 2.0)
+        self.directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        self.dir_index = 0
+
+        # [ru] Переменные для движения и сбора данных
+        # [en] Variables for movement and data collection
+        self.visited_nodes = [(self.x, self.z)]
+        self.visited_edges = []
+        self.visited_edges_set = set()
+        self.frame_counter = 0
+        self.move_delay = genome.get('move_delay', 5)
+        self.max_steps = genome.get('max_steps', 1000)
+
+        # [ru] Модули рефлексов и инстинктов
+        # [en] Reflex and instinct modules
+        self.reflex_module = ReflexModule(
+            reflex_rules if reflex_rules is not None else genome.get('reflex_rules', [])
+        )
+        self.instinct_module = InstinctModule(
+            instinct_patterns if instinct_patterns is not None else genome.get('instinct_patterns', [])
+        )
+
+        self.nearby_object = None
+        self.nearby_params = {}
+
+        # [ru] Состояние убегания (для взрыва и т.п.)
+        # [en] Runaway state (for explosion, etc.)
+        self.runaway_target = None
+        self.awaiting_steps = 0
+        self.moving = True
+
+        self.max_buffer_size = max_buffer_size
+        # [ru] список переходов (state, action, reward, next_state)
+        # [en] list of transitions (state, action, reward, next_state)
+        self.memory_buffer = deque(maxlen=self.max_buffer_size)
+
+        # self.max_buffer_size = 10000
+
+        self.runaway_attempts = 0
+
+        # [ru] счётчик собранной еды
+        # [en] collected food counter
+        self.food_collected = 0
+        # [ru] суммарная награда за эпизод
+        # [en] total reward for episode
+        self.total_reward = 0.0
+
+        # [ru] счётчики для обратной связи {action_id: {'success': 0, 'total': 0}}
+        # [en] counters for feedback {action_id: {'success': 0, 'total': 0}}
+        self.reflex_stats = {}
+        # {pattern_id: {'success': 0, 'total': 0}}
+        self.instinct_stats = {}
+
+        # [ru] флаги для приоритетов
+        # [en] flags for priorities
+        self._has_reflex_action = False
+        self._has_instinct_action = False
+
+    # [ru] ---------- Взаимодействие с объектами ----------
+    # [en] ---------- Interaction with objects ----------
+    def setInform(self, obj):
+        self.nearby_object = obj
+        self.nearby_params = obj.get(['type', 'temperature', 'smell', 'sound', 'name'])
+
+    def _add_edge(self, node1, node2):
+        if node1 > node2:
+            node1, node2 = node2, node1
+        self.visited_edges_set.add((node1, node2))
+
+    def _move_one_step(self, world):
+        dx, dz = self.directions[self.dir_index]
+        next_x = self.x + dx * self.step_size
+        next_z = self.z + dz * self.step_size
+        if world.is_within_world(next_x, next_z) and world.get_object_at(next_x, next_z) is None:
+            self.visited_edges.append(((self.x, self.z), (next_x, next_z)))
+            self._add_edge((self.x, self.z), (next_x, next_z))
+            self.x, self.z = next_x, next_z
+            self.visited_nodes.append((self.x, self.z))
+            return True
+        return False
+
+    def _turn_right(self):
+        self.dir_index = (self.dir_index + 1) % 4
+
+    # [ru] ---------- Действия от рефлексов ----------
+    # [en] ---------- Actions from reflexes ----------
+    def execute_action(self, action, world, state):
+        if action == 'move_on':
+            print("[ru] Рефлекс: move_on! Разворот и уход на 2 клетки.")
+            print("[en] Reflex: move_on! Turn around and move 2 cells.")
+            self.dir_index = (self.dir_index + 2) % 4
+            for _ in range(2):
+                if not self._move_one_step(world):
+                    break
+        elif action == 'grab':
+            print("[ru] Рефлекс: grab! Захват еды.")
+            print("[en] Reflex: grab! Grabbing food.")
+            # [ru] передаём state
+            # [en] pass state
+            self._grab_object(world, state)
+        elif action == 'avoid':
+            print("[ru] Рефлекс: avoid! Отворачиваем.")
+            print("[en] Reflex: avoid! Turning away.")
+            self._turn_right()
+        else:
+            print(f"[ru] Неизвестное действие: {action}")
+            print(f"[en] Unknown action: {action}")
+
+        print(f"[Action] executing {action}")
+
+
+    def _grab_object(self, world, state):
+        if self.nearby_object is None:
+            return False
+        target_x = self.nearby_object.x
+        target_z = self.nearby_object.z
+        dx = target_x - self.x
+        dz = target_z - self.z
+        if abs(dx) > self.step_size or abs(dz) > self.step_size:
+            print("[ru] Объект не в соседней клетке")
+            print("[en] Object is not in adjacent cell")
+            return False
+        # [ru] Удаляем объект до перемещения, чтобы сохранить правильное next_state
+        # [en] Remove object before movement to preserve correct next_state
+        world.remove_object(self.nearby_object)
+        # [ru] Сохраняем старое состояние для next_state (после удаления объекта). Но next_state должно быть после перемещения, поэтому сначала перемещаемся
+        # [en] Save old state for next_state (after object removal).  But next_state should be after movement, so move first
+        self.visited_edges.append(((self.x, self.z), (target_x, target_z)))
+        self._add_edge((self.x, self.z), (target_x, target_z))
+        self.x, self.z = target_x, target_z
+        self.visited_nodes.append((self.x, self.z))
+        self.food_collected += 1
+        # [ru] Награда за захват еды
+        # [en] Reward for grabbing food
+        reward = 10.0
+        # [ru] Получаем новое состояние
+        # [en] Get new state
+        next_state = world.get_state(self)
+        # [ru] Добавляем опыт с action_id=4 (специальный код для "grab")
+        # [en] Add experience with action_id=4 (special code for "grab")
+        self.add_experience(state, 4, reward, next_state)
+        self.total_reward += reward
+        print(
+            f"[ru] Бот схватил {self.nearby_object.name if hasattr(self.nearby_object, 'name') else 'еду'} и переместился в ({self.x}, {self.z})")
+        print(
+            f"[en] Bot grabbed {self.nearby_object.name if hasattr(self.nearby_object, 'name') else 'food'} and moved to ({self.x}, {self.z})")
+        self.nearby_object = None
+        self.nearby_params = {}
+        return True
+
+
+    # [ru] ---------- Инстинкты (взрыв) ----------
+    # [en] ---------- Instincts (explosion) ----------
+    def notify(self, event_type, data):
+        print(f"notify called: event_type={event_type}, data={data}")
+        if event_type == 'explosion':
+            perception = Perception({
+                'sound': data.get('sound'),
+                'vision': data.get('vision'),
+                'position': data.get('position')
+            })
+            print(f" Perception: {perception}")
+            suggestion = self.instinct_module.get_best_action(perception)
+            print(f" Suggestion: {suggestion}")
+            if suggestion:
+                self.execute_instinct(suggestion.action_id, data.get('position'))
+
+
+    def execute_instinct(self, action_id, target_pos):
+        if action_id == 'run_away':
+            dx = self.x - target_pos[0]
+            dz = self.z - target_pos[1]
+            if abs(dx) >= abs(dz):
+                dir_vec = (1, 0) if dx >= 0 else (-1, 0)
+            else:
+                dir_vec = (0, 1) if dz >= 0 else (0, -1)
+            self.runaway_target = dir_vec
+            self.awaiting_steps = 0
+            self.moving = True
+            print(f"[ru] Убегаем в направлении {dir_vec}")
+            print(f"[en] Running away in direction {dir_vec}")
+
+    def _update_runaway(self, world):
+        dx, dz = self.runaway_target
+        next_x = self.x + dx * self.step_size
+        next_z = self.z + dz * self.step_size
+
+        # [ru] Если следующий шаг выходит за границы мира – сразу останавливаемся
+        # [en] If next step goes beyond world boundaries - stop immediately
+        if not world.is_within_world(next_x, next_z):
+            if self.awaiting_steps == 0:
+                self.awaiting_steps = 200
+                print(f"[ru] Достигнута граница мира, остановка убегания на {self.awaiting_steps} шагов")
+                print(f"[en] World boundary reached, stopping runaway for {self.awaiting_steps} steps")
+            else:
+                self.awaiting_steps -= 1
+                if self.awaiting_steps <= 0:
+                    self.runaway_target = None
+                    self.moving = True
+                    self.frame_counter = 0
+                    print("[ru] Возврат к обходу")
+                    print("[en] Return to exploration")
+            return
+
+        # [ru] Проверяем, можно ли двинуться прямо (в пределах мира и нет объекта)
+        # [en] Check if can move forward (within world and no object)
+        if world.get_object_at(next_x, next_z) is None:
+            # [ru] Успешный шаг – сбрасываем счётчик неудач
+            # [en] Successful step - reset failure counter
+            self.runaway_attempts = 0
+            self.visited_edges.append(((self.x, self.z), (next_x, next_z)))
+            self._add_edge((self.x, self.z), (next_x, next_z))
+            self.x, self.z = next_x, next_z
+            self.visited_nodes.append((self.x, self.z))
+            self.awaiting_steps = 0
+            return
+
+        # [ru] Если прямо нельзя (в пределах мира, но занято объектом) – увеличиваем счётчик неудач
+        # [en] If cannot go forward (within world but occupied by object) - increment failure counter
+        self.runaway_attempts += 1
+
+        # [ru] Если уже много неудачных попыток подряд – прекращаем попытки и ждём
+        # [en] If too many failed attempts in a row - stop trying and wait
+        if self.runaway_attempts > 5:
+            if self.awaiting_steps == 0:
+                self.awaiting_steps = 200
+                print(f"[ru] Достигнут предел попыток, остановка убегания на {self.awaiting_steps} шагов")
+                print(f"[en] Attempt limit reached, stopping runaway for {self.awaiting_steps} steps")
+            else:
+                self.awaiting_steps -= 1
+                if self.awaiting_steps <= 0:
+                    self.runaway_target = None
+                    self.moving = True
+                    self.frame_counter = 0
+                    print("[ru] Возврат к обходу")
+                    print("[en] Return to exploration")
+            return
+
+        # [ru] Пробуем повернуть влево или вправо
+        # [en] Try to turn left or right
+        left = (dz, -dx)
+        right = (-dz, dx)
+        for (ndx, ndz) in [left, right]:
+            nnext_x = self.x + ndx * self.step_size
+            nnext_z = self.z + ndz * self.step_size
+            # [ru] Проверяем, что поворот ведёт в пределах мира и не занят объектом
+            # [en] Check if turn leads within world and is not occupied by object
+            if world.is_within_world(nnext_x, nnext_z) and world.get_object_at(nnext_x, nnext_z) is None:
+                # [ru] Обновляем направление, сбрасываем счётчик неудач
+                # [en] Update direction, reset failure counter
+                self.runaway_target = (ndx, ndz)
+                self.runaway_attempts = 0
+                self.visited_edges.append(((self.x, self.z), (nnext_x, nnext_z)))
+                self._add_edge((self.x, self.z), (nnext_x, nnext_z))
+                self.x, self.z = nnext_x, nnext_z
+                self.visited_nodes.append((self.x, self.z))
+                self.awaiting_steps = 0
+                return
+
+        # [ru] Если ни один поворот не сработал (например, везде объекты) – ждём
+        # [en] If no turn worked (e.g., objects everywhere) - wait
+        if self.awaiting_steps == 0:
+            self.awaiting_steps = 200
+            print(f"[ru] Нет доступных направлений, остановка убегания на {self.awaiting_steps} шагов")
+            print(f"[en] No available directions, stopping runaway for {self.awaiting_steps} steps")
+        else:
+            self.awaiting_steps -= 1
+            if self.awaiting_steps <= 0:
+                self.runaway_target = None
+                self.moving = True
+                self.frame_counter = 0
+                print("[ru] Возврат к обходу")
+                print("[en] Return to exploration")
+
+    # [ru] ---------- Основной цикл обновления ----------
+    # [en] ---------- Main update loop ----------
+    def update(self, world):
+
+        # ============================================================
+        # [ru] УРОВЕНЬ 1: ИНСТИНКТЫ (ВЫСШИЙ ПРИОРИТЕТ - ВЫЖИВАНИЕ)
+        # [en] LEVEL 1: INSTINCTS (HIGHEST PRIORITY - SURVIVAL)
+        # ============================================================
+        if self.runaway_target:
+            # [ru] Проверяем, достигли ли безопасного расстояния
+            # [en] Check if safe distance is reached
+            if self._is_safe(world):
+                self.runaway_target = None
+                print("[ru] ✅ Безопасно, возврат к исследованию")
+                print("[en] ✅ Safe, return to exploration")
+            else:
+                self._update_runaway(world)
+                self._has_instinct_action = True
+                return
+
+        # ============================================================
+        # [ru] УРОВЕНЬ 2: РЕФЛЕКСЫ (СРЕДНИЙ ПРИОРИТЕТ)
+        # [en] LEVEL 2: REFLEXES (MEDIUM PRIORITY)
+        # ============================================================
+        state = world.get_state(self)
+        dirs = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+
+        # [ru] Проверяем все соседние клетки
+        # [en] Check all adjacent cells
+        for (dx, dz) in dirs:
+            check_x = self.x + dx * self.step_size
+            check_z = self.z + dz * self.step_size
+            obj = world.get_object_at(check_x, check_z)
+
+            if obj:
+                self.setInform(obj)
+                perception = Perception(self.nearby_params.copy())
+
+                # [ru] Получаем пороги из генома
+                # [en] Get thresholds from genome
+                thresholds = self.genome.get('reflex_thresholds', {})
+
+                suggestion = self.reflex_module.get_best_action(
+                    perception,
+                    thresholds
+                )
+
+                if suggestion:
+                    # [ru] ВЫПОЛНЯЕМ РЕФЛЕКС
+                    # [en] EXECUTE REFLEX
+                    self.execute_action(suggestion.action_id, world, state)
+
+                    # [ru] Сохраняем результат для обратной связи
+                    # [en] Save result for feedback
+                    self._has_reflex_action = True
+                    self._record_reflex_outcome(suggestion.action_id, True)
+
+                    # [ru] Сохраняем опыт
+                    # [en] Save experience
+                    next_state = world.get_state(self)
+                    self.add_experience(state, suggestion.action_id, 1.0, next_state)
+                    # [ru] Рефлекс выполнен, выходим
+                    # [en] Reflex executed, exit
+                    return
+
+        # ============================================================
+        # [ru] УРОВЕНЬ 3: ИССЛЕДОВАНИЕ (НИЗШИЙ ПРИОРИТЕТ)
+        # [en] LEVEL 3: EXPLORATION (LOWEST PRIORITY)
+        # ============================================================
+        self._explore(world)
+
+        # ============================================================
+        # [ru] ОБНОВЛЕНИЕ ЭМОЦИОНАЛЬНОЙ СИСТЕМЫ
+        # [en] EMOTION SYSTEM UPDATE
+        # ============================================================
+        if hasattr(self, 'emotion_system') and self.emotion_system:
+            sensory_data = self._get_sensory_data(world)
+            self.emotion_system.update(sensory_data)
+
+    def _get_sensory_data(self, world) -> Dict:
+        """
+        [ru] Собирает сенсорные данные для эмоциональной системы.
+        [en] Collects sensory data for the emotion system.
+        """
+        sensory_data = {
+            'vision': self._get_vision(world),
+            'sound': self._get_sound(world),
+            'smell': self._get_smell(world),
+            'position': (self.x, self.z),
+            'context': {
+                'nearby_object': self.nearby_params,
+                'visited_count': len(self.visited_nodes),
+                'food_collected': self.food_collected
+            }
+        }
+        return sensory_data
+
+    def _get_vision(self, world) -> np.ndarray:
+        """
+        [ru] Получает визуальные данные.
+        [en] Gets visual data.
+        """
+        # [ru] Простая реализация: смотрим, что рядом
+        # [en] Simple implementation: look at what's nearby
+        vision = np.zeros(8)
+        if self.nearby_object:
+            vision[0] = 1.0
+        return vision
+
+    def _get_sound(self, world) -> np.ndarray:
+        """
+        [ru] Получает звуковые данные.
+        [en] Gets sound data.
+        """
+        sound = np.zeros(8)
+        # [ru] Простая реализация
+        # [en] Simple implementation
+        return sound
+
+    def _get_smell(self, world) -> np.ndarray:
+        """
+        [ru] Получает данные о запахах.
+        [en] Gets smell data.
+        """
+        smell = np.zeros(8)
+        if self.nearby_params:
+            if 'smell' in self.nearby_params:
+                smell[0] = 1.0
+        return smell
+
+    def _is_safe(self, world) -> bool:
+        """
+        [ru] Проверяет, безопасно ли текущее местоположение.
+        [en] Checks if current location is safe.
+        """
+        # [ru] Проверяем, нет ли рядом опасных объектов
+        # [en] Check if there are dangerous objects nearby
+        dirs = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        for (dx, dz) in dirs:
+            check_x = self.x + dx * self.step_size * 3
+            check_z = self.z + dz * self.step_size * 3
+            obj = world.get_object_at(check_x, check_z)
+            if obj and hasattr(obj, 'danger_level') and obj.danger_level > 0.5:
+                return False
+        return True
+
+    def _record_reflex_outcome(self, action_id: str, success: bool):
+        """
+        [ru] Записывает результат рефлекса для обратной связи.
+        [en] Records reflex result for feedback.
+        """
+        if action_id not in self.reflex_stats:
+            self.reflex_stats[action_id] = {'success': 0, 'total': 0}
+        self.reflex_stats[action_id]['total'] += 1
+        if success:
+            self.reflex_stats[action_id]['success'] += 1
+
+    def _record_instinct_outcome(self, pattern_id: str, success: bool):
+        """
+        [ru] Записывает результат инстинкта для обратной связи.
+        [en] Records instinct result for feedback.
+        """
+        if pattern_id not in self.instinct_stats:
+            self.instinct_stats[pattern_id] = {'success': 0, 'total': 0}
+        self.instinct_stats[pattern_id]['total'] += 1
+        if success:
+            self.instinct_stats[pattern_id]['success'] += 1
+
+    def get_reflex_success_rate(self, action_id: str) -> float:
+        """
+        [ru] Возвращает процент успешности рефлекса.
+        [en] Returns reflex success percentage.
+        """
+        stats = self.reflex_stats.get(action_id, {'success': 0, 'total': 0})
+        if stats['total'] == 0:
+            return 0.0
+        return stats['success'] / stats['total']
+
+    def _explore(self, world):
+        """
+        [ru] УРОВЕНЬ 3: ИССЛЕДОВАНИЕ (низший приоритет). Выполняется, если нет активных инстинктов и рефлексов.
+        [en] LEVEL 3: EXPLORATION (lowest priority). Executed if there are no active instincts and reflexes.
+        """
+        # [ru] Получаем состояние до действия
+        # [en] Get state before action
+        state = world.get_state(self)
+
+        dirs = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        candidates = []
+        fallback = []
+
+        for (dx, dz) in dirs:
+            next_x = self.x + dx * self.step_size
+            next_z = self.z + dz * self.step_size
+
+            # [ru] Проверяем границы
+            # [en] Check boundaries
+            if not world.is_within_world(next_x, next_z):
+                continue
+
+            # [ru] Проверяем, не занято ли объектом
+            # [en] Check if not occupied by object
+            if world.get_object_at(next_x, next_z) is not None:
+                continue
+
+            node1 = (self.x, self.z)
+            node2 = (next_x, next_z)
+            if node1 > node2:
+                node1, node2 = node2, node1
+
+            # [ru] Предпочитаем непосещённые узлы
+            # [en] Prefer unvisited nodes
+            if (node1, node2) not in self.visited_edges_set:
+                candidates.append((dx, dz))
+            else:
+                fallback.append((dx, dz))
+
+        # [ru] Выбираем направление
+        # [en] Choose direction
+        if candidates:
+            dx, dz = random.choice(candidates)
+            # [ru] Новый узел
+            # [en] New node
+            reward_step = 1.0
+            action_idx = dirs.index((dx, dz))
+        elif fallback:
+            dx, dz = random.choice(fallback)
+            # [ru] Штраф за повтор
+            # [en] Penalty for repeat
+            reward_step = -0.1
+            action_idx = dirs.index((dx, dz))
+        else:
+            # [ru] Нет доступных направлений - бот застрял
+            # [en] No available directions - bot is stuck
+            self.alive = False
+            reward_step = -1.0
+            next_state = world.get_state(self)
+            self.add_experience(state, 0, reward_step, next_state)
+            self.total_reward += reward_step
+            return
+
+        # [ru] Делаем шаг
+        # [en] Take step
+        next_x = self.x + dx * self.step_size
+        next_z = self.z + dz * self.step_size
+        self.visited_edges.append(((self.x, self.z), (next_x, next_z)))
+        self._add_edge((self.x, self.z), (next_x, next_z))
+        self.x, self.z = next_x, next_z
+        self.visited_nodes.append((self.x, self.z))
+
+        # [ru] Получаем новое состояние
+        # [en] Get new state
+        next_state = world.get_state(self)
+
+        # [ru] Добавляем переход в буфер
+        # [en] Add transition to buffer
+        self.add_experience(state, action_idx, reward_step, next_state)
+        self.total_reward += reward_step
+
+        # [ru] Проверяем объекты в соседних клетках (рефлексы)
+        # [en] Check objects in adjacent cells (reflexes)
+        for (dx_check, dz_check) in dirs:
+            check_x = self.x + dx_check * self.step_size
+            check_z = self.z + dz_check * self.step_size
+            obj = world.get_object_at(check_x, check_z)
+            if obj:
+                self.setInform(obj)
+                perception = Perception(self.nearby_params.copy())
+                thresholds = self.genome.get('reflex_thresholds', {})
+                suggestion = self.reflex_module.get_best_action(perception, thresholds)
+                if suggestion:
+                    self.execute_action(suggestion.action_id, world, state)
+                    self._has_reflex_action = True
+                break
+
+        # [ru] Проверяем лимит шагов
+        # [en] Check step limit
+        if len(self.visited_nodes) > self.max_steps:
+            self.alive = False
+            print("[ru] Достигнут лимит шагов")
+            print("[en] Step limit reached")
+
+
+
+    # [ru] ---------- Фитнес ----------
+    # [en] ---------- Fitness ----------
+    def calculate_fitness(self):
+        """
+        [ru] Расчёт фитнеса с учётом разных факторов.
+        [en] Fitness calculation considering various factors.
+        """
+        # [ru] 1. Количество посещённых узлов (максимум 500)
+        # [en] 1. Number of visited nodes (maximum 500)
+        visited_score = len(self.visited_nodes) * 1.0
+
+        # [ru] 2. Бонус за собранную еду
+        # [en] 2. Bonus for collected food
+        food_score = self.food_collected * 10.0
+
+        # [ru] 3. Бонус за выживание
+        # [en] 3. Survival bonus
+        survival_score = 50.0 if self.alive else 0.0
+
+        # [ru] 4. Штраф за повторение узлов (чем меньше повторов, тем лучше)
+        # [en] 4. Penalty for node repetition (fewer repeats = better)
+        unique_nodes = len(set(self.visited_nodes))
+        repeat_penalty = (len(self.visited_nodes) - unique_nodes) * 0.5
+
+        # [ru] 5. Бонус за разнообразие посещённых узлов
+        # [en] 5. Bonus for diversity of visited nodes
+        diversity_bonus = unique_nodes * 0.1
+
+        # [ru] Итоговый фитнес
+        # [en] Final fitness
+        fitness = visited_score + food_score + survival_score - repeat_penalty + diversity_bonus
+
+        return max(0, fitness)
+
+
+    # [ru] ---------- Отрисовка ----------
+    # [en] ---------- Drawing ----------
+    def draw_path(self, screen, world_to_screen_func):
+        if not self.visited_edges:
+            return
+        for (x1, z1), (x2, z2) in self.visited_edges:
+            p1 = world_to_screen_func(x1, z1, 0.1)
+            p2 = world_to_screen_func(x2, z2, 0.1)
+            pygame.draw.line(screen, (0, 255, 0), p1, p2, 3)
+
+    def draw(self, screen, world_to_screen_func, scale):
+        self.draw_path(screen, world_to_screen_func)
+
+        cx, cz = self.x, self.z
+        ang_rad = math.radians(self.angle)
+
+        def rotate_point(lx, lz):
+            rx = lx * math.cos(ang_rad) - lz * math.sin(ang_rad)
+            rz = lx * math.sin(ang_rad) + lz * math.cos(ang_rad)
+            return cx + rx, cz + rz
+
+        corners_local = [
+            (-self.body_w/2, -self.body_d/2),
+            (self.body_w/2, -self.body_d/2),
+            (self.body_w/2, self.body_d/2),
+            (-self.body_w/2, self.body_d/2)
+        ]
+        corners_world = [rotate_point(lx, lz) for (lx, lz) in corners_local]
+        base_points = [world_to_screen_func(wx, wz, 0) for (wx, wz) in corners_world]
+        top_points = [world_to_screen_func(wx, wz, self.body_h) for (wx, wz) in corners_world]
+
+        pygame.draw.polygon(screen, (0, 150, 200), top_points)
+        for i in range(4):
+            j = (i+1) % 4
+            pts = [base_points[i], base_points[j], top_points[j], top_points[i]]
+            pygame.draw.polygon(screen, (0, 100, 150), pts)
+        pygame.draw.polygon(screen, (0, 80, 120), base_points)
+
+        head_offset_z = 0.2
+        head_x, head_z = rotate_point(0, head_offset_z)
+        head_y = self.body_h + self.head_r * 0.8
+        head_screen = world_to_screen_func(head_x, head_z, head_y)
+        rad_px = int(self.head_r * scale)
+        if rad_px > 1:
+            pygame.draw.circle(screen, (255, 200, 150), head_screen, rad_px)
+
+    def reset(self, start_x=0, start_z=0):
+        """
+        [ru] Сбрасывает состояние бота для нового эпизода.
+        [en] Resets bot state for new episode.
+        """
+        self.x = start_x
+        self.z = start_z
+        self.visited_nodes = [(self.x, self.z)]
+        self.visited_edges = []
+        self.visited_edges_set = set()
+        self.frame_counter = 0
+        self.runaway_target = None
+        self.awaiting_steps = 0
+        self.moving = True
+        self.alive = True
+        self.nearby_object = None
+        self.nearby_params = {}
+        self.fitness = 0.0
+        self.dir_index = 0
+
+    def evaluate(self, world, max_steps=500):
+        """
+        [ru] Запускает бота в мире на max_steps шагов и вычисляет фитнес.
+        [en] Runs bot in world for max_steps and calculates fitness.
+        """
+        self.reset()
+        for _ in range(max_steps):
+            if not self.alive:
+                break
+            self.update(world)
+        self.fitness = self.calculate_fitness()
+        return self.fitness
+
+    def calculate_fitness(self):
+        # [ru] Базовая: количество посещённых узлов (чем больше, тем лучше)
+        # [en] Basic: number of visited nodes (more = better)
+        return len(self.visited_nodes) * 1.0
+
+    def add_experience(self, state, action, reward, next_state):
+        """
+        [ru] Добавляет переход в буфер памяти. Автоматически удаляет старые при переполнении.
+        [en] Adds transition to memory buffer. Automatically removes old ones when overflow.
+        """
+        self.memory_buffer.append((state, action, reward, next_state))
+
+        # [ru] Если буфер слишком большой, удаляем старые записи
+        # [en] If buffer is too large, remove old records
+        if len(self.memory_buffer) > self.max_buffer_size:
+            self.memory_buffer.pop(0)
+
+    def get_experiences(self):
+        """
+        [ru] Возвращает список всех переходов и очищает буфер.
+        [en] Returns list of all transitions and clears buffer.
+        """
+        data = list(self.memory_buffer)
+        self.memory_buffer.clear()
+        return data
+
+
+
+
+# core/instinct_evolution.py
+"""
+[ru] Генетический алгоритм для эволюции инстинктов.  Гибридный подход: GA + GAN для оптимального развития инстинктивного поведения.
+[en] Genetic algorithm for instinct evolution. Hybrid approach: GA + GAN for optimal development of instinctive behavior.
+"""
+
+import numpy as np
+import random
+import json
+import torch
+from typing import List, Dict, Optional, Tuple, Any, Union
+from dataclasses import dataclass
+
+
+@dataclass
+class InstinctIndividual:
+    """
+    [ru] Отдельный инстинкт в популяции.
+    [en] A single instinct in the population.
+    """
+    pattern: np.ndarray  # [ru] 256-мерный паттерн  [en] 256-dimensional pattern
+    fitness: float = 0.0  # [ru] Оценка качества  [en] Quality score
+    generation: int = 0  # [ru] Поколение создания  [en] Generation of creation
+    usage_count: int = 0  # [ru] Сколько раз использовался  [en] How many times it was used
+    success_rate: float = 0.0  # [ru] Процент успешных применений  [en] Percentage of successful applications
+    id: int = None  # [ru] Уникальный идентификатор  [en] Unique identifier
+
+    def __post_init__(self):
+        if self.id is None:
+            self.id = random.randint(0, 10 ** 9)
+
+    def to_dict(self) -> Dict[str, Any]:
+        """
+        [ru] Преобразует в словарь для сохранения.
+        [en] Converts to a dictionary for saving.
+        """
+        return {
+            'pattern': self.pattern.tolist(),
+            'fitness': self.fitness,
+            'generation': self.generation,
+            'usage_count': self.usage_count,
+            'success_rate': self.success_rate,
+            'id': self.id
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'InstinctIndividual':
+        """
+        [ru] Восстанавливает из словаря.
+        [en] Restores from a dictionary.
+        """
+        return cls(
+            pattern=np.array(data['pattern']),
+            fitness=data['fitness'],
+            generation=data['generation'],
+            usage_count=data['usage_count'],
+            success_rate=data['success_rate'],
+            id=data.get('id', random.randint(0, 10 ** 9))
+        )
+
+
+class InstinctEvaluator:
+    """
+    [ru] Оценщик качества инстинктов. Использует дискриминатор InstinctGAN и реальный опыт.
+    [en] Instinct quality evaluator. Uses InstinctGAN discriminator and real experience.
+    """
+
+    def __init__(self, gan_discriminator, experience_buffer):
+        self.discriminator = gan_discriminator
+        self.experience_buffer = experience_buffer
+
+    def evaluate_pattern(self, pattern: np.ndarray) -> float:
+        """
+        [ru] Оценивает качество паттерна инстинкта.
+        [en] Evaluates the quality of an instinct pattern.
+        """
+        # [ru] 1. Оценка дискриминатора
+        # [en] 1. Discriminator score
+        discriminator_score = self._evaluate_by_discriminator(pattern)
+
+        # [ru] 2. Оценка новизны
+        # [en] 2. Novelty score
+        novelty_score = self._evaluate_novelty(pattern)
+
+        # [ru] 3. Оценка сложности
+        # [en] 3. Complexity score
+        complexity_score = self._evaluate_complexity(pattern)
+
+        # [ru] Комбинированная оценка
+        # [en] Combined score
+        final_score = (
+                0.6 * discriminator_score +
+                0.3 * novelty_score +
+                0.1 * complexity_score
+        )
+
+        return float(np.clip(final_score, 0.0, 1.0))
+
+    def _evaluate_by_discriminator(self, pattern: np.ndarray) -> float:
+        """
+        [ru] Оценивает паттерн дискриминатором GAN.
+        [en] Evaluates the pattern using the GAN discriminator.
+        """
+        try:
+            if hasattr(self.discriminator, 'evaluate_pattern'):
+                return self.discriminator.evaluate_pattern(pattern)
+            else:
+                # [ru] Убеждаемся, что паттерн имеет правильную размерность
+                # [en] Ensure the pattern has the correct dimensionality
+                if len(pattern) != 256:
+                    if len(pattern) > 256:
+                        pattern = pattern[:256]
+                    else:
+                        padded = np.zeros(256)
+                        padded[:len(pattern)] = pattern
+                        pattern = padded
+
+                pattern_tensor = torch.FloatTensor(pattern).unsqueeze(0)
+                if hasattr(self.discriminator, 'to'):
+                    device = next(self.discriminator.parameters()).device
+                    pattern_tensor = pattern_tensor.to(device)
+                    with torch.no_grad():
+                        score = self.discriminator(pattern_tensor).cpu().item()
+                    return score
+                return 0.5
+        except Exception:
+            return 0.5
+
+    def _evaluate_novelty(self, pattern: np.ndarray) -> float:
+        """
+        [ru] Оценивает новизну паттерна. Штрафует за слишком похожие на существующие.
+        [en] Evaluates pattern novelty. Penalizes for being too similar to existing ones.
+        """
+        if not self.experience_buffer:
+            return 1.0
+
+        buffer_size = min(len(self.experience_buffer), 50)
+        sample = random.sample(self.experience_buffer, buffer_size)
+
+        similarities = []
+        for exp in sample:
+            other = None
+
+            if isinstance(exp, np.ndarray):
+                if len(exp) == len(pattern):
+                    other = exp
+                else:
+                    continue
+
+            elif isinstance(exp, (list, tuple)) and len(exp) >= 4:
+                try:
+                    state = exp[0]
+                    action = exp[1]
+                    reward = exp[2]
+                    next_state = exp[3]
+
+                    # [ru] Приводим к массивам
+                    # [en] Convert to arrays
+                    if hasattr(state, '__len__'):
+                        state_arr = np.array(state).flatten()
+                    else:
+                        state_arr = np.array([state])
+
+                    if hasattr(next_state, '__len__'):
+                        next_state_arr = np.array(next_state).flatten()
+                    else:
+                        next_state_arr = np.array([next_state])
+
+                    action_arr = np.array([action])
+                    reward_arr = np.array([reward])
+
+                    combined = np.concatenate([state_arr, action_arr, reward_arr, next_state_arr])
+
+                    if len(combined) >= 256:
+                        other = combined[:256]
+                    else:
+                        other = np.zeros(256)
+                        other[:len(combined)] = combined
+                except Exception:
+                    continue
+            else:
+                continue
+
+            if other is not None and len(other) == 256 and len(pattern) == 256:
+                try:
+                    norm_pattern = np.linalg.norm(pattern) + 1e-8
+                    norm_other = np.linalg.norm(other) + 1e-8
+                    sim = np.dot(pattern, other) / (norm_pattern * norm_other)
+                    similarities.append(sim)
+                except Exception:
+                    continue
+
+        if similarities:
+            max_similarity = max(similarities)
+            return 1.0 - max_similarity
+        else:
+            return 1.0
+
+    def _evaluate_complexity(self, pattern: np.ndarray) -> float:
+        """
+        [ru] Оценивает сложность паттерна.
+        [en] Evaluates pattern complexity.
+        """
+        if pattern is None or len(pattern) == 0:
+            return 0.0
+
+        min_val = np.min(pattern)
+        max_val = np.max(pattern)
+        if max_val - min_val < 1e-8:
+            return 0.0
+
+        normalized = (pattern - min_val) / (max_val - min_val + 1e-8)
+        unique_ratio = len(np.unique(normalized)) / len(normalized)
+        variance = np.var(pattern)
+        complexity = 0.5 * unique_ratio + 0.5 * min(variance * 10, 1.0)
+
+        return complexity
+
+class InstinctPopulation:
+    """
+    [ru] Популяция инстинктов с генетическим алгоритмом. Поддерживает эволюцию, скрещивание, мутации и отбор.
+    [en] Instinct population with a genetic algorithm. Supports evolution, crossover, mutation, and selection.
+    """
+
+    def __init__(self,
+                 population_size: int = 20,
+                 pattern_dim: int = 256,
+                 mutation_rate: float = 0.1,
+                 crossover_rate: float = 0.8,
+                 elite_ratio: float = 0.2):
+        """
+        Args:
+            [ru] population_size: Размер популяции
+            [ru] pattern_dim: Размерность паттерна инстинкта
+            [ru] mutation_rate: Вероятность мутации
+            [ru] crossover_rate: Вероятность скрещивания
+            [ru] elite_ratio: Доля элиты (лучших), сохраняемых без изменений
+        Args:
+            [en] population_size: Population size
+            [en] pattern_dim: Instinct pattern dimensionality
+            [en] mutation_rate: Mutation probability
+            [en] crossover_rate: Crossover probability
+            [en] elite_ratio: Proportion of elite (best) preserved unchanged
+        """
+        self.population_size = population_size
+        self.pattern_dim = pattern_dim
+        self.mutation_rate = mutation_rate
+        self.crossover_rate = crossover_rate
+        self.elite_count = max(1, int(population_size * elite_ratio))
+
+        self.individuals: List[InstinctIndividual] = []
+        self.generation = 0
+        self.best_fitness_history: List[float] = []
+        self.avg_fitness_history: List[float] = []
+
+        # [ru] Инициализация случайной популяции
+        # [en] Initialize random population
+        self._initialize_population()
+
+    def _initialize_population(self):
+        """
+        [ru] Создает начальную случайную популяцию.
+        [en] Creates the initial random population.
+        """
+        for _ in range(self.population_size):
+            pattern = self._generate_random_pattern()
+            self.individuals.append(InstinctIndividual(pattern=pattern))
+
+        print(f"[ru] Инициализирована популяция инстинктов: {self.population_size} особей")
+        print(f"[en] Instinct population initialized: {self.population_size} individuals")
+
+    def _generate_random_pattern(self) -> np.ndarray:
+        """
+        [ru] Генерирует случайный паттерн с нормализацией.
+        [en] Generates a random pattern with normalization.
+        """
+        pattern = np.random.randn(self.pattern_dim)
+        # [ru] Нормализуем к единичной длине
+        # [en] Normalize to unit length
+        norm = np.linalg.norm(pattern) + 1e-8
+        return pattern / norm
+
+    def evaluate_population(self, evaluator) -> None:
+        """
+        [ru] Оценивает всю популяцию.
+        [en] Evaluates the entire population.
+
+        Args:
+            [ru] evaluator: Объект с методом evaluate_pattern(pattern) -> float
+            [en] evaluator: Object with method evaluate_pattern(pattern) -> float
+        """
+        for individual in self.individuals:
+            individual.fitness = evaluator.evaluate_pattern(individual.pattern)
+
+        # [ru] Обновляем историю
+        # [en] Update history
+        fitnesses = [ind.fitness for ind in self.individuals]
+        self.best_fitness_history.append(max(fitnesses))
+        self.avg_fitness_history.append(np.mean(fitnesses))
+
+    def select_parents(self, n_pairs: int) -> List[Tuple[InstinctIndividual, InstinctIndividual]]:
+        """
+        [ru] Выбирает пары родителей для скрещивания. Использует турнирный отбор.
+        Args:
+            [ru] n_pairs: Количество пар родителей
+        Returns:
+            [ru] Список пар (parent1, parent2)
+
+        [en] Selects parent pairs for crossover. Uses tournament selection.
+        Args:
+            [en] n_pairs: Number of parent pairs
+        Returns:
+            [en] List of pairs (parent1, parent2)
+        """
+        pairs = []
+        for _ in range(n_pairs):
+            # [ru] Турнирный отбор: выбираем 3 случайных, берем лучшего
+            # [en] Tournament selection: pick 3 random, take the best
+            def tournament_select():
+                tournament = random.sample(self.individuals, min(3, len(self.individuals)))
+                return max(tournament, key=lambda ind: ind.fitness)
+
+            parent1 = tournament_select()
+            parent2 = tournament_select()
+
+            # [ru] Избегаем скрещивания с самим собой
+            # [en] Avoid self-crossover
+            attempts = 0
+            while (parent1.id == parent2.id or
+                   np.array_equal(parent1.pattern, parent2.pattern)) and attempts < 10:
+                parent2 = tournament_select()
+                attempts += 1
+
+            pairs.append((parent1, parent2))
+
+        return pairs
+
+    def crossover(self, parent1: InstinctIndividual, parent2: InstinctIndividual) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        [ru] Одноточечный кроссовер для паттернов инстинктов.
+        Args:
+            [ru] parent1: Первый родитель
+            [ru] parent2: Второй родитель
+        Returns:
+            [ru] Два паттерна-потомка
+
+        [en] Single-point crossover for instinct patterns.
+        Args:
+            [en] parent1: First parent
+            [en] parent2: Second parent
+        Returns:
+            [en] Two child patterns
+        """
+        p1 = parent1.pattern
+        p2 = parent2.pattern
+
+        # [ru] Случайная точка разрыва
+        # [en] Random breakpoint
+        point = np.random.randint(1, self.pattern_dim - 1)
+
+        # [ru] Обмен частями
+        # [en] Exchange parts
+        child1 = np.concatenate([p1[:point], p2[point:]])
+        child2 = np.concatenate([p2[:point], p1[point:]])
+
+        return child1, child2
+
+    def mutate(self, pattern: np.ndarray) -> np.ndarray:
+        """
+        [ru] Мутирует паттерн с адаптивной силой.
+        Args:
+            [ru] pattern: Исходный паттерн
+        Returns:
+            [ru] Мутировавший паттерн
+
+        [en] Mutates pattern with adaptive strength.
+        Args:
+            [en] pattern: Original pattern
+        Returns:
+            [en] Mutated pattern
+        """
+        mutated = pattern.copy()
+
+        # [ru] Адаптивная мутация: сила зависит от поколения
+        # [en] Adaptive mutation: strength depends on generation
+        mutation_strength = 0.05 * (1.0 / (1.0 + self.generation * 0.01))
+
+        for i in range(len(mutated)):
+            if random.random() < self.mutation_rate:
+                # [ru] Добавляем шум
+                # [en] Add noise
+                noise = np.random.randn() * mutation_strength
+                mutated[i] += noise
+
+        # [ru] Нормализуем
+        # [en] Normalize
+        norm = np.linalg.norm(mutated) + 1e-8
+        return mutated / norm
+
+    def evolve_one_generation(self, gan_generated_patterns: Optional[List[np.ndarray]] = None):
+        """
+        [ru] Выполняет одну эволюционную итерацию.
+        Args:
+            [ru] gan_generated_patterns: Паттерны от GAN для добавления в популяцию
+
+        [en] Performs one evolutionary iteration.
+        Args:
+            [en] gan_generated_patterns: Patterns from GAN to add to the population
+        """
+        self.generation += 1
+
+        # [ru] 1. Сохраняем элиту
+        # [en] 1. Preserve elite
+        sorted_inds = sorted(self.individuals, key=lambda ind: ind.fitness, reverse=True)
+        elite = sorted_inds[:self.elite_count]
+
+        # [ru] 2. Добавляем паттерны от GAN (если есть)
+        # [en] 2. Add patterns from GAN (if any)
+        new_individuals = elite.copy()
+
+        if gan_generated_patterns:
+            for pattern in gan_generated_patterns:
+                new_individuals.append(InstinctIndividual(pattern=pattern))
+
+        # [ru] 3. Скрещивание для заполнения популяции
+        # [en] 3. Crossover to fill population
+        n_needed = self.population_size - len(new_individuals)
+        n_pairs = n_needed // 2 + (n_needed % 2)
+
+        if n_pairs > 0 and len(self.individuals) > 1:
+            parent_pairs = self.select_parents(n_pairs)
+
+            for parent1, parent2 in parent_pairs:
+                # [ru] Скрещивание
+                # [en] Crossover
+                if random.random() < self.crossover_rate:
+                    child1_pattern, child2_pattern = self.crossover(parent1, parent2)
+                else:
+                    # [ru] Если не скрещиваемся, берем копии родителей
+                    # [en] If not crossing over, take copies of parents
+                    child1_pattern = parent1.pattern.copy()
+                    child2_pattern = parent2.pattern.copy()
+
+                # [ru] Мутация
+                # [en] Mutation
+                child1_pattern = self.mutate(child1_pattern)
+                child2_pattern = self.mutate(child2_pattern)
+
+                # [ru] Создаем индивидов
+                # [en] Create individuals
+                child1 = InstinctIndividual(
+                    pattern=child1_pattern,
+                    generation=self.generation,
+                    fitness=0.0  # [ru] Будет оценен позже  [en] Will be evaluated later
+                )
+                child2 = InstinctIndividual(
+                    pattern=child2_pattern,
+                    generation=self.generation,
+                    fitness=0.0
+                )
+
+                new_individuals.append(child1)
+                if len(new_individuals) < self.population_size:
+                    new_individuals.append(child2)
+
+        # [ru] 4. Обновляем популяцию
+        # [en] 4. Update population
+        self.individuals = new_individuals[:self.population_size]
+
+        # [ru] 5. Обновляем статистику использования
+        # [en] 5. Update usage statistics
+        for ind in self.individuals:
+            ind.generation = self.generation
+
+    def get_best(self, n: int = 5) -> List[InstinctIndividual]:
+        """
+        [ru] Возвращает n лучших индивидов.
+        [en] Returns the n best individuals.
+        """
+        sorted_inds = sorted(self.individuals, key=lambda ind: ind.fitness, reverse=True)
+        return sorted_inds[:n]
+
+    def get_best_patterns(self, n: int = 5) -> List[np.ndarray]:
+        """
+        [ru] Возвращает паттерны n лучших индивидов.
+        [en] Returns patterns of the n best individuals.
+        """
+        return [ind.pattern for ind in self.get_best(n)]
+
+    def get_population_stats(self) -> Dict[str, Any]:
+        """
+        [ru] Возвращает статистику популяции.
+        [en] Returns population statistics.
+        """
+        fitnesses = [ind.fitness for ind in self.individuals]
+
+        return {
+            'generation': self.generation,
+            'population_size': len(self.individuals),
+            'best_fitness': max(fitnesses) if fitnesses else 0,
+            'avg_fitness': np.mean(fitnesses) if fitnesses else 0,
+            'std_fitness': np.std(fitnesses) if fitnesses else 0,
+            'min_fitness': min(fitnesses) if fitnesses else 0,
+            'best_fitness_history': self.best_fitness_history[-20:],
+            'avg_fitness_history': self.avg_fitness_history[-20:],
+            'unique_patterns': len(set(tuple(ind.pattern) for ind in self.individuals))
+        }
+
+    def to_dict(self) -> Dict[str, Any]:
+        """
+        [ru] Сериализует популяцию для сохранения.
+        [en] Serializes population for saving.
+        """
+        return {
+            'generation': self.generation,
+            'population_size': self.population_size,
+            'pattern_dim': self.pattern_dim,
+            'individuals': [ind.to_dict() for ind in self.individuals],
+            'best_fitness_history': self.best_fitness_history,
+            'avg_fitness_history': self.avg_fitness_history
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'InstinctPopulation':
+        """
+        [ru] Восстанавливает популяцию из словаря.
+        [en] Restores population from a dictionary.
+        """
+        population = cls(
+            population_size=data['population_size'],
+            pattern_dim=data['pattern_dim']
+        )
+        population.generation = data['generation']
+        population.individuals = [InstinctIndividual.from_dict(ind) for ind in data['individuals']]
+        population.best_fitness_history = data['best_fitness_history']
+        population.avg_fitness_history = data['avg_fitness_history']
+        return population
+
+class InstinctEvolutionEngine:
+    """
+    [ru] Движок эволюции инстинктов с интеграцией GAN.
+    [en] Instinct evolution engine with GAN integration.
+    """
+
+    def __init__(self,
+                 population_size: int = 20,
+                 pattern_dim: int = 256,
+                 gan_generator=None,
+                 gan_discriminator=None,
+                 experience_buffer=None):
+
+        self.population = InstinctPopulation(
+            population_size=population_size,
+            pattern_dim=pattern_dim
+        )
+
+        self.evaluator = InstinctEvaluator(
+            gan_discriminator=gan_discriminator,
+            experience_buffer=experience_buffer
+        )
+
+        self.gan_generator = gan_generator
+        self.generation_patterns = []
+
+    def evolve(self, n_generations: int = 10, gan_patterns_per_gen: int = 5) -> List[float]:
+        """
+        [ru] Запускает эволюцию инстинктов.
+        [en] Runs instinct evolution.
+        """
+        best_history = []
+
+        for gen in range(n_generations):
+            print(f"\n[ru] Поколение инстинктов {gen + 1}/{n_generations}")
+            print(f"\n[en] Instinct generation {gen + 1}/{n_generations}")
+
+            # [ru] 1. Оцениваем текущую популяцию
+            # [en] 1. Evaluate current population
+            self.population.evaluate_population(self.evaluator)
+            stats = self.population.get_population_stats()
+
+            print(f"  [ru] Лучший фитнес: {stats['best_fitness']:.4f}")
+            print(f"  [ru] Средний фитнес: {stats['avg_fitness']:.4f}")
+            print(f"  [ru] Разнообразие: {stats['unique_patterns']}/{self.population.population_size}")
+
+            print(f"  [en] Best fitness: {stats['best_fitness']:.4f}")
+            print(f"  [en] Average fitness: {stats['avg_fitness']:.4f}")
+            print(f"  [en] Diversity: {stats['unique_patterns']}/{self.population.population_size}")
+
+            # [ru] 2. Генерируем паттерны от GAN
+            # [en] 2. Generate patterns from GAN
+            gan_patterns = []
+            if self.gan_generator:
+                try:
+                    # [ru] Пробуем generate_batch
+                    # [en] Try generate_batch
+                    if hasattr(self.gan_generator, 'generate_batch'):
+                        gan_patterns = self.gan_generator.generate_batch(gan_patterns_per_gen)
+                    else:
+                        # [ru] Пробуем generate_pattern
+                        # [en] Try generate_pattern
+                        for _ in range(gan_patterns_per_gen):
+                            if hasattr(self.gan_generator, 'generate_pattern'):
+                                pattern = self.gan_generator.generate_pattern()
+                                gan_patterns.append(pattern)
+                    print(f"  [ru] Сгенерировано {len(gan_patterns)} паттернов от GAN")
+                    print(f"  [en] Generated {len(gan_patterns)} patterns from GAN")
+                except Exception as e:
+                    print(f"  [ru] Ошибка генерации GAN: {e}")
+                    print(f"  [en] GAN generation error: {e}")
+
+            # [ru] 3. Эволюционируем
+            # [en] 3. Evolve
+            self.population.evolve_one_generation(gan_patterns)
+
+            # [ru] 4. Сохраняем историю
+            # [en] 4. Save history
+            best_history.append(stats['best_fitness'])
+
+            # [ru] 5. Сохраняем лучшие паттерны
+            # [en] 5. Save best patterns
+            if gen % 5 == 0:
+                best_inds = self.population.get_best(3)
+                self.generation_patterns.append({
+                    'generation': gen,
+                    'best_patterns': [ind.pattern for ind in best_inds],
+                    'best_fitness': [ind.fitness for ind in best_inds]
+                })
+
+        print(f"\n[ru] Эволюция инстинктов завершена за {n_generations} поколений")
+        print(f"  [ru] Лучший фитнес: {max(best_history):.4f}")
+        print(f"  [ru] Средний фитнес: {np.mean(best_history):.4f}")
+
+        print(f"\n[en] Instinct evolution completed in {n_generations} generations")
+        print(f"  [en] Best fitness: {max(best_history):.4f}")
+        print(f"  [en] Average fitness: {np.mean(best_history):.4f}")
+
+        return best_history
+
+    def get_best_instincts(self, n: int = 3) -> List[np.ndarray]:
+        """
+        [ru] Возвращает лучшие паттерны инстинктов.
+        [en] Returns the best instinct patterns.
+        """
+        return self.population.get_best_patterns(n)
+
+    def get_population_stats(self) -> Dict[str, Any]:
+        """
+        [ru] Возвращает статистику популяции.
+        [en] Returns population statistics.
+        """
+        return self.population.get_population_stats()
+
+    def save_state(self, filepath: str):
+        """
+        [ru] Сохраняет состояние популяции.
+        [en] Saves population state.
+        """
+        data = self.population.to_dict()
+        with open(filepath, 'w') as f:
+            json.dump(data, f, indent=2)
+        print(f"[ru] Состояние популяции сохранено в {filepath}")
+        print(f"[en] Population state saved to {filepath}")
+
+    def load_state(self, filepath: str):
+        """
+        [ru] Загружает состояние популяции.
+        [en] Loads population state.
+        """
+        with open(filepath, 'r') as f:
+            data = json.load(f)
+        self.population = InstinctPopulation.from_dict(data)
+        print(f"[ru] Состояние популяции загружено из {filepath}")
+        print(f"[en] Population state loaded from {filepath}")
+
+
+    def crossover(self, parent1: InstinctIndividual, parent2: InstinctIndividual) -> Tuple[np.ndarray, np.ndarray]:
+        """
+        [ru] Одноточечный кроссовер для паттернов инстинктов.
+        Args:
+            [ru] parent1: Первый родитель
+            [ru] parent2: Второй родитель
+        Returns:
+            [ru] Два паттерна-потомка
+
+        [en] Single-point crossover for instinct patterns.
+        Args:
+            [en] parent1: First parent
+            [en] parent2: Second parent
+        Returns:
+            [en] Two child patterns
+        """
+        p1 = parent1.pattern
+        p2 = parent2.pattern
+
+        # [ru] Случайная точка разрыва
+        # [en] Random breakpoint
+        point = np.random.randint(1, self.pattern_dim - 1)
+
+        # [ru] Обмен частями
+        # [en] Exchange parts
+        child1 = np.concatenate([p1[:point], p2[point:]])
+        child2 = np.concatenate([p2[:point], p1[point:]])
+
+        return child1, child2
+
+    def mutate(self, pattern: np.ndarray) -> np.ndarray:
+        """
+        [ru] Мутирует паттерн с адаптивной силой.
+        Args:
+            [ru] pattern: Исходный паттерн
+            [ru] Мутировавший паттерн
+
+        [en] Mutates pattern with adaptive strength.
+        Args:
+            [en] pattern: Original pattern
+        Returns:
+            [en] Mutated pattern
+        """
+        mutated = pattern.copy()
+
+        # [ru] Адаптивная мутация: сила зависит от поколения
+        # [en] Adaptive mutation: strength depends on generation
+        mutation_strength = 0.05 * (1.0 / (1.0 + self.generation * 0.01))
+
+        for i in range(len(mutated)):
+            if random.random() < self.mutation_rate:
+                # [ru] Добавляем шум
+                # [en] Add noise
+                noise = np.random.randn() * mutation_strength
+                mutated[i] += noise
+
+        # [ru] Нормализуем
+        # [en] Normalize
+        norm = np.linalg.norm(mutated) + 1e-8
+        return mutated / norm
+
+    def evolve_one_generation(self, gan_generated_patterns: Optional[List[np.ndarray]] = None):
+        """
+        [ru] Выполняет одну эволюционную итерацию.
+        Args:
+            [ru] gan_generated_patterns: Паттерны от GAN для добавления в популяцию
+
+        [en] Performs one evolutionary iteration.
+        Args:
+            [en] gan_generated_patterns: Patterns from GAN to add to the population
+        """
+        self.generation += 1
+
+        # [ru] 1. Сохраняем элиту
+        # [en] 1. Preserve elite
+        sorted_inds = sorted(self.individuals, key=lambda ind: ind.fitness, reverse=True)
+        elite = sorted_inds[:self.elite_count]
+
+        # [ru] 2. Добавляем паттерны от GAN (если есть)
+        # [en] 2. Add patterns from GAN (if any)
+        new_individuals = elite.copy()
+
+        if gan_generated_patterns:
+            for pattern in gan_generated_patterns:
+                new_individuals.append(InstinctIndividual(pattern=pattern))
+
+        # [ru] 3. Скрещивание для заполнения популяции
+        # [en] 3. Crossover to fill population
+        n_needed = self.population_size - len(new_individuals)
+        n_pairs = n_needed // 2 + (n_needed % 2)
+
+        if n_pairs > 0 and len(self.individuals) > 1:
+            parent_pairs = self.select_parents(n_pairs)
+
+            for parent1, parent2 in parent_pairs:
+                # [ru] Скрещивание
+                # [en] Crossover
+                if random.random() < self.crossover_rate:
+                    child1_pattern, child2_pattern = self.crossover(parent1, parent2)
+                else:
+                    # [ru] Если не скрещиваемся, берем копии родителей
+                    # [en] If not crossing over, take copies of parents
+                    child1_pattern = parent1.pattern.copy()
+                    child2_pattern = parent2.pattern.copy()
+
+                # [ru] Мутация
+                # [en] Mutation
+                child1_pattern = self.mutate(child1_pattern)
+                child2_pattern = self.mutate(child2_pattern)
+
+                # [ru] Создаем индивидов
+                # [en] Create individuals
+                child1 = InstinctIndividual(
+                    pattern=child1_pattern,
+                    generation=self.generation,
+                    fitness=0.0  # [ru] Будет оценен позже  [en] Will be evaluated later
+                )
+                child2 = InstinctIndividual(
+                    pattern=child2_pattern,
+                    generation=self.generation,
+                    fitness=0.0
+                )
+
+                new_individuals.append(child1)
+                if len(new_individuals) < self.population_size:
+                    new_individuals.append(child2)
+
+        # [ru] 4. Обновляем популяцию
+        # [en] 4. Update population
+        self.individuals = new_individuals[:self.population_size]
+
+        # [ru] 5. Обновляем статистику использования
+        # [en] 5. Update usage statistics
+        for ind in self.individuals:
+            ind.generation = self.generation
+
+    def get_best(self, n: int = 5) -> List[InstinctIndividual]:
+        """
+        [ru] Возвращает n лучших индивидов.
+        [en] Returns the n best individuals.
+        """
+        sorted_inds = sorted(self.individuals, key=lambda ind: ind.fitness, reverse=True)
+        return sorted_inds[:n]
+
+    def get_best_patterns(self, n: int = 5) -> List[np.ndarray]:
+        """
+        [ru] Возвращает паттерны n лучших индивидов.
+        [en] Returns patterns of the n best individuals.
+        """
+        return [ind.pattern for ind in self.get_best(n)]
+
+    def get_population_stats(self) -> Dict[str, Any]:
+        """
+        [ru] Возвращает статистику популяции.
+        [en] Returns population statistics.
+        """
+        fitnesses = [ind.fitness for ind in self.individuals]
+
+        return {
+            'generation': self.generation,
+            'population_size': len(self.individuals),
+            'best_fitness': max(fitnesses) if fitnesses else 0,
+            'avg_fitness': np.mean(fitnesses) if fitnesses else 0,
+            'std_fitness': np.std(fitnesses) if fitnesses else 0,
+            'min_fitness': min(fitnesses) if fitnesses else 0,
+            'best_fitness_history': self.best_fitness_history[-20:],
+            'avg_fitness_history': self.avg_fitness_history[-20:],
+            'unique_patterns': len(set(tuple(ind.pattern) for ind in self.individuals))
+        }
+
+    def to_dict(self) -> Dict[str, Any]:
+        """
+        [ru] Сериализует популяцию для сохранения.
+        [en] Serializes population for saving.
+        """
+        return {
+            'generation': self.generation,
+            'population_size': self.population_size,
+            'pattern_dim': self.pattern_dim,
+            'individuals': [ind.to_dict() for ind in self.individuals],
+            'best_fitness_history': self.best_fitness_history,
+            'avg_fitness_history': self.avg_fitness_history
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'InstinctPopulation':
+        """
+        [ru] Восстанавливает популяцию из словаря.
+        [en] Restores population from a dictionary.
+        """
+        population = cls(
+            population_size=data['population_size'],
+            pattern_dim=data['pattern_dim']
+        )
+        population.generation = data['generation']
+        population.individuals = [InstinctIndividual.from_dict(ind) for ind in data['individuals']]
+        population.best_fitness_history = data['best_fitness_history']
+        population.avg_fitness_history = data['avg_fitness_history']
+        return population
+
+
+class InstinctEvaluator:
+    """
+    [ru] Оценщик качества инстинктов. Использует дискриминатор InstinctGAN и реальный опыт.
+    [en] Instinct quality evaluator. Uses InstinctGAN discriminator and real experience.
+    """
+
+    def __init__(self, gan_discriminator, experience_buffer):
+        self.discriminator = gan_discriminator
+        self.experience_buffer = experience_buffer
+
+    def evaluate_pattern(self, pattern: np.ndarray) -> float:
+        """
+        [ru] Оценивает качество паттерна инстинкта.
+        [ru] Компоненты оценки:
+        [ru] 1. Оценка дискриминатора GAN (0-1)
+        [ru] 2. Новизна (штраф за повторение)
+        [ru] 3. Сложность (предпочтение более сложным паттернам)
+
+        [en] Evaluates the quality of an instinct pattern.
+        [en] Evaluation components:
+        [en] 1. GAN discriminator score (0-1)
+        [en] 2. Novelty (penalty for repetition)
+        [en] 3. Complexity (preference for more complex patterns)
+        """
+        # [ru] 1. Оценка дискриминатора
+        # [en] 1. Discriminator score
+        discriminator_score = self._evaluate_by_discriminator(pattern)
+
+        # [ru] 2. Оценка новизны
+        # [en] 2. Novelty score
+        novelty_score = self._evaluate_novelty(pattern)
+
+        # [ru] 3. Оценка сложности
+        # [en] 3. Complexity score
+        complexity_score = self._evaluate_complexity(pattern)
+
+        # [ru] Комбинированная оценка
+        # [en] Combined score
+        final_score = (
+                0.6 * discriminator_score +
+                0.3 * novelty_score +
+                0.1 * complexity_score
+        )
+
+        return float(np.clip(final_score, 0.0, 1.0))
+
+    def _evaluate_by_discriminator(self, pattern: np.ndarray) -> float:
+        """
+        [ru] Оценивает паттерн дискриминатором GAN.
+        [en] Evaluates the pattern using the GAN discriminator.
+        """
+        try:
+            # [ru] Проверяем, есть ли метод evaluate_pattern
+            # [en] Check if evaluate_pattern method exists
+            if hasattr(self.discriminator, 'evaluate_pattern'):
+                return self.discriminator.evaluate_pattern(pattern)
+            else:
+                # [ru] Если нет, используем прямой forward
+                # [ru] Убеждаемся, что паттерн имеет правильную размерность
+                # [en] If not, use direct forward
+                # [en] Ensure the pattern has the correct dimensionality
+                if len(pattern) != 256:
+                    # [ru] Если размерность не 256, обрезаем или дополняем
+                    # [en] If dimensionality is not 256, trim or pad
+                    if len(pattern) > 256:
+                        pattern = pattern[:256]
+                    else:
+                        # [ru] Дополняем нулями
+                        # [en] Pad with zeros
+                        padded = np.zeros(256)
+                        padded[:len(pattern)] = pattern
+                        pattern = padded
+
+                pattern_tensor = torch.FloatTensor(pattern).unsqueeze(0)
+                if hasattr(self.discriminator, 'to'):
+                    device = next(self.discriminator.parameters()).device
+                    pattern_tensor = pattern_tensor.to(device)
+                    with torch.no_grad():
+                        score = self.discriminator(pattern_tensor).cpu().item()
+                    return score
+                return 0.5
+        except Exception as e:
+            print(f" Ошибка оценки дискриминатором: {e}")
+            return 0.5
+
+    def _evaluate_complexity(self, pattern: np.ndarray) -> float:
+        """
+        [ru] Оценивает сложность паттерна. Предпочитает более сложные паттерны (больше разнообразия).
+        [en] Evaluates pattern complexity. Prefers more complex patterns (more diversity).
+        """
+        # [ru] Используем энтропию как меру сложности
+        # [en] Use entropy as a measure of complexity
+        normalized = (pattern - np.min(pattern)) / (np.max(pattern) - np.min(pattern) + 1e-8)
+
+        # [ru] Количество уникальных значений
+        # [en] Number of unique values
+        unique_ratio = len(np.unique(normalized)) / len(normalized)
+
+        # [ru] Сложность по дисперсии
+        # [en] Complexity by variance
+        variance = np.var(pattern)
+
+        # [ru] Комбинируем
+        # [en] Combine
+        complexity = 0.5 * unique_ratio + 0.5 * min(variance * 10, 1.0)
+
+        return complexity
+
+
+class InstinctEvolutionEngine:
+    """
+    [ru] Движок эволюции инстинктов с интеграцией GAN.
+    [en] Instinct evolution engine with GAN integration.
+    """
+
+    def __init__(self,
+                 population_size: int = 20,
+                 pattern_dim: int = 256,
+                 gan_generator=None,
+                 gan_discriminator=None,
+                 experience_buffer=None):
+
+        self.population = InstinctPopulation(
+            population_size=population_size,
+            pattern_dim=pattern_dim
+        )
+
+        self.evaluator = InstinctEvaluator(
+            gan_discriminator=gan_discriminator,
+            experience_buffer=experience_buffer
+        )
+
+        self.gan_generator = gan_generator
+        self.generation_patterns = []  # [ru] Для анализа эволюции  [en] For evolution analysis
+
+    def evolve(self, n_generations: int = 10, gan_patterns_per_gen: int = 5) -> List[float]:
+        """
+        [ru] Запускает эволюцию инстинктов на несколько поколений.
+        Args:
+            [ru] n_generations: Количество поколений
+            [ru] gan_patterns_per_gen: Сколько паттернов генерировать GAN за поколение
+        Returns:
+            [ru] История лучших фитнесов
+
+        [en] Runs instinct evolution for several generations.
+        Args:
+            [en] n_generations: Number of generations
+            [en] gan_patterns_per_gen: How many patterns GAN should generate per generation
+        Returns:
+            [en] History of best fitnesses
+        """
+        best_history = []
+
+        for gen in range(n_generations):
+            print(f"\n[ru] Поколение инстинктов {gen + 1}/{n_generations}")
+            print(f"\n[en] Instinct generation {gen + 1}/{n_generations}")
+
+            # [ru] 1. Оцениваем текущую популяцию
+            # [en] 1. Evaluate current population
+            self.population.evaluate_population(self.evaluator)
+            stats = self.population.get_population_stats()
+
+            print(f"  [ru] Лучший фитнес: {stats['best_fitness']:.4f}")
+            print(f"  [ru] Средний фитнес: {stats['avg_fitness']:.4f}")
+            print(f"  [ru] Разнообразие: {stats['unique_patterns']}/{self.population.population_size}")
+
+            print(f"  [en] Best fitness: {stats['best_fitness']:.4f}")
+            print(f"  [en] Average fitness: {stats['avg_fitness']:.4f}")
+            print(f"  [en] Diversity: {stats['unique_patterns']}/{self.population.population_size}")
+
+            # [ru] 2. Генерируем паттерны от GAN
+            # [en] 2. Generate patterns from GAN
+            gan_patterns = []
+            if self.gan_generator:
+                try:
+                    # [ru] Проверяем, есть ли метод generate_batch
+                    # [en] Check if generate_batch method exists
+                    if hasattr(self.gan_generator, 'generate_batch'):
+                        gan_patterns = self.gan_generator.generate_batch(gan_patterns_per_gen)
+                    else:
+                        # [ru] Если нет, генерируем по одному
+                        # [en] If not, generate one by one
+                        for _ in range(gan_patterns_per_gen):
+                            pattern = self.gan_generator.generate_pattern()
+                            gan_patterns.append(pattern)
+                    print(f"  [ru] Сгенерировано {len(gan_patterns)} паттернов от GAN")
+                    print(f"  [en] Generated {len(gan_patterns)} patterns from GAN")
+                except Exception as e:
+                    print(f"  [ru] Ошибка генерации GAN: {e}")
+                    print(f"  [en] GAN generation error: {e}")
+
+            # [ru] 3. Эволюционируем
+            # [en] 3. Evolve
+            self.population.evolve_one_generation(gan_patterns)
+
+            # [ru] 4. Сохраняем историю
+            # [en] 4. Save history
+            best_history.append(stats['best_fitness'])
+
+            # [ru] 5. Сохраняем лучшие паттерны
+            # [en] 5. Save best patterns
+            if gen % 5 == 0:
+                best_inds = self.population.get_best(3)
+                self.generation_patterns.append({
+                    'generation': gen,
+                    'best_patterns': [ind.pattern for ind in best_inds],
+                    'best_fitness': [ind.fitness for ind in best_inds]
+                })
+
+        print(f"\n[ru] Эволюция инстинктов завершена за {n_generations} поколений")
+        print(f"  [ru] Лучший фитнес: {max(best_history):.4f}")
+        print(f"  [ru] Средний фитнес: {np.mean(best_history):.4f}")
+
+        print(f"\n[en] Instinct evolution completed in {n_generations} generations")
+        print(f"  [en] Best fitness: {max(best_history):.4f}")
+        print(f"  [en] Average fitness: {np.mean(best_history):.4f}")
+
+        return best_history
+
+    def get_best_instincts(self, n: int = 3) -> List[np.ndarray]:
+        """
+        [ru] Возвращает лучшие паттерны инстинктов.
+        [en] Returns the best instinct patterns.
+        """
+        return self.population.get_best_patterns(n)
+
+    def get_population_stats(self) -> Dict[str, Any]:
+        """
+        [ru] Возвращает статистику популяции.
+        [en] Returns population statistics.
+        """
+        return self.population.get_population_stats()
+
+    def save_state(self, filepath: str):
+        """
+        [ru] Сохраняет состояние популяции.
+        [en] Saves population state.
+        """
+        data = self.population.to_dict()
+        with open(filepath, 'w') as f:
+            json.dump(data, f, indent=2)
+        print(f"[ru] Состояние популяции сохранено в {filepath}")
+        print(f"[en] Population state saved to {filepath}")
+
+    def load_state(self, filepath: str):
+        """
+        [ru] Загружает состояние популяции.
+        [en] Loads population state.
+        """
+        with open(filepath, 'r') as f:
+            data = json.load(f)
+        self.population = InstinctPopulation.from_dict(data)
+        print(f"[ru] Состояние популяции загружено из {filepath}")
+        print(f"[en] Population state loaded from {filepath}")
+
+
+
+
+# core/instinct_system.py
+import numpy as np
+from dataclasses import dataclass
+import torch
+from typing import List, Dict, Optional, Tuple, Any, Union
+from sensors.multimodal_sensor import MultimodalEncoder
+from typing import List, Dict, Optional, Tuple, Any, Union
+
+
+@dataclass
+class SensoryInput:
+    # [ru] векторное представление того, что видит бот
+    # [en] vector representation of what the bot sees
+    vision: np.ndarray
+    # [ru] векторное представление того, что слышит бот
+    # [en] vector representation of what the bot hears
+    sound: np.ndarray
+    # [ru] векторное представление того, что чувствует бот
+    # [en] vector representation of what the bot smells
+    smell: np.ndarray
+    # [ru] позиция объекта
+    # [en] object position
+    position: Tuple[float, float]
+
+
+@dataclass
+class InstinctAction:
+    action_type: str  # 'run_away', 'approach', 'investigate', 'ignore'
+    priority: float
+    target_position: Optional[Tuple[float, float]] = None
+    confidence: float = 0.0
+
+
+class InstinctSystem:
+    """
+    [ru] Система инстинктов с мультимодальным восприятием.
+    [en] Instinct system with multimodal perception.
+    """
+
+    def __init__(self, multimodal_encoder: MultimodalEncoder):
+        self.encoder = multimodal_encoder
+        self.instinct_patterns: List[Dict] = []
+        self.instinct_gan: Optional['InstinctGAN'] = None
+
+    def perceive(self, sensory_input: SensoryInput) -> np.ndarray:
+        """
+        [ru] Преобразует сенсорные данные в единый вектор.
+        [en] Converts sensory data into a single vector.
+        """
+        vision_tensor = torch.FloatTensor(sensory_input.vision).unsqueeze(0)
+        sound_tensor = torch.FloatTensor(sensory_input.sound).unsqueeze(0)
+        smell_tensor = torch.FloatTensor(sensory_input.smell).unsqueeze(0)
+
+        with torch.no_grad():
+            combined = self.encoder(vision_tensor, sound_tensor, smell_tensor)
+
+        return combined.numpy().flatten()
+
+    def get_best_action(self, sensory_input: SensoryInput) -> Optional[InstinctAction]:
+        """
+        [ru] Находит лучшее действие на основе восприятия.
+        [en] Finds the best action based on perception.
+        """
+        perception_vector = self.perceive(sensory_input)
+
+        best_action = None
+        best_priority = -1.0
+
+        for pattern in self.instinct_patterns:
+            # [ru] Вычисляем схожесть с паттерном
+            # [en] Compute similarity with the pattern
+            similarity = self._compute_similarity(
+                perception_vector,
+                pattern['combined_pattern']
+            )
+
+            if similarity > pattern.get('threshold', 0.7):
+                priority = similarity * pattern.get('priority', 1.0)
+                if priority > best_priority:
+                    best_priority = priority
+                    best_action = InstinctAction(
+                        action_type=pattern['action_type'],
+                        priority=priority,
+                        confidence=similarity
+                    )
+
+        return best_action
+
+    def _compute_similarity(self, vec1: np.ndarray, vec2: np.ndarray) -> float:
+        """
+        [ru] Вычисляет косинусное сходство.
+        [en] Computes cosine similarity.
+        """
+        norm1 = np.linalg.norm(vec1)
+        norm2 = np.linalg.norm(vec2)
+        if norm1 == 0 or norm2 == 0:
+            return 0.0
+        return float(np.dot(vec1, vec2) / (norm1 * norm2))
+
+
+
+# core/objects.py
+mport pygame
+import math
+import numpy as np
+
+
+class GameObject:
+    def __init__(self, x, z, obj_type="fire", temperature=800, size=1.0):
+        self.x = round(x / 2) * 2
+        self.z = round(z / 2) * 2
+        self.type = obj_type
+        self.temperature = temperature
+        self.size = size
+        self.active = True
+
+    def get(self, params):
+        result = {}
+        for p in params:
+            if hasattr(self, p):
+                result[p] = getattr(self, p)
+        return result
+
+    def draw(self, screen, world_to_screen_func):
+        if not self.active:
+            return
+        half = self.size * 0.5
+        base_corners = [
+            (self.x - half, self.z - half),
+            (self.x + half, self.z - half),
+            (self.x + half, self.z + half),
+            (self.x - half, self.z + half)
+        ]
+        top_world = (self.x, self.z, self.size * 1.2)
+
+        base_screen = [world_to_screen_func(x, z, 0) for (x, z) in base_corners]
+        top_screen = world_to_screen_func(*top_world)
+
+        color = (200, 50, 50)
+        for i in range(4):
+            j = (i+1) % 4
+            triangle = [base_screen[i], base_screen[j], top_screen]
+            pygame.draw.polygon(screen, color, triangle)
+        pygame.draw.polygon(screen, (150, 30, 30), base_screen)
+
+
+class Predator:
+    def __init__(self, x, z, name="wolf", obj_type="predator", smell="predator_smell", sound="predator_roar"):
+        self.x = round(x / 2) * 2
+        self.z = round(z / 2) * 2
+        self.name = name
+        self.type = obj_type
+        self.smell = smell
+        self.sound = sound
+        self.body_w = 1.0
+        self.body_d = 2.0
+        self.body_h = 0.8
+        self.head_w = 0.6
+        self.head_d = 0.8
+        self.head_h = 0.6
+        self.active = True
+
+    def get(self, params):
+        result = {}
+        for p in params:
+            if hasattr(self, p):
+                result[p] = getattr(self, p)
+        return result
+
+    def draw(self, screen, world_to_screen_func):
+        if not self.active:
+            return
+        cx, cz = self.x, self.z
+        corners = [
+            (cx - self.body_w/2, cz - self.body_d/2),
+            (cx + self.body_w/2, cz - self.body_d/2),
+            (cx + self.body_w/2, cz + self.body_d/2),
+            (cx - self.body_w/2, cz + self.body_d/2)
+        ]
+        base_points = [world_to_screen_func(x, z, 0) for (x, z) in corners]
+        top_points = [world_to_screen_func(x, z, self.body_h) for (x, z) in corners]
+
+        color_body = (150, 150, 150)
+        pygame.draw.polygon(screen, color_body, top_points)
+        for i in range(4):
+            j = (i+1) % 4
+            pts = [base_points[i], base_points[j], top_points[j], top_points[i]]
+            pygame.draw.polygon(screen, (100, 100, 100), pts)
+        pygame.draw.polygon(screen, (80, 80, 80), base_points)
+
+        head_offset_z = self.body_d/2 + self.head_d/2 - 0.1
+        head_cx = cx
+        head_cz = cz + self.body_d/2 + self.head_d/2 - 0.1
+
+        head_corners = [
+            (head_cx - self.head_w/2, head_cz - self.head_d/2),
+            (head_cx + self.head_w/2, head_cz - self.head_d/2),
+            (head_cx + self.head_w/2, head_cz + self.head_d/2),
+            (head_cx - self.head_w/2, head_cz + self.head_d/2)
+        ]
+        head_base = [world_to_screen_func(x, z, self.body_h - 0.1) for (x, z) in head_corners]
+        head_top = [world_to_screen_func(x, z, self.body_h + self.head_h - 0.1) for (x, z) in head_corners]
+
+        color_head = (180, 150, 120)
+        pygame.draw.polygon(screen, color_head, head_top)
+        for i in range(4):
+            j = (i+1) % 4
+            pts = [head_base[i], head_base[j], head_top[j], head_top[i]]
+            pygame.draw.polygon(screen, (140, 110, 80), pts)
+
+        eye_y = self.body_h + self.head_h * 0.7
+        eye_offset_x = self.head_w * 0.3
+        eye_offset_z = self.head_d * 0.3
+        for side in [-1, 1]:
+            ex = head_cx + side * eye_offset_x
+            ez = head_cz + eye_offset_z
+            eye_screen = world_to_screen_func(ex, ez, eye_y)
+            pygame.draw.circle(screen, (255, 255, 0), eye_screen, 3)
+
+
+class Food:
+    def __init__(self, x, z, name="apple", obj_type="food", smell="food_smell"):
+        self.x = round(x / 2) * 2
+        self.z = round(z / 2) * 2
+        self.name = name
+        self.type = obj_type
+        self.smell = smell
+        self.radius = 0.4
+        self.leaf_size = 0.6
+        self.active = True
+
+    def get(self, params):
+        result = {}
+        for p in params:
+            if hasattr(self, p):
+                result[p] = getattr(self, p)
+        return result
+
+    def draw(self, screen, world_to_screen_func):
+        if not self.active:
+            return
+        center_screen = world_to_screen_func(self.x, self.z, self.radius)
+        rad_px = int(self.radius * 40)
+        if rad_px > 1:
+            pygame.draw.circle(screen, (255, 255, 0), center_screen, rad_px)
+            leaf_top = world_to_screen_func(self.x-0.4, self.z+0.15, self.radius + self.leaf_size)
+            leaf_left = world_to_screen_func(self.x-0.4 - self.leaf_size, self.z+0.3, self.radius + self.leaf_size*0.5)
+            leaf_right = world_to_screen_func(self.x-0.6 + self.leaf_size, self.z+0.05, self.radius + self.leaf_size*0.5)
+            pygame.draw.polygon(screen, (0, 200, 0), [leaf_top, leaf_left, leaf_right])
+
+class Explosion:
+    def __init__(self, x, z):
+        self.x = round(x / 2) * 2
+        self.z = round(z / 2) * 2
+        # [ru] 40 кадров = 2 секунды при 20 FPS
+        # [en] 40 frames = 2 seconds at 20 FPS
+        self.lifetime = 40
+        self.age = 0
+        self.active = True
+        self.radius = 0.2
+        # [ru] Немного больше
+        # [en] A little larger
+        self.max_radius = 2.5
+        self.color = (255, 200, 50)
+        self.damage_dealt = False
+
+    def update(self, dt=1.0):
+        self.age += dt
+        if self.age > self.lifetime:
+            self.active = False
+        progress = self.age / self.lifetime
+        # [ru] Быстрое расширение (50% времени) и быстрое затухание
+        # [en] Fast expansion (50% of time) and fast fade
+        if progress < 0.5:
+            self.radius = 0.2 + (self.max_radius - 0.2) * (progress / 0.5)
+        else:
+            self.radius = self.max_radius * (1 - (progress - 0.5) / 0.5)
+        self.radius = max(0.1, self.radius)
+
+    def draw(self, screen, world_to_screen_func):
+        if not self.active:
+            return
+
+        center = world_to_screen_func(self.x, self.z, 0)
+        radius_px = int(self.radius * 40)
+
+        # [ru] Внешние кольца - яркие и быстрые
+        # [en] Outer rings - bright and fast
+        for i in range(3):
+            r = radius_px - i * 6
+            if r > 0:
+                color = (255, 200 - i * 50, 50 - i * 20)
+                pygame.draw.circle(screen, color, center, r, max(1, 3 - i))
+
+        # [ru] Внутренняя вспышка
+        # [en] Inner flash
+        inner_radius = max(4, radius_px // 2)
+        pygame.draw.circle(screen, (255, 255, 220), center, inner_radius)
+
+        # [ru] Яркое ядро
+        # [en] Bright core
+        core_radius = max(3, inner_radius // 2)
+        pygame.draw.circle(screen, (255, 255, 255), center, core_radius)
+
+        # [ru] Лучи
+        # [en] Rays
+        for angle in range(0, 360, 20):
+            rad = math.radians(angle)
+            end_x = center[0] + int(radius_px * math.cos(rad))
+            end_y = center[1] + int(radius_px * math.sin(rad))
+            pygame.draw.line(screen, (255, 220, 50), center, (end_x, end_y), 2)
+
+        # [ru] Искры
+        # [en] Sparks
+        num_sparks = max(0, 12 - int(self.age / 3))
+        for _ in range(num_sparks):
+            angle = np.random.uniform(0, 2 * math.pi)
+            dist = np.random.uniform(0.3, 0.9) * radius_px
+            spark_x = center[0] + int(dist * math.cos(angle))
+            spark_y = center[1] + int(dist * math.sin(angle))
+            spark_color = (255, 200 - np.random.randint(0, 150), 50 - np.random.randint(0, 50))
+            pygame.draw.circle(screen, spark_color, (spark_x, spark_y), np.random.randint(1, 3))
+
+
+
+
+
+# core/population.py
+import random
+from core.individual import Individual
+from core.genome import Genome
+from typing import List, Dict, Optional, Tuple, Any, Union
+
+class Population:
+    def __init__(self, size, world, genome_template=None, start_pos=(0,0)):
+        self.size = size
+        self.world = world
+        self.individuals = []
+        self.generation = 0
+
+        for _ in range(size):
+            if genome_template:
+                genome = genome_template.mutate(0.3)  # [ru] начальное разнообразие
+                genome = genome_template.mutate(0.3)  # [en] initial diversity
+            else:
+                genome = Genome()
+            ind = Individual(x=start_pos[0], z=start_pos[1], genome=genome)
+            self.individuals.append(ind)
+
+    def evaluate_all(self, steps_per_episode=500):
+        fitnesses = []
+        all_experiences = []  # [ru] список всех переходов за поколение [en] list of all transitions per generation
+        for ind in self.individuals:
+            self.world.reset()
+            fit = ind.evaluate(self.world, steps_per_episode)
+            fitnesses.append(fit)
+            # [ru] Получаем и очищаем буфер бота
+            # [en] Get and clear bot's buffer
+            exps = ind.get_experiences()
+            all_experiences.extend(exps)
+        # [ru] Теперь all_experiences можно передать в GAN
+        # [en] Now all_experiences can be passed to GAN
+        return fitnesses, all_experiences
+
+    def _generate_random_objects(self):
+        pass
+
+    def select_best(self, top_k):
+        """
+        [ru] Возвращает top_k особей по фитнесу.
+        [en] Returns the top_k individuals by fitness.
+        """
+        sorted_inds = sorted(self.individuals, key=lambda ind: ind.fitness, reverse=True)
+        return sorted_inds[:top_k]
+
+    def next_generation(self, elite_count=2, mutation_rate=0.1):
+        """
+        [ru] Создаёт следующее поколение с учётом разнообразия.
+        [en] Creates the next generation taking diversity into account.
+        """
+        # [ru] Используем отбор с разнообразием
+        # [en] Use selection with diversity
+        best = self.select_best_with_diversity(elite_count * 2, diversity_weight=0.3)
+        best = best[:elite_count]  # [ru] Оставляем только elite_count
+        best = best[:elite_count]  # [en] Keep only elite_count
+
+        new_individuals = []
+        new_individuals.extend(best)
+
+        while len(new_individuals) < self.size:
+            parent1 = random.choice(best)
+            parent2 = random.choice(best)
+            child_genome = parent1.genome.crossover(parent2.genome)
+            child_genome = child_genome.mutate(mutation_rate)
+            child = Individual(x=0, z=0, genome=child_genome)
+            new_individuals.append(child)
+
+        self.individuals = new_individuals
+        self.generation += 1
+
+
+    def get_statistics(self) -> Dict:
+        """
+        [ru] Возвращает статистику популяции.
+        [en] Returns population statistics.
+        """
+        if not self.individuals:
+            return {'size': 0}
+
+        fitnesses = [ind.fitness for ind in self.individuals if hasattr(ind, 'fitness')]
+
+        return {
+            'size': len(self.individuals),
+            'max_fitness': max(fitnesses) if fitnesses else 0,
+            'min_fitness': min(fitnesses) if fitnesses else 0,
+            'avg_fitness': sum(fitnesses) / len(fitnesses) if fitnesses else 0,
+            'alive': sum(1 for ind in self.individuals if ind.alive),
+            'food_collected': sum(ind.food_collected for ind in self.individuals if hasattr(ind, 'food_collected'))
+        }
+
+    def select_best_with_diversity(self, top_k: int, diversity_weight: float = 0.3):
+        """
+        [ru] Выбирает лучших с учётом разнообразия.
+        [en] Selects the best taking diversity into account.
+        """
+        if len(self.individuals) <= top_k:
+            return self.individuals
+
+        # [ru] Сортируем по фитнесу
+        # [en] Sort by fitness
+        sorted_inds = sorted(self.individuals, key=lambda ind: ind.fitness, reverse=True)
+
+        # [ru] Берём top_k * 2 кандидатов
+        # [en] Take top_k * 2 candidates
+        candidates = sorted_inds[:top_k * 2]
+
+        # [ru] Выбираем top_k с учётом разнообразия
+        # [en] Select top_k taking diversity into account
+        selected = []
+        for i in range(top_k):
+            if not candidates:
+                break
+
+            # [ru] Берём лучшего из оставшихся
+            # [en] Take the best from the remaining
+            best = candidates[0]
+            selected.append(best)
+            candidates.pop(0)
+
+            # [ru] Если остались кандидаты, применяем штраф за схожесть
+            # [en] If candidates remain, apply a penalty for similarity
+            if candidates:
+                # [ru] Удаляем слишком похожих на выбранного
+                # [en] Remove those too similar to the selected one
+                candidates = [ind for ind in candidates
+                              if abs(ind.fitness - best.fitness) > 0.1]
+
+        # [ru] Если не хватило, добираем из оставшихся
+        # [en] If not enough, pick from the remaining
+        while len(selected) < top_k and sorted_inds:
+            ind = sorted_inds.pop(0)
+            if ind not in selected:
+                selected.append(ind)
+
+        return selected[:top_k]
+
+
+# run_evolution.py
+import sys
+import os
+
+# [ru] Добавляем путь к проекту
+# [en] Add the project path
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+from core.world import World
+from core.evolution import EvolutionEngine
+
+
+def main():
+    # [ru] Создаём мир
+    # [en] Create the world
+    objects_config = [
+        # [ru] Еда (разбросана по всему миру)
+        # [en] Food (scattered around the world)
+        {'type': 'food', 'x': 2, 'z': 2},
+        {'type': 'food', 'x': 4, 'z': 4},
+        {'type': 'food', 'x': 6, 'z': 6},
+        {'type': 'food', 'x': 8, 'z': 8},
+        {'type': 'food', 'x': 10, 'z': 10},
+        {'type': 'food', 'x': 12, 'z': 12},
+        {'type': 'food', 'x': 14, 'z': 14},
+        {'type': 'food', 'x': 16, 'z': 16},
+        {'type': 'food', 'x': 18, 'z': 18},
+        {'type': 'food', 'x': 20, 'z': 20},
+        {'type': 'food', 'x': 22, 'z': 22},
+        {'type': 'food', 'x': 24, 'z': 24},
+        {'type': 'food', 'x': 26, 'z': 26},
+        {'type': 'food', 'x': 28, 'z': 28},
+        {'type': 'food', 'x': 30, 'z': 30},
+
+        # [ru] Хищники (опасность)
+        # [en] Predators (danger)
+        {'type': 'predator', 'x': 32, 'z': 32},
+        {'type': 'predator', 'x': 34, 'z': 34},
+        {'type': 'predator', 'x': 36, 'z': 36},
+
+        # [ru] Огонь (опасность)
+        # [en] Fire (danger)
+        {'type': 'fire', 'x': 38, 'z': 38},
+        {'type': 'fire', 'x': 40, 'z': 40},
+        {'type': 'fire', 'x': 42, 'z': 42},
+    ]
+
+    world = World(
+        width=1200,
+        height=800,
+        # [ru] ← УВЕЛИЧИВАЕМ мир
+        # [en] ← INCREASING the world
+        world_size=50,
+        cell_size=40,
+        objects_config=objects_config
+    )
+
+
+    # [ru] Создаём движок эволюции с визуализацией
+    # [en] Create the evolution engine with visualization
+    engine = EvolutionEngine(
+        world=world,
+        population_size=20,
+        generations=50,
+        # [ru] ← БЫЛО 500, СТАЛО 1000
+        # [en] ← WAS 500, NOW 1000
+        steps_per_episode=1000,
+        elite_count=2,
+        # [ru] ← УВЕЛИЧИВАЕМ МУТАЦИЮ
+        # [en] ← INCREASING MUTATION
+        mutation_rate=0.15,
+        use_gan=True,
+        gan_training_epochs=10,
+        visualize=True
+    )
+
+
+    # [ru] Запускаем эволюцию
+    # [en] Run the evolution
+    print("[ru] ЗАПУСК ЭВОЛЮЦИИ...")
+    print("[en] STARTING EVOLUTION...")
+    best_fitness_history = engine.run(save_to_db=False)
+
+    print("[ru] \n ЭВОЛЮЦИЯ ЗАВЕРШЕНА!")
+    print("[en] \n EVOLUTION COMPLETED!")
+
+    print(f"[ru] Лучший фитнес: {max(best_fitness_history):.2f}")
+    print(f"[ru] Финальный фитнес: {best_fitness_history[-1]:.2f}")
+    print(f"[ru] Графики сохранены в папке: training_plots/")
+
+    print(f"[en] Best fitness: {max(best_fitness_history):.2f}")
+    print(f"[en] Final fitness: {best_fitness_history[-1]:.2f}")
+    print(f"[en] Graphs saved in folder: training_plots/")
+
+
+if __name__ == "__main__":
+    main()
+
+
+# core/visualization.py
+import matplotlib.pyplot as plt
+import numpy as np
+import os
+from typing import List, Dict, Optional
+
+
+class TrainingVisualizer:
+    """
+    [ru] Визуализация прогресса тренировки ботов с использованием GAN.
+    [en] Visualization of bot training progress using GAN.
+    """
+
+    def __init__(self, save_path: str = "training_plots/"):
+        self.save_path = save_path
+        # [ru] Создаём папку, если её нет
+        # [en] Create folder if it doesn't exist
+        os.makedirs(save_path, exist_ok=True)
+        print(f"[ru] Папка для визуализаций: {save_path}")
+        print(f"[en] Visualization folder: {save_path}")
+
+    def plot_fitness_progress(self, generations: List[int],
+                              best_fitness: List[float],
+                              avg_fitness: List[float]):
+        """
+        [ru] График прогресса фитнеса.
+        [en] Fitness progress plot.
+        """
+        if not generations:
+            print("[ru] Нет данных для графика фитнеса")
+            print("[en] No data for fitness plot")
+            return
+
+        fig, ax = plt.subplots(figsize=(12, 6))
+
+        ax.plot(generations, best_fitness, 'g-', linewidth=2, label='Лучший фитнес')
+        ax.plot(generations, avg_fitness, 'b--', linewidth=1.5, label='Средний фитнес')
+        ax.fill_between(generations, avg_fitness, best_fitness, alpha=0.2, color='green')
+
+        ax.set_xlabel('Поколение')
+        ax.set_ylabel('Фитнес')
+        ax.set_title('Прогресс эволюции ботов')
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+        plt.tight_layout()
+        plt.savefig(f"{self.save_path}fitness_progress.png", dpi=150)
+        plt.close()
+        print("[ru] График фитнеса сохранён")
+        print("[en] Fitness plot saved")
+
+    def plot_gan_progress(self, generations: List[int],
+                          g_loss: List[float],
+                          d_loss: List[float]):
+        """
+        [ru] График потерь GAN.
+        [en] GAN loss plot.
+        """
+        if not generations or not any(g_loss) or not any(d_loss):
+            print("[ru] Нет данных для графика GAN")
+            print("[en] No data for GAN plot")
+            return
+
+        fig, ax = plt.subplots(figsize=(12, 6))
+
+        ax.plot(generations, g_loss, 'r-', linewidth=2, label='Потери генератора')
+        ax.plot(generations, d_loss, 'b-', linewidth=2, label='Потери дискриминатора')
+
+        ax.set_xlabel('Поколение')
+        ax.set_ylabel('Потери')
+        ax.set_title('Обучение GAN')
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+
+        plt.tight_layout()
+        plt.savefig(f"{self.save_path}gan_progress.png", dpi=150)
+        plt.close()
+        print("[ru] График GAN сохранён")
+        print("[en] GAN plot saved")
+
+    def plot_pattern_diversity(self, generations: List[int],
+                               diversity: List[float]):
+        """
+        [ru] График разнообразия паттернов.
+        [en] Pattern diversity plot.
+        """
+        if not generations or not any(diversity):
+            print("[ru] Нет данных для графика разнообразия")
+            print("[en] No data for diversity plot")
+            return
+
+        fig, ax = plt.subplots(figsize=(12, 6))
+
+        ax.bar(generations, diversity, color='purple', alpha=0.7)
+        ax.set_xlabel('Поколение')
+        ax.set_ylabel('Разнообразие паттернов')
+        ax.set_title('Разнообразие сгенерированных паттернов')
+        ax.grid(True, alpha=0.3, axis='y')
+
+        plt.tight_layout()
+        plt.savefig(f"{self.save_path}pattern_diversity.png", dpi=150)
+        plt.close()
+        print("[ru] График разнообразия сохранён")
+        print("[en] Diversity plot saved")
+
+    def plot_reflex_success(self, reflex_data: Dict[str, List[float]]):
+        """
+        [ru] График успешности рефлексов.
+        [en] Reflex success plot.
+        """
+        if not reflex_data:
+            print("[ru] Нет данных для графика рефлексов")
+            print("[en] No data for reflex plot")
+            return
+
+        fig, ax = plt.subplots(figsize=(12, 6))
+
+        for reflex_name, rates in reflex_data.items():
+            if rates:
+                ax.plot(rates, label=reflex_name, linewidth=2)
+
+        ax.set_xlabel('Поколение')
+        ax.set_ylabel('Успешность')
+        ax.set_title('Успешность рефлексов')
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+        ax.set_ylim(0, 1)
+
+        plt.tight_layout()
+        plt.savefig(f"{self.save_path}reflex_success.png", dpi=150)
+        plt.close()
+        print("[ru] График рефлексов сохранён")
+        print("[en] Reflex plot saved")
+
+    def create_dashboard(self, generation_data: Dict):
+        """
+        [ru] Создаёт полную панель мониторинга.
+        [en] Creates a full monitoring dashboard.
+        """
+        if not generation_data.get('generations'):
+            print("[ru] Нет данных для панели мониторинга")
+            print("[en] No data for monitoring dashboard")
+            return
+
+        fig = plt.figure(figsize=(20, 16))
+
+        gens = generation_data['generations']
+        best = generation_data['best_fitness']
+        avg = generation_data['avg_fitness']
+        g_loss = generation_data.get('g_loss', [0] * len(gens))
+        d_loss = generation_data.get('d_loss', [0] * len(gens))
+        diversity = generation_data.get('diversity', [0] * len(gens))
+
+        # [ru] 1. Фитнес (верхний левый)
+        # [en] 1. Fitness (top left)
+        ax1 = plt.subplot(3, 2, 1)
+        ax1.plot(gens, best, 'g-', linewidth=2, label='Лучший')
+        ax1.plot(gens, avg, 'b--', linewidth=1.5, label='Средний')
+        ax1.set_xlabel('Поколение')
+        ax1.set_ylabel('Фитнес')
+        ax1.set_title('Прогресс эволюции')
+        ax1.legend()
+        ax1.grid(True, alpha=0.3)
+
+        # [ru] 2. GAN (верхний правый)
+        # [en] 2. GAN (top right)
+        ax2 = plt.subplot(3, 2, 2)
+        ax2.plot(gens, g_loss, 'r-', linewidth=2, label='G потери')
+        ax2.plot(gens, d_loss, 'b-', linewidth=2, label='D потери')
+        ax2.set_xlabel('Поколение')
+        ax2.set_ylabel('Потери')
+        ax2.set_title('Обучение GAN')
+        ax2.legend()
+        ax2.grid(True, alpha=0.3)
+
+        # [ru] 3. Разнообразие (средний левый)
+        # [en] 3. Diversity (middle left)
+        ax3 = plt.subplot(3, 2, 3)
+        if any(diversity):
+            ax3.bar(gens, diversity, color='purple', alpha=0.7)
+        else:
+            ax3.text(0.5, 0.5, 'Нет данных о разнообразии', ha='center', va='center')
+        ax3.set_xlabel('Поколение')
+        ax3.set_ylabel('Разнообразие')
+        ax3.set_title('Разнообразие паттернов')
+        ax3.grid(True, alpha=0.3, axis='y')
+
+        # [ru] 4. Успешность рефлексов (средний правый)
+        # [en] 4. Reflex success (middle right)
+        ax4 = plt.subplot(3, 2, 4)
+        reflex_data = generation_data.get('reflex_success', {})
+        if reflex_data:
+            for reflex, rates in reflex_data.items():
+                if rates:
+                    ax4.plot(rates, label=reflex, linewidth=2)
+            ax4.set_ylim(0, 1)
+        else:
+            ax4.text(0.5, 0.5, 'Нет данных о рефлексах', ha='center', va='center')
+        ax4.set_xlabel('Поколение')
+        ax4.set_ylabel('Успешность')
+        ax4.set_title('Успешность рефлексов')
+        ax4.legend()
+        ax4.grid(True, alpha=0.3)
+
+        # [ru] 5. Статистика популяции (нижний левый)
+        # [en] 5. Population statistics (bottom left)
+        ax5 = plt.subplot(3, 2, 5)
+        population_stats = generation_data.get('population_stats', {})
+        if population_stats and isinstance(population_stats, dict):
+            labels = list(population_stats.keys())
+            values = [float(v) if isinstance(v, (int, float)) else 0 for v in population_stats.values()]
+            if any(values):
+                ax5.bar(labels, values, alpha=0.7)
+        else:
+            ax5.text(0.5, 0.5, 'Нет статистики популяции', ha='center', va='center')
+        ax5.set_title('Статистика популяции')
+        ax5.grid(True, alpha=0.3, axis='y')
+
+        # [ru] 6. Информация о тренировке (нижний правый)
+        # [en] 6. Training information (bottom right)
+        ax6 = plt.subplot(3, 2, 6)
+        ax6.axis('off')
+        info_text = f"""
+        [ru] Тренировка AGI
+
+        Поколений: {len(gens)}
+        Лучший фитнес: {best[-1] if best else 0:.2f}
+        Средний фитнес: {avg[-1] if avg else 0:.2f}
+        Потери G: {g_loss[-1] if g_loss else 0:.4f}
+        Потери D: {d_loss[-1] if d_loss else 0:.4f}
+        Разнообразие: {diversity[-1] if diversity else 0:.3f}
+
+        Паттернов сгенерировано: {generation_data.get('patterns_generated', 0)}
+        Паттернов сохранено: {generation_data.get('patterns_stored', 0)}
+
+        [en] AGI Training
+
+        Generations: {len(gens)}
+        Best fitness: {best[-1] if best else 0:.2f}
+        Average fitness: {avg[-1] if avg else 0:.2f}
+        G Loss: {g_loss[-1] if g_loss else 0:.4f}
+        D Loss: {d_loss[-1] if d_loss else 0:.4f}
+        Diversity: {diversity[-1] if diversity else 0:.3f}
+
+        Patterns generated: {generation_data.get('patterns_generated', 0)}
+        Patterns stored: {generation_data.get('patterns_stored', 0)}
+        """
+        ax6.text(0.1, 0.9, info_text, fontsize=12, verticalalignment='top')
+
+        plt.suptitle('Панель мониторинга AGI Evolution', fontsize=18)
+        plt.tight_layout()
+        plt.savefig(f"{self.save_path}dashboard.png", dpi=200)
+        plt.close()
+        print("[ru] Панель мониторинга сохранена")
+        print("[en] Dashboard saved")
+
+    def create_animation(self, generation_data: Dict, interval: int = 200):
+        """
+        [ru] Создаёт анимацию прогресса тренировки.
+        [en] Creates training progress animation.
+        """
+        try:
+            import matplotlib.animation as animation
+
+            gens = generation_data['generations']
+            best = generation_data['best_fitness']
+            avg = generation_data['avg_fitness']
+            g_loss = generation_data.get('g_loss', [0] * len(gens))
+            d_loss = generation_data.get('d_loss', [0] * len(gens))
+
+            if not gens:
+                print("[ru] Нет данных для анимации")
+                print("[en] No data for animation")
+                return
+
+            fig, ax = plt.subplots(figsize=(12, 8))
+
+            def update(frame):
+                ax.clear()
+                limit = frame + 1
+
+                # [ru] Фитнес
+                # [en] Fitness
+                ax.plot(gens[:limit], best[:limit], 'g-', linewidth=2, label='Лучший')
+                ax.plot(gens[:limit], avg[:limit], 'b--', linewidth=1.5, label='Средний')
+
+                # [ru] GAN потери (масштабируем для видимости)
+                # [en] GAN losses (scaled for visibility)
+                g_scaled = [x * 10 for x in g_loss[:limit]]
+                d_scaled = [x * 10 for x in d_loss[:limit]]
+                if any(g_scaled) or any(d_scaled):
+                    ax.plot(gens[:limit], g_scaled, 'r-', linewidth=1, alpha=0.5, label='G потери (x10)')
+                    ax.plot(gens[:limit], d_scaled, 'orange', linewidth=1, alpha=0.5, label='D потери (x10)')
+
+                ax.set_xlabel('Поколение')
+                ax.set_ylabel('Фитнес / Потери')
+                ax.set_title(f'Прогресс тренировки (поколение {limit})')
+                ax.legend()
+                ax.grid(True, alpha=0.3)
+
+                # [ru] Добавляем текущие значения
+                # [en] Add current values
+                if limit > 0:
+                    best_val = best[limit - 1] if best else 0
+                    avg_val = avg[limit - 1] if avg else 0
+                    ax.text(0.02, 0.98, f'Лучший: {best_val:.2f}', transform=ax.transAxes,
+                            fontsize=10, verticalalignment='top')
+                    ax.text(0.02, 0.93, f'Средний: {avg_val:.2f}', transform=ax.transAxes,
+                            fontsize=10, verticalalignment='top')
+
+            ani = animation.FuncAnimation(fig, update,
+                                          frames=len(gens),
+                                          interval=interval, repeat=False)
+
+            ani.save(f"{self.save_path}training_animation.gif", writer='pillow', fps=5)
+            print("[ru] Анимация сохранена")
+            print("[en] Animation saved")
+
+        except Exception as e:
+            print(f"[ru] Не удалось создать анимацию: {e}")
+            print(f"[en] Failed to create animation: {e}")
+
+
+
+
+
+# core/world.py
+import pygame
+import math
+import random
+from core.objects import GameObject, Predator, Food, Explosion
+from typing import List, Dict, Optional, Tuple, Any, Union
+
+class World:
+    def __init__(self, width=1200, height=800, world_size=20, cell_size=40, objects_config=None):
+        self.width = width
+        self.height = height
+        self.world_size = world_size
+        self.cell_size = cell_size
+        self.objects = []
+        self.explosions = []          # для взрывов (если будут)
+
+        # Параметры камеры (для визуализации)
+        self.cam_x = 0.0
+        self.cam_z = 0.0
+        self.yaw = 45.0
+        self.pitch = 30.0
+        self.zoom = 1.0
+
+        # Цвета
+        self.COLOR_BG = (30, 30, 30)
+        self.COLOR_GRID = (200, 200, 200)
+        self.COLOR_MARKER = (255, 100, 100)
+
+        # Для работы с экраном
+        self.screen = None
+
+        self.explosions = []  # список взрывов
+        self.explosion_timer = 10.0
+        self.bot = None
+
+        # Если задана конфигурация объектов, создаём их
+        if objects_config:
+            for obj_data in objects_config:
+                obj_type = obj_data.get('type')
+                x = obj_data.get('x')
+                z = obj_data.get('z')
+                if obj_type == 'fire':
+                    self.objects.append(GameObject(x, z, obj_type='fire', temperature=800))
+                elif obj_type == 'food':
+                    self.objects.append(Food(x, z, name='apple', obj_type='food', smell='food_smell'))
+                elif obj_type == 'predator':
+                    self.objects.append(Predator(x, z, name='wolf', obj_type='predator'))
+                # можно добавить другие типы
+
+    def reset(self, bot_start_pos=(0, 0)):
+        """
+        Сбрасывает мир в начальное состояние (для нового эпизода).
+        """
+        # Пока просто ничего не делаем
+        pass
+
+    def get_state(self, bot):
+        """
+        Возвращает состояние мира для бота.
+        РАЗМЕРНОСТЬ ВСЕГДА 21: [x, z] + 6 объектов × 3 + 1 резерв
+        """
+        half = self.world_size / 2.0
+
+        # Если бот не передан, возвращаем нулевое состояние
+        if bot is None:
+            return [0.0] * 21
+
+        state = [bot.x / half, bot.z / half]  # 2 значения
+
+        # Берем ровно 6 объектов из мира (или меньше)
+        objects_list = list(self.objects)[:6]
+
+        # Добавляем информацию о каждом объекте
+        for obj in objects_list:
+            if obj is None:
+                state.extend([0.0, 0.0, 0.0])
+            else:
+                # Кодируем тип объекта числом
+                if hasattr(obj, 'type'):
+                    # Если type - строка, преобразуем в число
+                    if isinstance(obj.type, str):
+                        if obj.type == 'food' or obj.type == 'Food':
+                            type_code = 2.0
+                        elif obj.type == 'predator' or obj.type == 'Predator':
+                            type_code = 3.0
+                        elif obj.type == 'fire' or obj.type == 'Fire':
+                            type_code = 1.0
+                        else:
+                            type_code = 4.0  # неизвестный тип
+                    else:
+                        type_code = float(obj.type)
+                elif isinstance(obj, Food):
+                    type_code = 2.0
+                elif isinstance(obj, Predator):
+                    type_code = 3.0
+                elif isinstance(obj, GameObject):
+                    if hasattr(obj, 'type') and obj.type == 'fire':
+                        type_code = 1.0
+                    else:
+                        type_code = 4.0
+                else:
+                    type_code = 0.0
+
+                dx = (obj.x - bot.x) / half
+                dz = (obj.z - bot.z) / half
+                state.extend([float(type_code), float(dx), float(dz)])
+
+        # Если объектов меньше 6, дополняем нулями
+        while len(objects_list) < 6:
+            state.extend([0.0, 0.0, 0.0])
+            objects_list.append(None)
+
+        # У нас должно быть 2 + 6*3 = 20 значений
+        # Добавляем 1 резервный ноль для размерности 21
+        state.append(0.0)
+
+        # Гарантируем ровно 21
+        while len(state) < 21:
+            state.append(0.0)
+        state = state[:21]
+
+        return state
+
+
+    def get_scale(self):
+        return self.cell_size * self.zoom
+
+    def is_within_world(self, x, z):
+        half = self.world_size // 2
+        return -half <= x <= half and -half <= z <= half
+
+    def get_object_at(self, x, z):
+        for obj in self.objects:
+            if hasattr(obj, 'size'):
+                half = obj.size * 0.5
+                if abs(x - obj.x) < half and abs(z - obj.z) < half:
+                    return obj
+            elif hasattr(obj, 'body_w') and hasattr(obj, 'body_d'):
+                half_w = obj.body_w / 2
+                half_d = obj.body_d / 2
+                if abs(x - obj.x) < half_w and abs(z - obj.z) < half_d:
+                    return obj
+            elif hasattr(obj, 'radius'):
+                if abs(x - obj.x) < obj.radius and abs(z - obj.z) < obj.radius:
+                    return obj
+        return None
+
+    def add_object(self, obj):
+        self.objects.append(obj)
+
+    def remove_object(self, obj):
+        if obj in self.objects:
+            self.objects.remove(obj)
+            return True
+        return False
+
+    # ---------- Визуализация ----------
+    def world_to_screen(self, wx, wz, wy=0):
+        dx = wx - self.cam_x
+        dz = wz - self.cam_z
+
+        rad_yaw = math.radians(self.yaw)
+        cos_y = math.cos(rad_yaw)
+        sin_y = math.sin(rad_yaw)
+        dx_rot = dx * cos_y + dz * sin_y
+        dz_rot = -dx * sin_y + dz * cos_y
+
+        rad_pitch = math.radians(self.pitch)
+        sin_p = math.sin(rad_pitch)
+        cos_p = math.cos(rad_pitch)
+
+        x_proj = dx_rot
+        y_proj = -dz_rot * sin_p - wy * cos_p
+
+        scale = self.cell_size * self.zoom
+        screen_x = self.width // 2 + x_proj * scale
+        screen_y = self.height // 2 + y_proj * scale
+        return int(screen_x), int(screen_y)
+
+    def draw_grid(self, screen):
+        half = self.world_size // 2
+        for z in range(-half, half + 1, 2):
+            x1, y1 = self.world_to_screen(-half, z, 0)
+            x2, y2 = self.world_to_screen(half, z, 0)
+            pygame.draw.line(screen, self.COLOR_GRID, (x1, y1), (x2, y2), 1)
+        for x in range(-half, half + 1, 2):
+            x1, y1 = self.world_to_screen(x, -half, 0)
+            x2, y2 = self.world_to_screen(x, half, 0)
+            pygame.draw.line(screen, self.COLOR_GRID, (x1, y1), (x2, y2), 1)
+
+        for x in range(-half, half + 1, 2):
+            for z in range(-half, half + 1, 2):
+                if (x, z) == (0, 0):
+                    continue
+                px, py = self.world_to_screen(x, z, 0)
+                pygame.draw.circle(screen, self.COLOR_MARKER, (px, py), 4)
+        cx, cy = self.world_to_screen(0, 0, 0)
+        pygame.draw.circle(screen, (255, 255, 0), (cx, cy), 6)
+
+    def draw_ui(self, screen, bot=None):
+        font = pygame.font.Font(None, 24)
+        lines = [
+            f"AGI Evolution",
+            f"Cam: ({self.cam_x:.1f}, {self.cam_z:.1f})  Yaw: {self.yaw:.1f}°  Pitch: {self.pitch:.1f}°  Zoom: {self.zoom:.2f}",
+            f"Objects: {len(self.objects)}",
+            "Arrows: move | A/D: rotate | W/S: tilt | Scroll: zoom | Space: reset | Esc: exit"
+        ]
+        if bot:
+            lines.append(f"Bot pos: ({bot.x:.1f}, {bot.z:.1f})  Steps: {len(bot.visited_nodes)-1}")
+        y = 10
+        for line in lines:
+            text = font.render(line, True, (255, 255, 255))
+            screen.blit(text, (10, y))
+            y += 25
+
+    def draw(self, screen, bot=None):
+        screen.fill(self.COLOR_BG)
+        self.draw_grid(screen)
+
+        for obj in self.objects:
+            obj.draw(screen, self.world_to_screen)
+
+        # Отрисовка взрывов (если есть)
+        for expl in self.explosions:
+            expl.draw(screen, self.world_to_screen)
+
+        if bot:
+            bot.draw(screen, self.world_to_screen, self.get_scale())
+
+        self.draw_ui(screen, bot)
+        pygame.display.flip()
+
+    def trigger_explosion(self):
+        print("Взрыв создан!")
+        corners = [(-8, -8), (-8, 8), (8, -8), (8, 8)]
+        x, z = random.choice(corners)
+        print(f"Взрыв в точке ({x}, {z})")  # отладка
+        explosion = Explosion(x, z)
+        self.explosions.append(explosion)
+        if self.bot:
+            print(f"[Explosion] triggered at ({x}, {z}), notifying bot")  # <-- исправлено
+            self.bot.notify('explosion', {
+                'sound': 'loud crash',
+                'vision': 'bright_flash',
+                'position': (x, z)
+            })
+
+    # ---------- Запуск (для визуализации) ----------
+    def run(self, bot=None):
+
+        self.bot = bot  # сохраняем ссылку
+
+        pygame.init()
+        screen = pygame.display.set_mode((self.width, self.height))
+        pygame.display.set_caption("AGI Evolution")
+        clock = pygame.time.Clock()
+        self.screen = screen
+
+        running = True
+        while running:
+            # Обработка событий (камера, выход)
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        running = False
+                    if event.key == pygame.K_SPACE:
+                        self.cam_x, self.cam_z = 0.0, 0.0
+                        self.yaw = 45.0
+                        self.pitch = 30.0
+                        self.zoom = 1.0
+                if event.type == pygame.MOUSEWHEEL:
+                    self.zoom += event.y * 0.1
+                    self.zoom = max(0.2, min(3.0, self.zoom))
+
+            # Управление камерой (клавиши)
+            keys = pygame.key.get_pressed()
+            speed = 0.3 / self.zoom
+            if keys[pygame.K_UP]:
+                self.cam_x += math.sin(math.radians(self.yaw)) * speed
+                self.cam_z += math.cos(math.radians(self.yaw)) * speed
+            if keys[pygame.K_DOWN]:
+                self.cam_x -= math.sin(math.radians(self.yaw)) * speed
+                self.cam_z -= math.cos(math.radians(self.yaw)) * speed
+            if keys[pygame.K_LEFT]:
+                self.cam_x -= math.cos(math.radians(self.yaw)) * speed
+                self.cam_z += math.sin(math.radians(self.yaw)) * speed
+            if keys[pygame.K_RIGHT]:
+                self.cam_x += math.cos(math.radians(self.yaw)) * speed
+                self.cam_z -= math.sin(math.radians(self.yaw)) * speed
+            if keys[pygame.K_a]:
+                self.yaw -= 2.0
+            if keys[pygame.K_d]:
+                self.yaw += 2.0
+            if keys[pygame.K_w]:
+                self.pitch += 1.0
+            if keys[pygame.K_s]:
+                self.pitch -= 1.0
+            self.pitch = max(10.0, min(85.0, self.pitch))
+
+            # Обновление бота (если есть)
+            if bot:
+                bot.update(self)
+
+            # Отрисовка
+            self.draw(screen, bot)
+            clock.tick(60)
+
+            # Обновление таймера взрыва
+            if self.explosion_timer > 0:
+                self.explosion_timer -= 1 / 60
+                if self.explosion_timer <= 0:
+                    self.trigger_explosion()
+
+            # Обновление взрывов
+            for expl in self.explosions[:]:
+                expl.update(1 / 60)
+                if not expl.active:
+                    self.explosions.remove(expl)
+
+        pygame.quit()
+
+# db/connector.py
+"""
+[ru] Модуль для работы с БД.
+[en] Module for working with the database.
+"""
+
+import json
+import psycopg2
+import psycopg2.extras
+import numpy as np
+from typing import List, Dict, Optional, Tuple, Any, Union
+
+
+def get_connection(host='localhost', port=5432,
+                   dbname='postgres', user='postgres',
+                   password='postgres'):
+    """
+    [ru] Возвращает соединение с БД.
+    [en] Returns a database connection.
+    """
+    return psycopg2.connect(
+        host=host,
+        port=port,
+        dbname=dbname,
+        user=user,
+        password=password
+    )
+
+
+def load_reflex_rules(schema='agi_evolution'):
+    """
+    [ru] Загружает правила рефлексов из таблицы reflex_pattern.
+    [en] Loads reflex rules from the reflex_pattern table.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        cur.execute(f"SELECT sense_type, signal_type, signal_threshold, action FROM {schema}.reflex_pattern")
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+        return [dict(row) for row in rows]
+    except Exception as e:
+        print(f"[ru] Ошибка загрузки рефлексов: {e}")
+        print(f"[en] Error loading reflexes: {e}")
+        return []
+
+
+def load_instinct_patterns(schema='agi_evolution'):
+    """
+    [ru] Загружает паттерны инстинктов из таблицы instinct_pattern.
+    [en] Loads instinct patterns from the instinct_pattern table.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        cur.execute(f"SELECT pattern, actions FROM {schema}.instinct_pattern")
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+        patterns = []
+        for row in rows:
+            pattern = row['pattern'] if isinstance(row['pattern'], dict) else json.loads(row['pattern'])
+            action = row['actions'] if isinstance(row['actions'], dict) else json.loads(row['actions'])
+            patterns.append({'pattern': pattern, 'action': action})
+        return patterns
+    except Exception as e:
+        print(f"[ru] Ошибка загрузки инстинктов: {e}")
+        print(f"[en] Error loading instincts: {e}")
+        return []
+
+
+def save_generation(generation_num, best_fitness, avg_fitness, schema='agi_evolution'):
+    """
+    [ru] Сохраняет поколение и возвращает его id.
+    [en] Saves a generation and returns its id.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute(
+            f"INSERT INTO {schema}.generations (generation_num, best_fitness, avg_fitness) VALUES (%s, %s, %s) RETURNING id",
+            (generation_num, best_fitness, avg_fitness)
+        )
+        gen_id = cur.fetchone()[0]
+        conn.commit()
+        cur.close()
+        conn.close()
+        return gen_id
+    except Exception as e:
+        print(f"[ru] Ошибка сохранения поколения: {e}")
+        print(f"[en] Error saving generation: {e}")
+        return None
+
+
+def save_genome(generation_id, genome_json, fitness, schema='agi_evolution'):
+    """
+    [ru] Сохраняет геном.
+    [en] Saves a genome.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute(
+            f"INSERT INTO {schema}.genomes (generation_id, genome_json, fitness) VALUES (%s, %s, %s)",
+            (generation_id, json.dumps(genome_json), fitness)
+        )
+        conn.commit()
+        cur.close()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[ru] Ошибка сохранения генома: {e}")
+        print(f"[en] Error saving genome: {e}")
+        return False
+
+
+def load_best_genome(schema='agi_evolution'):
+    """
+    [ru] Загружает лучший геном из БД.
+    [en] Loads the best genome from the database.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+        cur.execute(f"""
+            SELECT g.genome_json, g.fitness, gen.generation_num
+            FROM {schema}.genomes g
+            JOIN {schema}.generations gen ON g.generation_id = gen.id
+            ORDER BY g.fitness DESC
+            LIMIT 1
+        """)
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+        if row:
+            genome_data = row[0]
+            if isinstance(genome_data, dict):
+                genome_json = genome_data
+            else:
+                genome_json = json.loads(genome_data)
+            fitness = row[1]
+            generation = row[2]
+            print(f"[ru] Загружен лучший геном из поколения {generation} с фитнесом {fitness:.2f}")
+            print(f"[en] Loaded best genome from generation {generation} with fitness {fitness:.2f}")
+            return genome_json
+        else:
+            print("[ru] В БД нет сохранённых геномов.")
+            print("[en] No saved genomes in the database.")
+            return None
+    except Exception as e:
+        print(f"[ru] Ошибка загрузки лучшего генома: {e}")
+        print(f"[en] Error loading best genome: {e}")
+        return None
+
+
+def save_generated_pattern(generation_id: int, pattern: np.ndarray,
+                           score: float, rule: dict) -> bool:
+    """
+    [ru] Сохраняет сгенерированный паттерн в БД.
+    [en] Saves a generated pattern to the database.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor()
+
+        cur.execute("""
+            INSERT INTO agi_evolution.generated_patterns 
+            (generation_id, pattern_vector, pattern_score, 
+             sense_type, signal_type, signal_threshold, action)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """, (
+            generation_id,
+            json.dumps(pattern.tolist()),
+            score,
+            rule.get('sense_type', 'unknown'),
+            rule.get('signal_type', 'unknown'),
+            rule.get('threshold', 0.5),
+            rule.get('action', 'unknown')
+        ))
+
+        conn.commit()
+        cur.close()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[ru] Ошибка сохранения паттерна: {e}")
+        print(f"[en] Error saving pattern: {e}")
+        return False
+
+
+def load_generated_patterns(limit: int = 100, schema='agi_evolution') -> List[Dict]:
+    """
+    [ru] Загружает сгенерированные паттерны из БД.
+    [en] Loads generated patterns from the database.
+    """
+    try:
+        conn = get_connection()
+        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+        cur.execute(f"""
+            SELECT id, generation_id, pattern_vector, pattern_score,
+                   sense_type, signal_type, signal_threshold, action, created_at
+            FROM {schema}.generated_patterns
+            ORDER BY pattern_score DESC, created_at DESC
+            LIMIT %s
+        """, (limit,))
+
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+
+        patterns = []
+        for row in rows:
+            patterns.append({
+                'id': row['id'],
+                'generation_id': row['generation_id'],
+                'pattern': np.array(json.loads(row['pattern_vector'])),
+                'score': row['pattern_score'],
+                'sense_type': row['sense_type'],
+                'signal_type': row['signal_type'],
+                'threshold': row['signal_threshold'],
+                'action': row['action'],
+                'created_at': row['created_at']
+            })
+
+        return patterns
+    except Exception as e:
+        print(f"[ru] Ошибка загрузки паттернов: {e}")
+        print(f"[en] Error loading patterns: {e}")
+        return []
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

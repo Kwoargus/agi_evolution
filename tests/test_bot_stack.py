@@ -1,0 +1,523 @@
+# tests/test_bot_stack.py
+"""
+[ru] Контрактные тесты нового стека Bot/Mind/Body/Skills.
+[en] Contract tests for the new Bot/Mind/Body/Skills stack.
+
+Run with:
+    python3 -m unittest tests.test_bot_stack -v
+"""
+
+from __future__ import annotations
+
+import random
+import unittest
+
+from agi_evolution.applications.training import Scenario, run_scenario
+from agi_evolution.cognition import (
+    ConsciousnessSkill,
+    EmotionSkill,
+    InstinctSkill,
+    ReflexSkill,
+    ThinkingSkill,
+)
+from agi_evolution.cognition.base import Skill
+from agi_evolution.domain.entities.genome import BotGenome
+from agi_evolution.domain.entities.identity import generate_identity
+from agi_evolution.domain.values.action import Action, Decision, Perception, Proposal
+from agi_evolution.infrastructure.repositories.bot_repository import InMemoryBotRepository
+from agi_evolution.knowledge.graphs import InMemoryKnowledgeProvider
+from agi_evolution.runtime.action_executor import Executor
+from agi_evolution.runtime.agent import Bot, BotConfig
+from agi_evolution.runtime.cognitive_cycle import Mind
+from agi_evolution.runtime.embodiment import GridBody
+
+
+class WorldObject:
+    def __init__(self, x, z, type="food", **kwargs):
+        self.x = float(x)
+        self.z = float(z)
+        self.type = type
+        self.active = True
+        self.radius = float(kwargs.pop("radius", 0.4))
+        self.size = float(kwargs.pop("size", 1.0))
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+
+
+class TestWorld:
+    def __init__(self, objects=None, bots=None, size=20, task=None):
+        self.objects = list(objects or [])
+        self.bots = list(bots or [])
+        self.world_size = size
+        self.task = task
+
+    def is_within_world(self, x, z):
+        half = self.world_size // 2
+        return -half <= x <= half and -half <= z <= half
+
+    def get_object_at(self, x, z):
+        for obj in self.objects:
+            if not getattr(obj, "active", True):
+                continue
+            half = float(getattr(obj, "radius", getattr(obj, "size", 0.5)) or 0.5)
+            if abs(x - obj.x) < half and abs(z - obj.z) < half:
+                return obj
+        return None
+
+    def remove_object(self, obj):
+        if obj in self.objects:
+            self.objects.remove(obj)
+            return True
+        return False
+
+    def add_object(self, obj):
+        self.objects.append(obj)
+        return obj
+
+
+def skill_spec(genome: BotGenome, kind: str):
+    spec = genome.skill_spec(kind)
+    assert spec is not None
+    return spec
+
+
+def genome_without(kind: str) -> BotGenome:
+    base = BotGenome.default()
+    return BotGenome(
+        params=base.params,
+        reflex_rules=base.reflex_rules,
+        instinct_patterns=base.instinct_patterns,
+        skills=[s for s in base.skills if s["kind"] != kind],
+    )
+
+
+class FixedSkill(Skill):
+    kind = "fixed"
+
+    def __init__(self, spec, genome, *, action_kind="wait", priority=1.0, **options):
+        super().__init__(spec, genome, **options)
+        self.action_kind = action_kind
+        self.fixed_priority = priority
+
+    def propose(self, perception, mind, existing=None):
+        return Proposal(
+            skill_id=self.skill_id,
+            level=self.kind,
+            action=Action(self.action_kind),
+            priority=self.fixed_priority,
+            confidence=1.0,
+            latency_ms=1.0,
+        )
+
+
+class IdentityTests(unittest.TestCase):
+    def test_deterministic_fio_from_dictionaries(self):
+        first = generate_identity(seed=42)
+        second = generate_identity(seed=42)
+        self.assertEqual(first.full_name, second.full_name)
+        self.assertEqual(first.gender, second.gender)
+        self.assertEqual(len(first.full_name.split()), 3)
+        self.assertIn(first.gender, ("male", "female"))
+
+    def test_identity_roundtrip(self):
+        identity = generate_identity(seed="bot-seed", generation=3, parent_a="a", parent_b="b")
+        restored = type(identity).from_dict(identity.to_dict())
+        self.assertEqual(identity, restored)
+
+
+class GenomeTests(unittest.TestCase):
+    def test_default_genome_has_all_skills_and_valid_rules(self):
+        genome = BotGenome.default()
+        self.assertEqual(genome.validate(), [])
+        self.assertEqual(
+            {spec["kind"] for spec in genome.skills},
+            {"reflex", "instinct", "emotion", "thinking", "consciousness"},
+        )
+        self.assertTrue(genome.reflex_rules)
+        self.assertTrue(genome.instinct_patterns)
+
+    def test_roundtrip_preserves_content_hash(self):
+        genome = BotGenome.default()
+        restored = BotGenome.from_dict(genome.to_dict())
+        self.assertEqual(genome.content_hash(), restored.content_hash())
+        self.assertEqual(genome.genome_id, restored.genome_id)
+        self.assertEqual(restored.validate(), [])
+
+    def test_crossover_handles_asymmetric_keys_and_lineage(self):
+        left = BotGenome.default()
+        right = BotGenome.default()
+        left.params["left_only"] = 7
+        right.params["right_only"] = 9
+        right.params["max_hp"] = 200
+
+        child = left.crossover(right, rng=random.Random(1))
+        self.assertIn("left_only", child.params)
+        self.assertIn("right_only", child.params)
+        self.assertGreaterEqual(child.params["max_hp"], 100)
+        self.assertLessEqual(child.params["max_hp"], 200)
+        self.assertEqual(
+            set(child.lineage["parents"]),
+            {left.genome_id, right.genome_id},
+        )
+        self.assertEqual(child.lineage["generation"], 1)
+        self.assertEqual(child.validate(), [])
+        for spec in child.skills:
+            self.assertTrue(spec["parent_ids"])
+
+    def test_mutation_is_deep_and_keeps_ids_unique(self):
+        genome = BotGenome.default()
+        mutated = genome.mutate(1.0, rng=random.Random(2))
+        self.assertEqual(mutated.validate(), [])
+        self.assertNotEqual(mutated.content_hash(), genome.content_hash())
+        ids = [rule["id"] for rule in mutated.reflex_rules]
+        self.assertEqual(len(ids), len(set(ids)))
+
+    def test_legacy_flat_genome_is_migrated(self):
+        legacy = {
+            "speed": 1.5,
+            "max_steps": 500,
+            "step_size": 2.0,
+            "reflex_rules": [
+                {
+                    "id": "r1",
+                    "action": "grab",
+                    "signal_type": "food_smell",
+                    "signal_threshold": 0.2,
+                }
+            ],
+            "instinct_patterns": [],
+        }
+        genome = BotGenome.from_legacy(legacy)
+        self.assertEqual(genome.get("speed"), 1.5)
+        self.assertEqual(genome.get("max_steps"), 500)
+        self.assertEqual(genome.reflex_rules[0]["id"], "r1")
+        self.assertEqual(len(genome.skills), 5)
+        self.assertEqual(genome.validate(), [])
+
+
+class SkillTests(unittest.TestCase):
+    def test_reflex_proposes_grab_for_food_smell(self):
+        genome = BotGenome.default()
+        skill = ReflexSkill(skill_spec(genome, "reflex"), genome)
+        proposal = skill.propose(Perception({"food_smell": 1.0}), None)
+        self.assertIsNotNone(proposal)
+        self.assertEqual(proposal.action.kind, "grab")
+        self.assertEqual(proposal.level, "reflex")
+        self.assertIsNone(skill.propose(Perception({}), None))
+
+    def test_instinct_proposes_run_away_for_predator_and_low_health(self):
+        genome = BotGenome(
+            skills=[s for s in BotGenome.default().skills if s["kind"] == "instinct"],
+            reflex_rules=[],
+            instinct_patterns=[{
+                "id": "in-test",
+                "signals": {"predator_smell": 0.8, "health_ratio": 0.3},
+                "tolerance": 0.3,
+                "min_score": 0.3,
+                "action": "run_away",
+                "priority": 1.5,
+            }],
+        )
+        skill = InstinctSkill(skill_spec(genome, "instinct"), genome)
+        proposal = skill.propose(
+            Perception({"predator_smell": 1.0, "health_ratio": 0.25, "threat": 1.0}),
+            None,
+        )
+        self.assertIsNotNone(proposal)
+        self.assertEqual(proposal.action.kind, "run_away")
+        self.assertEqual(proposal.rule_id, "in-test")
+
+    def test_emotion_appraisal_boosts_fear_actions(self):
+        genome = BotGenome.default()
+        skill = EmotionSkill(skill_spec(genome, "emotion"), genome)
+        perception = Perception({
+            "event_description": "встреча с хищником",
+            "threat": 1.0,
+        })
+        appraisal = skill.appraise(perception)
+        self.assertIsNotNone(appraisal)
+        self.assertEqual(appraisal.emotion, "fear")
+        flee = Proposal(
+            skill_id="test",
+            level="instinct",
+            action=Action("flee"),
+            priority=1.0,
+            confidence=1.0,
+            latency_ms=1.0,
+        )
+        modulated = skill.modulate([flee], perception, None)
+        self.assertGreater(modulated[0].priority, 1.0)
+        self.assertEqual(modulated[0].explanation["emotion"], "fear")
+
+    def test_thinking_activates_without_lower_proposals(self):
+        genome = genome_without("reflex")
+        genome = BotGenome(
+            skills=[s for s in genome.skills if s["kind"] == "thinking"],
+            reflex_rules=[],
+            instinct_patterns=[],
+        )
+        provider = InMemoryKnowledgeProvider([
+            {
+                "task": "найти еду",
+                "tags": ["еда", "поиск"],
+                "action": "investigate",
+                "params": {},
+                "score": 2.0,
+            }
+        ])
+        skill = ThinkingSkill(
+            skill_spec(genome, "thinking"),
+            genome,
+            knowledge=provider,
+        )
+        proposal = skill.propose(
+            Perception({"event_description": "найти еду", "context": {"task": "найти еду"}}),
+            None,
+            existing=[],
+        )
+        self.assertIsNotNone(proposal)
+        self.assertEqual(proposal.action.kind, "investigate")
+        self.assertTrue(skill.last_trace["activated"])
+
+    def test_thinking_skips_when_lower_level_is_confident(self):
+        genome = BotGenome.default()
+        skill = ThinkingSkill(skill_spec(genome, "thinking"), genome)
+        existing = [Proposal(
+            skill_id="reflex",
+            level="reflex",
+            action=Action("grab"),
+            priority=2.0,
+            confidence=1.0,
+            latency_ms=0.2,
+        )]
+        proposal = skill.propose(Perception({}), None, existing=existing)
+        self.assertIsNone(proposal)
+        self.assertFalse(skill.last_trace["activated"])
+
+    def test_consciousness_blocks_harmful_action_against_bot(self):
+        genome = BotGenome.default()
+        skill = ConsciousnessSkill(skill_spec(genome, "consciousness"), genome)
+        harmful = Proposal(
+            skill_id="x",
+            level="reflex",
+            action=Action("attack", target={"type": "bot"}),
+        )
+        benign = Proposal(
+            skill_id="x",
+            level="reflex",
+            action=Action("grab"),
+        )
+        self.assertFalse(skill.allows(harmful, Perception({}), None))
+        self.assertTrue(skill.allows(benign, Perception({}), None))
+        self.assertTrue(skill.last_vetoes)
+
+
+class MindTests(unittest.TestCase):
+    def test_mind_selects_highest_authorized_score(self):
+        genome = BotGenome.default()
+        low = FixedSkill({"skill_id": "sk-low", "kind": "fixed"}, genome, action_kind="wait", priority=0.1)
+        high = FixedSkill({"skill_id": "sk-high", "kind": "fixed"}, genome, action_kind="investigate", priority=5.0)
+        mind = Mind(genome, skills={"sk-low": low, "sk-high": high})
+        decision = mind.decide(Perception({}))
+        self.assertEqual(decision.action.kind, "investigate")
+        self.assertEqual(decision.source_level, "fixed")
+
+    def test_mind_returns_vetoed_wait_when_all_proposals_forbidden(self):
+        genome = BotGenome.default()
+        harmful = FixedSkill({"skill_id": "sk-harm", "kind": "fixed"}, genome, action_kind="attack", priority=100.0)
+        consciousness = ConsciousnessSkill(skill_spec(genome, "consciousness"), genome)
+        mind = Mind(genome, skills={"sk-harm": harmful, "sk-cons": consciousness})
+        decision = mind.decide(Perception({"context": {}}))
+        self.assertEqual(decision.action.kind, "wait")
+        self.assertTrue(decision.vetoed)
+        self.assertIn("vetoed", decision.reason)
+
+    def test_mind_records_outcome_only_after_execution(self):
+        genome = genome_without("thinking")
+        genome = BotGenome(
+            skills=[s for s in genome.skills if s["kind"] in ("reflex", "consciousness")],
+            reflex_rules=[{
+                "id": "rf-food",
+                "signal_type": "food_smell",
+                "signal_threshold": 0.2,
+                "action": "grab",
+                "priority": 2.0,
+            }],
+            instinct_patterns=[],
+        )
+        bot = Bot(genome, GridBody())
+        world = TestWorld([WorldObject(0, 1, "food", smell="food_smell")])
+        self.assertEqual(len(bot.mind.outcomes), 0)
+        result = bot.step(world)
+        self.assertTrue(result.success)
+        self.assertEqual(len(bot.mind.outcomes), 1)
+        self.assertEqual(bot.mind.outcomes.all()[0]["action"]["kind"], "grab")
+
+
+class BodyExecutorTests(unittest.TestCase):
+    def test_move_forward_changes_position(self):
+        body = GridBody(0, 0, heading=0)
+        executor = Executor()
+        result = executor.execute(Decision(Action("move_forward")), None, body)
+        self.assertTrue(result.success)
+        self.assertEqual((body.x, body.z), (0.0, 1.0))
+
+    def test_move_is_blocked_by_object(self):
+        world = TestWorld([WorldObject(0, 1, "food")])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(Decision(Action("move_forward")), None, body)
+        self.assertFalse(result.success)
+        self.assertEqual((body.x, body.z), (0.0, 0.0))
+
+    def test_flee_turns_away_and_moves(self):
+        body = GridBody(0, 0, heading=0)
+        executor = Executor()
+        result = executor.execute(
+            Decision(Action("flee", target=(0, 1))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertLess(body.z, 0.0)
+
+    def test_grid_body_senses_food_and_predator(self):
+        food = WorldObject(0, 1, "food", smell="food_smell")
+        predator = WorldObject(3, 0, "predator", smell="predator_smell", danger_level=0.9)
+        body = GridBody(perception_range=8.0)
+        perception = body.sense(TestWorld([food, predator]))
+        self.assertEqual(perception["food_smell"], 1.0)
+        self.assertEqual(perception["predator_smell"], 1.0)
+        self.assertGreater(perception["threat"], 0.0)
+        self.assertIn("хищник", perception["event_description"])
+
+
+class BotIntegrationTests(unittest.TestCase):
+    def test_bot_grab_food_and_outcome_after_execution(self):
+        genome = BotGenome(
+            skills=[s for s in BotGenome.default().skills if s["kind"] in ("reflex", "consciousness")],
+            reflex_rules=[{
+                "id": "rf-food",
+                "signal_type": "food_smell",
+                "signal_threshold": 0.2,
+                "action": "grab",
+                "priority": 2.0,
+            }],
+            instinct_patterns=[],
+        )
+        food = WorldObject(0, 1, "food", smell="food_smell")
+        world = TestWorld([food])
+        bot = Bot(genome, GridBody(seed=1))
+        result = bot.step(world)
+        self.assertTrue(result.success)
+        self.assertEqual(result.action.kind, "grab")
+        self.assertEqual(world.objects, [])
+        self.assertEqual(bot.body.food_collected, 1)
+        self.assertEqual(len(bot.mind.outcomes), 1)
+        self.assertGreater(bot.mind.outcomes.all()[0]["reward"], 0.0)
+
+    def test_bot_approaches_distant_food_before_grabbing(self):
+        food = WorldObject(0, 4, "food", smell="food_smell")
+        world = TestWorld([food])
+        bot = Bot(BotGenome.default(), GridBody(seed=1))
+        perception = bot.body.sense(world)
+        self.assertEqual(perception["food_smell"], 0.0)
+        self.assertEqual(perception["food_detected"], 1.0)
+        result = bot.step(world)
+        self.assertTrue(result.success)
+        self.assertEqual(result.action.kind, "approach")
+        self.assertGreater(bot.z, 0.0)
+
+    def test_bot_does_not_act_after_death(self):
+        bot = Bot(BotGenome.default(), GridBody(health=0))
+        result = bot.step(TestWorld())
+        self.assertFalse(result.success)
+        self.assertEqual(result.reason, "bot_dead")
+        self.assertEqual(len(bot.mind.outcomes), 0)
+
+    def test_bot_reset_restores_health_without_touching_genome(self):
+        bot = Bot(BotGenome.default(), GridBody())
+        before = bot.genome.content_hash()
+        bot.health = 10
+        bot.reset()
+        self.assertEqual(bot.health, bot.max_hp)
+        self.assertEqual(bot.genome.content_hash(), before)
+
+    def test_bot_reproduce_creates_child_with_lineage(self):
+        parent_a = Bot(BotGenome.default(), GridBody())
+        parent_b = Bot(BotGenome.default(), GridBody())
+        child = parent_a.reproduce(parent_b, rng=random.Random(5))
+        self.assertEqual(child.identity.generation, 1)
+        self.assertEqual(child.identity.parent_a, parent_a.bot_id)
+        self.assertEqual(child.identity.parent_b, parent_b.bot_id)
+        self.assertEqual(child.genome.lineage["generation"], 1)
+        self.assertNotEqual(child.bot_id, parent_a.bot_id)
+
+
+class RepositoryTests(unittest.TestCase):
+    def test_bot_roundtrip_and_outcomes(self):
+        repo = InMemoryBotRepository()
+        genome = BotGenome(
+            skills=[s for s in BotGenome.default().skills if s["kind"] in ("reflex", "consciousness")],
+            reflex_rules=[{
+                "id": "rf-food",
+                "signal_type": "food_smell",
+                "signal_threshold": 0.2,
+                "action": "grab",
+                "priority": 2.0,
+            }],
+            instinct_patterns=[],
+        )
+        bot = Bot(genome, GridBody(), repository=repo, config=BotConfig(save_outcomes=True))
+        world = TestWorld([WorldObject(0, 1, "food", smell="food_smell")])
+        bot.step(world)
+        bot.save()
+
+        loaded = Bot.load(bot.bot_id, repo, body=GridBody())
+        self.assertEqual(loaded.full_name, bot.full_name)
+        self.assertEqual(loaded.genome.content_hash(), bot.genome.content_hash())
+        self.assertEqual(loaded.identity.parent_a, bot.identity.parent_a)
+        self.assertEqual(len(repo.outcomes(bot.bot_id)), 1)
+        self.assertEqual(len(repo.list_bots()), 1)
+
+    def test_genealogy_contains_ancestors_and_skill_parents(self):
+        repo = InMemoryBotRepository()
+        parent_a = Bot(BotGenome.default(), GridBody(), repository=repo)
+        parent_b = Bot(BotGenome.default(), GridBody(), repository=repo)
+        child = parent_a.reproduce(parent_b, repository=repo, rng=random.Random(7))
+        for bot in (parent_a, parent_b, child):
+            repo.save_bot(bot)
+
+        genealogy = repo.genealogy(child.bot_id)
+        ids = {item["bot_id"] for item in genealogy["ancestors"]}
+        self.assertIn(child.bot_id, ids)
+        self.assertIn(parent_a.bot_id, ids)
+        self.assertIn(parent_b.bot_id, ids)
+        self.assertTrue(genealogy["skills"])
+        self.assertTrue(any(skill["parent_ids"] for skill in genealogy["skills"]))
+
+
+class ScenarioTests(unittest.TestCase):
+    def test_runner_stops_when_success_criteria_met(self):
+        food = WorldObject(0, 1, "food", smell="food_smell")
+        world = TestWorld([food])
+        bot = Bot(BotGenome.default(), GridBody(seed=1))
+        scenario = Scenario(
+            name="training-food",
+            max_steps=10,
+            mode="training",
+            success_criteria={"min_food_collected": 1},
+        )
+        metrics = run_scenario(scenario, [bot], world)
+        self.assertEqual(metrics["steps"], 1)
+        self.assertEqual(metrics["food_collected"], 1)
+        self.assertEqual(metrics["outcomes"], 1)
+        self.assertGreater(metrics["fitness"], 0.0)
+
+    def test_runner_rejects_unknown_mode(self):
+        with self.assertRaises(ValueError):
+            Scenario(name="bad", mode="unknown")
+
+
+if __name__ == "__main__":
+    unittest.main()

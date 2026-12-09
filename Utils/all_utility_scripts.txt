@@ -1,0 +1,1269 @@
+
+Вот скрипт compare_evolution_with_gan.py
+# scripts/compare_evolution_with_gan.py
+import sys
+import os
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import matplotlib.pyplot as plt
+import numpy as np
+from core.world import World
+from core.evolution import EvolutionEngine
+from models.gan import GAN, PatternRepository
+import pandas as pd
+
+
+class EvolutionComparison:
+    """
+    Сравнивает эволюцию с GAN и без GAN.
+    """
+
+    def __init__(self, world, population_size=10, generations=15, steps_per_episode=200):
+        self.world = world
+        self.population_size = population_size
+        self.generations = generations
+        self.steps_per_episode = steps_per_episode
+
+    def run_comparison(self):
+        """Запускает два параллельных процесса эволюции."""
+        print("=== Запуск сравнения эволюции с GAN и без GAN ===")
+
+        # Эволюция без GAN
+        print("\n1. Запуск эволюции БЕЗ GAN...")
+        engine_no_gan = EvolutionEngine(
+            world=self.world,
+            population_size=self.population_size,
+            generations=self.generations,
+            steps_per_episode=self.steps_per_episode,
+            elite_count=2,
+            mutation_rate=0.15,
+            use_gan=False
+        )
+        history_no_gan = engine_no_gan.run(save_to_db=False)
+
+        # Эволюция с GAN
+        print("\n2. Запуск эволюции С GAN...")
+        engine_with_gan = EvolutionEngine(
+            world=self.world,
+            population_size=self.population_size,
+            generations=self.generations,
+            steps_per_episode=self.steps_per_episode,
+            elite_count=2,
+            mutation_rate=0.15,
+            use_gan=True,
+            gan_training_epochs=5
+        )
+        history_with_gan = engine_with_gan.run(save_to_db=False)
+
+        # Сохраняем результаты
+        self.results = {
+            'no_gan': history_no_gan,
+            'with_gan': history_with_gan,
+            'engine_no_gan': engine_no_gan,
+            'engine_with_gan': engine_with_gan
+        }
+
+        return self.results
+
+    def visualize_comparison(self):
+        """Визуализирует сравнение двух подходов."""
+        if not hasattr(self, 'results'):
+            print("Сначала запустите run_comparison()")
+            return
+
+        fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+        fig.suptitle('Сравнение эволюции с GAN и без GAN', fontsize=16)
+
+        # 1. Сравнение фитнеса по поколениям
+        ax1 = axes[0, 0]
+        ax1.plot(self.results['no_gan'], label='Без GAN', color='red', linewidth=2)
+        ax1.plot(self.results['with_gan'], label='С GAN', color='blue', linewidth=2)
+        ax1.set_title('Лучший фитнес по поколениям')
+        ax1.set_xlabel('Поколение')
+        ax1.set_ylabel('Фитнес')
+        ax1.legend()
+        ax1.grid(True)
+
+        # 2. Разница в фитнесе
+        ax2 = axes[0, 1]
+        diff = np.array(self.results['with_gan']) - np.array(self.results['no_gan'])
+        ax2.bar(range(len(diff)), diff, color='green' if diff[-1] > 0 else 'red', alpha=0.7)
+        ax2.axhline(y=0, color='black', linestyle='-', linewidth=0.5)
+        ax2.set_title('Разница в фитнесе (GAN - без GAN)')
+        ax2.set_xlabel('Поколение')
+        ax2.set_ylabel('Разница')
+        ax2.grid(True)
+
+        # 3. Обучение GAN (потери)
+        ax3 = axes[1, 0]
+        engine = self.results['engine_with_gan']
+        if hasattr(engine, 'gan') and engine.gan:
+            g_losses = engine.gan.generator_losses
+            d_losses = engine.gan.discriminator_losses
+            if g_losses and d_losses:
+                ax3.plot(g_losses, label='Generator Loss', alpha=0.7, color='orange')
+                ax3.plot(d_losses, label='Discriminator Loss', alpha=0.7, color='purple')
+                ax3.set_title('Потери GAN')
+                ax3.set_xlabel('Итерация')
+                ax3.set_ylabel('Потеря')
+                ax3.legend()
+                ax3.grid(True)
+
+        # 4. Статистика паттернов
+        ax4 = axes[1, 1]
+        if hasattr(engine, 'pattern_repository') and engine.pattern_repository:
+            scores = engine.pattern_repository.scores
+            if scores:
+                ax4.hist(scores, bins=20, alpha=0.7, color='teal')
+                ax4.axvline(x=0.7, color='red', linestyle='--', label='Порог качества')
+                ax4.set_title('Распределение оценок паттернов')
+                ax4.set_xlabel('Оценка')
+                ax4.set_ylabel('Частота')
+                ax4.legend()
+                ax4.grid(True)
+
+        plt.tight_layout()
+        plt.show()
+
+    def generate_report(self):
+        """Генерирует текстовый отчёт о сравнении."""
+        if not hasattr(self, 'results'):
+            print("Сначала запустите run_comparison()")
+            return
+
+        report = []
+        report.append("=" * 60)
+        report.append("ОТЧЁТ О СРАВНЕНИИ ЭВОЛЮЦИИ")
+        report.append("=" * 60)
+
+        no_gan = self.results['no_gan']
+        with_gan = self.results['with_gan']
+
+        report.append(f"\n1. Общая информация:")
+        report.append(f"   - Поколений: {len(no_gan)}")
+        report.append(f"   - Размер популяции: {self.population_size}")
+
+        report.append(f"\n2. Без GAN:")
+        report.append(f"   - Лучший фитнес: {max(no_gan):.2f}")
+        report.append(f"   - Средний фитнес: {np.mean(no_gan):.2f}")
+        report.append(f"   - Стандартное отклонение: {np.std(no_gan):.2f}")
+        report.append(f"   - Фитнес в последнем поколении: {no_gan[-1]:.2f}")
+
+        report.append(f"\n3. С GAN:")
+        report.append(f"   - Лучший фитнес: {max(with_gan):.2f}")
+        report.append(f"   - Средний фитнес: {np.mean(with_gan):.2f}")
+        report.append(f"   - Стандартное отклонение: {np.std(with_gan):.2f}")
+        report.append(f"   - Фитнес в последнем поколении: {with_gan[-1]:.2f}")
+
+        report.append(f"\n4. Разница (GAN - без GAN):")
+        report.append(f"   - Разница в лучшем фитнесе: {max(with_gan) - max(no_gan):.2f}")
+        report.append(f"   - Разница в среднем фитнесе: {np.mean(with_gan) - np.mean(no_gan):.2f}")
+        report.append(f"   - Разница в последнем поколении: {with_gan[-1] - no_gan[-1]:.2f}")
+
+        improvement = (with_gan[-1] - no_gan[-1]) / (no_gan[-1] + 1e-8) * 100
+        report.append(f"   - Улучшение (в %): {improvement:.1f}%")
+
+        # Дополнительная информация о GAN
+        engine = self.results['engine_with_gan']
+        if hasattr(engine, 'gan') and engine.gan:
+            gan_stats = engine.gan.get_training_stats()
+            report.append(f"\n5. Статистика GAN:")
+            report.append(f"   - Размер буфера опыта: {gan_stats.get('buffer_size', 0)}")
+            report.append(f"   - Всего сгенерировано паттернов: {gan_stats.get('total_generations', 0)}")
+            report.append(f"   - Средняя потеря генератора: {gan_stats.get('avg_g_loss', 0):.4f}")
+            report.append(f"   - Средняя потеря дискриминатора: {gan_stats.get('avg_d_loss', 0):.4f}")
+
+            if hasattr(engine, 'pattern_repository') and engine.pattern_repository:
+                repo = engine.pattern_repository
+                report.append(f"\n6. Репозиторий паттернов:")
+                report.append(f"   - Сохранено паттернов: {len(repo.patterns)}")
+                report.append(f"   - Средняя оценка: {repo.get_average_score():.4f}")
+                if repo.scores:
+                    report.append(f"   - Максимальная оценка: {max(repo.scores):.4f}")
+                    report.append(f"   - Паттернов выше порога: {sum(1 for s in repo.scores if s > 0.7)}")
+
+        report.append("\n" + "=" * 60)
+
+        return "\n".join(report)
+
+
+def run_comparison_and_analyze():
+    """Запускает сравнение и выводит результаты."""
+    # Создаём мир
+    world = World(width=800, height=600, world_size=20, cell_size=40)
+
+    # Добавляем объекты в мир
+    from core.objects import GameObject, Predator, Food
+
+    # Огонь
+    fire = GameObject(-5, -5, obj_type="fire", temperature=800, size=1.0)
+    world.add_object(fire)
+
+    # Хищник
+    predator = Predator(8, 8, name="wolf", obj_type="predator", smell="predator_smell")
+    world.add_object(predator)
+
+    # Еда
+    food1 = Food(-6, 6, name="apple", obj_type="food", smell="food_smell")
+    food2 = Food(6, -6, name="apple", obj_type="food", smell="food_smell")
+    world.add_object(food1)
+    world.add_object(food2)
+
+    # Запускаем сравнение
+    comparator = EvolutionComparison(
+        world=world,
+        population_size=8,
+        generations=10,
+        steps_per_episode=150
+    )
+
+    results = comparator.run_comparison()
+
+    # Визуализируем
+    comparator.visualize_comparison()
+
+    # Выводим отчёт
+    report = comparator.generate_report()
+    print(report)
+
+    # Сохраняем отчёт в файл
+    with open('evolution_comparison_report.txt', 'w', encoding='utf-8') as f:
+        f.write(report)
+    print("\nОтчёт сохранён в 'evolution_comparison_report.txt'")
+
+
+if __name__ == "__main__":
+    run_comparison_and_analyze()
+
+
+
+Вот скрипт run_all.sh
+# run_all.sh - Альтернативный способ запуска экспериментов
+
+echo
+"========================================"
+echo
+"ЗАПУСК ВСЕХ ЭКСПЕРИМЕНТОВ"
+echo
+"========================================"
+
+# Определяем команду Python
+if command - v python3 & > / dev / null; then
+PYTHON_CMD = "python3"
+elif command - v
+python & > / dev / null;
+then
+PYTHON_CMD = "python"
+else
+echo
+"❌ Python не найден!"
+exit
+1
+fi
+
+echo
+"Используется: $PYTHON_CMD"
+
+# Список экспериментов
+EXPERIMENTS = (
+    "scripts/test_gan.py"
+    "scripts/compare_evolution_with_gan.py"
+    "scripts/test_genome_improvement.py"
+    "tests/test_gan_integration.py"
+)
+
+for SCRIPT in "${EXPERIMENTS[@]}"; do
+echo
+""
+echo
+"========================================"
+echo
+"Запуск: $SCRIPT"
+echo
+"========================================"
+
+if [-f "$SCRIPT"]; then
+$PYTHON_CMD
+"$SCRIPT"
+if [ $? -eq 0]; then
+echo
+"✅ $SCRIPT успешно выполнен"
+else
+echo
+"❌ $SCRIPT завершился с ошибкой"
+fi
+else
+echo
+"❌ Файл не найден: $SCRIPT"
+fi
+
+echo
+""
+echo
+"Нажмите Enter для продолжения..."
+read
+done
+
+echo
+"========================================"
+echo
+"ВСЕ ЭКСПЕРИМЕНТЫ ЗАВЕРШЕНЫ"
+echo
+"========================================"
+
+
+
+Вот скрипт visualize_gan_training.py
+# scripts/visualize_gan_training.py
+import sys
+import os
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
+import numpy as np
+from models.gan import GAN
+import torch
+from collections import deque
+import time
+
+
+class GANTrainingVisualizer:
+    """
+    Визуализатор процесса обучения GAN в реальном времени.
+    """
+
+    def __init__(self, gan: GAN, save_path: str = 'gan_training.gif'):
+        self.gan = gan
+        self.save_path = save_path
+        self.fig, self.axes = None, None
+        self.loss_history = {'g_loss': [], 'd_loss': []}
+        self.score_history = []
+        self.pattern_history = []
+
+    def setup_plot(self):
+        """Настраивает окна для визуализации."""
+        self.fig, self.axes = plt.subplots(2, 2, figsize=(15, 10))
+        self.fig.suptitle('GAN Training Visualization', fontsize=16)
+
+        # Потери
+        self.axes[0, 0].set_title('Generator & Discriminator Losses')
+        self.axes[0, 0].set_xlabel('Iteration')
+        self.axes[0, 0].set_ylabel('Loss')
+        self.axes[0, 0].grid(True)
+
+        # Оценки паттернов
+        self.axes[0, 1].set_title('Pattern Quality Scores')
+        self.axes[0, 1].set_xlabel('Generation')
+        self.axes[0, 1].set_ylabel('Score')
+        self.axes[0, 1].set_ylim(0, 1)
+        self.axes[0, 1].grid(True)
+
+        # Тепловая карта паттернов
+        self.axes[1, 0].set_title('Generated Patterns (Heatmap)')
+
+        # Статистика
+        self.axes[1, 1].set_title('GAN Statistics')
+        self.axes[1, 1].axis('off')
+
+        plt.tight_layout()
+
+    def update(self, frame):
+        """Обновляет графики на каждом шаге."""
+        # Обновляем потери
+        if self.gan.generator_losses and self.gan.discriminator_losses:
+            g_losses = self.gan.generator_losses[-200:]
+            d_losses = self.gan.discriminator_losses[-200:]
+
+            self.axes[0, 0].clear()
+            self.axes[0, 0].plot(g_losses, label='Generator', color='blue', alpha=0.7)
+            self.axes[0, 0].plot(d_losses, label='Discriminator', color='red', alpha=0.7)
+            self.axes[0, 0].set_title('Generator & Discriminator Losses')
+            self.axes[0, 0].set_xlabel('Iteration')
+            self.axes[0, 0].set_ylabel('Loss')
+            self.axes[0, 0].legend()
+            self.axes[0, 0].grid(True)
+
+        # Обновляем оценки паттернов
+        if hasattr(self.gan, 'pattern_repository') and self.gan.pattern_repository:
+            scores = self.gan.pattern_repository.scores[-50:]
+            self.axes[0, 1].clear()
+            self.axes[0, 1].bar(range(len(scores)), scores, color='green', alpha=0.7)
+            self.axes[0, 1].axhline(y=0.7, color='red', linestyle='--', label='Quality threshold')
+            self.axes[0, 1].set_title('Pattern Quality Scores')
+            self.axes[0, 1].set_xlabel('Pattern #')
+            self.axes[0, 1].set_ylabel('Score')
+            self.axes[0, 1].set_ylim(0, 1)
+            self.axes[0, 1].legend()
+            self.axes[0, 1].grid(True)
+
+        # Обновляем тепловую карту паттернов
+        if hasattr(self.gan, 'generator'):
+            patterns = self.gan.generate_batch(10)
+            self.axes[1, 0].clear()
+            im = self.axes[1, 0].imshow(patterns, aspect='auto', cmap='viridis')
+            self.axes[1, 0].set_title('Generated Patterns (Heatmap)')
+            self.axes[1, 0].set_xlabel('Pattern Dimension')
+            self.axes[1, 0].set_ylabel('Pattern #')
+            plt.colorbar(im, ax=self.axes[1, 0])
+
+        # Обновляем статистику
+        self.axes[1, 1].clear()
+        self.axes[1, 1].axis('off')
+        stats = self.gan.get_training_stats() if hasattr(self.gan, 'get_training_stats') else {}
+
+        stats_text = f"""
+        GAN Training Statistics:
+
+        Buffer Size: {stats.get('buffer_size', 0)}
+        Total Generations: {stats.get('total_generations', 0)}
+        Pattern Dim: {stats.get('pattern_dim', 0)}
+        Latent Dim: {stats.get('latent_dim', 0)}
+
+        Avg G Loss: {stats.get('avg_g_loss', 0):.4f}
+        Avg D Loss: {stats.get('avg_d_loss', 0):.4f}
+
+        Recent Pattern Scores:
+        Best: {max(scores) if scores else 'N/A'}
+        Avg: {np.mean(scores) if scores else 'N/A'}
+        """
+
+        self.axes[1, 1].text(0.1, 0.9, stats_text, transform=self.axes[1, 1].transAxes,
+                             fontsize=10, verticalalignment='top')
+
+        return self.axes
+
+
+def train_gan_with_visualization():
+    """
+    Обучает GAN с визуализацией процесса в реальном времени.
+    """
+    print("Инициализация GAN...")
+    gan = GAN(
+        latent_dim=64,
+        pattern_dim=32,
+        batch_size=16,
+        lr_generator=0.0002,
+        lr_discriminator=0.0002
+    )
+
+    # Генерируем синтетические данные с разными паттернами
+    print("Генерация обучающих данных...")
+    experiences = []
+
+    # Разные типы опыта для обучения
+    for _ in range(200):
+        # Паттерн 1: Поиск еды (высокий reward)
+        state = np.array([0.8, 0.2, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0])
+        action = 0  # grab
+        reward = 10.0
+        next_state = np.array([0.9, 0.3, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0])
+        experiences.append((state, action, reward, next_state))
+
+    for _ in range(200):
+        # Паттерн 2: Убегание от опасности (высокий reward)
+        state = np.array([0.1, 0.8, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0])
+        action = 2  # run_away
+        reward = 8.0
+        next_state = np.array([0.1, 0.9, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0])
+        experiences.append((state, action, reward, next_state))
+
+    for _ in range(200):
+        # Паттерн 3: Исследование (средний reward)
+        state = np.array([0.5, 0.5, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0])
+        action = 3  # move_on
+        reward = 2.0
+        next_state = np.array([0.6, 0.6, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0])
+        experiences.append((state, action, reward, next_state))
+
+    gan.add_experiences(experiences)
+    print(f"Добавлено {len(experiences)} переходов в буфер")
+
+    # Создаём визуализатор
+    visualizer = GANTrainingVisualizer(gan)
+    visualizer.setup_plot()
+
+    print("Начинаем обучение с визуализацией...")
+
+    # Функция для обновления графиков
+    def update_plot(frame):
+        # Тренируем GAN
+        patterns = gan.prepare_training_data()
+        if patterns is not None and len(patterns) > 0:
+            g_loss, d_loss = gan.train_step(patterns)
+            visualizer.loss_history['g_loss'].append(g_loss)
+            visualizer.loss_history['d_loss'].append(d_loss)
+
+        # Генерируем и оцениваем паттерны
+        if frame % 5 == 0:
+            test_patterns = gan.generate_batch(10)
+            for pattern in test_patterns:
+                score = gan.discriminator.evaluate_pattern(pattern)
+                visualizer.score_history.append(score)
+
+            # Сохраняем паттерны для истории
+            if len(visualizer.pattern_history) < 20:
+                visualizer.pattern_history.append(test_patterns[0])
+
+        return visualizer.update(frame)
+
+    # Создаём анимацию
+    anim = animation.FuncAnimation(
+        visualizer.fig,
+        update_plot,
+        frames=100,
+        interval=500,
+        blit=False
+    )
+
+    # Показываем анимацию
+    plt.show()
+
+    # Сохраняем анимацию в GIF
+    try:
+        anim.save(visualizer.save_path, writer='pillow', fps=2)
+        print(f"Анимация сохранена в {visualizer.save_path}")
+    except Exception as e:
+        print(f"Не удалось сохранить анимацию: {e}")
+
+    return gan
+
+
+if __name__ == "__main__":
+    gan = train_gan_with_visualization()
+
+
+
+Вот скрипт test_gan.py
+# scripts/test_gan.py
+import sys
+import os
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import torch
+import numpy as np
+from models.gan import GAN, ExperienceEncoder, PatternRepository
+
+
+def test_gan():
+    """Тестирует работу GAN с синтетическими данными."""
+    print("Тестирование GAN...")
+
+    # Создаём GAN
+    gan = GAN(
+        latent_dim=64,
+        pattern_dim=32,
+        batch_size=8
+    )
+
+    # Генерируем синтетические данные
+    print("Генерация синтетических данных...")
+    synthetic_experiences = []
+    for _ in range(100):
+        state = np.random.randn(8)
+        action = np.random.randint(0, 4)
+        reward = np.random.randn()
+        next_state = np.random.randn(8)
+        synthetic_experiences.append((state, action, reward, next_state))
+
+    # Обучаем GAN
+    print("Обучение GAN...")
+    gan.add_experiences(synthetic_experiences)
+    results = gan.train(epochs=20, verbose=True)
+
+    # Генерируем новые паттерны
+    print("Генерация новых паттернов...")
+    patterns = gan.generate_batch(10)
+    print(f"Сгенерировано {len(patterns)} паттернов")
+
+    # Создаём репозиторий и оцениваем паттерны
+    repo = PatternRepository()
+    evaluator = gan.pattern_evaluator
+    for pattern in patterns:
+        score = evaluator.evaluate_pattern(pattern)
+        repo.add_pattern(pattern, score)
+
+    print(f"Лучшая оценка паттерна: {max(repo.scores):.4f}")
+    print(f"Средняя оценка: {repo.get_average_score():.4f}")
+
+    # Генерируем правила
+    print("\nГенерация правил из паттернов:")
+    for i in range(3):
+        rule = gan.generate_rule()
+        print(f"  Правило {i + 1}: {rule}")
+
+    print("\nТестирование завершено!")
+
+
+if __name__ == "__main__":
+    test_gan()
+
+
+
+Вот скрипт test_gan_integration.py
+# scripts/test_gan.py
+import sys
+import os
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import torch
+import numpy as np
+from models.gan import GAN, ExperienceEncoder, PatternRepository
+
+
+def test_gan():
+    """Тестирует работу GAN с синтетическими данными."""
+    print("Тестирование GAN...")
+
+    # Создаём GAN
+    gan = GAN(
+        latent_dim=64,
+        pattern_dim=32,
+        batch_size=8
+    )
+
+    # Генерируем синтетические данные
+    print("Генерация синтетических данных...")
+    synthetic_experiences = []
+    for _ in range(100):
+        state = np.random.randn(8)
+        action = np.random.randint(0, 4)
+        reward = np.random.randn()
+        next_state = np.random.randn(8)
+        synthetic_experiences.append((state, action, reward, next_state))
+
+    # Обучаем GAN
+    print("Обучение GAN...")
+    gan.add_experiences(synthetic_experiences)
+    results = gan.train(epochs=20, verbose=True)
+
+    # Генерируем новые паттерны
+    print("Генерация новых паттернов...")
+    patterns = gan.generate_batch(10)
+    print(f"Сгенерировано {len(patterns)} паттернов")
+
+    # Создаём репозиторий и оцениваем паттерны
+    repo = PatternRepository()
+    evaluator = gan.pattern_evaluator
+    for pattern in patterns:
+        score = evaluator.evaluate_pattern(pattern)
+        repo.add_pattern(pattern, score)
+
+    print(f"Лучшая оценка паттерна: {max(repo.scores):.4f}")
+    print(f"Средняя оценка: {repo.get_average_score():.4f}")
+
+    # Генерируем правила
+    print("\nГенерация правил из паттернов:")
+    for i in range(3):
+        rule = gan.generate_rule()
+        print(f"  Правило {i + 1}: {rule}")
+
+    print("\nТестирование завершено!")
+
+
+if __name__ == "__main__":
+    test_gan()
+
+
+
+Вот скрипт test_gan_only.py
+# test_gan_only.py
+"""
+Тестирует GAN без использования pygame.
+"""
+import sys
+import os
+import numpy as np
+
+print("Тестирование GAN без pygame...")
+
+# Проверяем numpy
+try:
+    import numpy as np
+
+    print(f"✅ NumPy: {np.__version__}")
+except Exception as e:
+    print(f"❌ NumPy: {e}")
+    sys.exit(1)
+
+# Проверяем torch
+try:
+    import torch
+
+    print(f"✅ PyTorch: {torch.__version__}")
+    print(f"   CUDA: {torch.cuda.is_available()}")
+    if torch.cuda.is_available():
+        print(f"   GPU: {torch.cuda.get_device_name(0)}")
+except Exception as e:
+    print(f"❌ PyTorch: {e}")
+    sys.exit(1)
+
+# Импортируем GAN
+try:
+    from models.gan import GAN, ExperienceEncoder, PatternRepository
+
+    print("✅ GAN модуль загружен")
+except Exception as e:
+    print(f"❌ GAN: {e}")
+    import traceback
+
+    traceback.print_exc()
+    sys.exit(1)
+
+# Создаём GAN с меньшими размерами для теста
+try:
+    gan = GAN(latent_dim=16, pattern_dim=12, batch_size=4)
+    print(f"✅ GAN создан на устройстве: {gan.device}")
+except Exception as e:
+    print(f"❌ Ошибка создания GAN: {e}")
+    import traceback
+
+    traceback.print_exc()
+    sys.exit(1)
+
+# Генерируем паттерн
+try:
+    pattern = gan.generate_pattern()
+    print(f"✅ Сгенерирован паттерн размером: {pattern.shape}")
+    print(f"   Первые 5 значений: {pattern[:5]}")
+except Exception as e:
+    print(f"❌ Ошибка генерации паттерна: {e}")
+    import traceback
+
+    traceback.print_exc()
+    sys.exit(1)
+
+# Генерируем батч
+try:
+    patterns = gan.generate_batch(n=5)
+    print(f"✅ Сгенерирован батч: {patterns.shape}")
+except Exception as e:
+    print(f"❌ Ошибка генерации батча: {e}")
+    import traceback
+
+    traceback.print_exc()
+    sys.exit(1)
+
+# Создаём синтетические данные и обучаем
+try:
+    print("\nСоздание синтетических данных для обучения...")
+    experiences = []
+    for _ in range(100):
+        state = np.random.randn(8)
+        action = np.random.randint(0, 4)
+        reward = np.random.randn()
+        next_state = np.random.randn(8)
+        experiences.append((state, action, reward, next_state))
+
+    gan.add_experiences(experiences)
+    print(f"✅ Добавлено {len(experiences)} переходов")
+
+    print("Обучение GAN...")
+    results = gan.train(epochs=5, verbose=True)
+    print(f"✅ Обучение завершено")
+    if results['g_loss'] and results['d_loss']:
+        print(f"   Потери генератора (последние 5): {results['g_loss'][-5:]}")
+        print(f"   Потери дискриминатора (последние 5): {results['d_loss'][-5:]}")
+except Exception as e:
+    print(f"❌ Ошибка обучения: {e}")
+    import traceback
+
+    traceback.print_exc()
+    # Не завершаем скрипт, продолжаем с генерацией
+
+# Генерируем правило
+try:
+    rule = gan.generate_rule()
+    print(f"\n✅ Сгенерировано правило рефлекса:")
+    print(f"   sense_type: {rule['sense_type']}")
+    print(f"   signal_type: {rule['signal_type']}")
+    print(f"   action: {rule['action']}")
+    print(f"   threshold: {rule['threshold']:.2f}")
+except Exception as e:
+    print(f"❌ Ошибка генерации правила: {e}")
+
+# Получаем статистику
+try:
+    stats = gan.get_training_stats()
+    print(f"\n✅ Статистика GAN:")
+    print(f"   Размер буфера: {stats['buffer_size']}")
+    print(f"   Всего генераций: {stats['total_generations']}")
+    if stats.get('avg_g_loss'):
+        print(f"   Средняя потеря генератора: {stats['avg_g_loss']:.4f}")
+    if stats.get('avg_d_loss'):
+        print(f"   Средняя потеря дискриминатора: {stats['avg_d_loss']:.4f}")
+except Exception as e:
+    print(f"❌ Ошибка получения статистики: {e}")
+
+# Сохраняем модели
+try:
+    os.makedirs('../models', exist_ok=True)
+    gan.save_models('models/test_gan')
+    print("✅ Модели сохранены")
+except Exception as e:
+    print(f"❌ Ошибка сохранения: {e}")
+
+print("\n✅ Все тесты пройдены успешно!")
+
+
+# # test_gan_only.py
+# """
+# Тестирует GAN без использования pygame.
+# """
+# import sys
+#
+# print("Тестирование GAN без pygame...")
+#
+# try:
+#     # Пытаемся импортировать numpy
+#     import numpy as np
+#
+#     print(f"✅ NumPy: {np.__version__}")
+# except Exception as e:
+#     print(f"❌ NumPy: {e}")
+#     sys.exit(1)
+#
+# try:
+#     # Пытаемся импортировать torch
+#     import torch
+#
+#     print(f"✅ PyTorch: {torch.__version__}")
+#     print(f"   CUDA: {torch.cuda.is_available()}")
+# except Exception as e:
+#     print(f"❌ PyTorch: {e}")
+#     sys.exit(1)
+#
+# try:
+#     # Импортируем GAN
+#     from models.gan import GAN, ExperienceEncoder
+#
+#     print("✅ GAN модуль загружен")
+# except Exception as e:
+#     print(f"❌ GAN: {e}")
+#     sys.exit(1)
+#
+# # Создаём GAN
+# try:
+#     gan = GAN(latent_dim=32, pattern_dim=16)
+#     print(f"✅ GAN создан на устройстве: {gan.device}")
+#
+#     # Генерируем паттерн
+#     pattern = gan.generate_pattern()
+#     print(f"✅ Сгенерирован паттерн размером: {pattern.shape}")
+#
+#     print("\n✅ Все тесты пройдены успешно!")
+# except Exception as e:
+#     print(f"❌ Ошибка при тестировании GAN: {e}")
+#     import traceback
+#
+#     traceback.print_exc()
+#     sys.exit(1)
+
+
+
+Вот скрипт test_genome_improvement.py
+# scripts/test_genome_improvement.py
+import sys
+import os
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import numpy as np
+from core.genome import Genome
+from core.individual import Individual
+from core.world import World
+from models.gan import GAN, ExperienceEncoder
+import matplotlib.pyplot as plt
+
+
+class GenomeQualityTester:
+    """
+    Тестирует качество геномов и влияние GAN на их улучшение.
+    """
+
+    def __init__(self, world):
+        self.world = world
+
+    def test_single_genome(self, genome: Genome, n_trials: int = 5) -> Dict[str, float]:
+        """Тестирует один геном в нескольких прогонах."""
+        fitnesses = []
+        for _ in range(n_trials):
+            self.world.reset()
+            individual = Individual(x=0, z=0, genome=genome)
+            fitness = individual.evaluate(self.world, max_steps=300)
+            fitnesses.append(fitness)
+
+        return {
+            'mean': np.mean(fitnesses),
+            'std': np.std(fitnesses),
+            'max': max(fitnesses),
+            'min': min(fitnesses)
+        }
+
+    def compare_genomes(self, genome1: Genome, genome2: Genome) -> Dict[str, Any]:
+        """Сравнивает два генома."""
+        results1 = self.test_single_genome(genome1)
+        results2 = self.test_single_genome(genome2)
+
+        improvement = (results2['mean'] - results1['mean']) / (results1['mean'] + 1e-8) * 100
+
+        return {
+            'genome1': results1,
+            'genome2': results2,
+            'improvement': improvement,
+            'is_better': results2['mean'] > results1['mean']
+        }
+
+    def visualize_genome_comparison(self, comparison_results: Dict[str, Any]):
+        """Визуализирует сравнение геномов."""
+        fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+        # 1. Сравнение фитнеса
+        ax1 = axes[0]
+        labels = ['Genome 1', 'Genome 2']
+        means = [comparison_results['genome1']['mean'], comparison_results['genome2']['mean']]
+        stds = [comparison_results['genome1']['std'], comparison_results['genome2']['std']]
+
+        ax1.bar(labels, means, yerr=stds, capsize=5, alpha=0.7, color=['red', 'blue'])
+        ax1.set_title('Сравнение фитнеса геномов')
+        ax1.set_ylabel('Средний фитнес')
+        ax1.grid(True)
+
+        # 2. Распределение фитнеса (boxplot)
+        ax2 = axes[1]
+        # Симулируем распределение (на основе среднего и std)
+        data1 = np.random.normal(comparison_results['genome1']['mean'],
+                                 comparison_results['genome1']['std'], 100)
+        data2 = np.random.normal(comparison_results['genome2']['mean'],
+                                 comparison_results['genome2']['std'], 100)
+
+        ax2.boxplot([data1, data2], labels=['Genome 1', 'Genome 2'])
+        ax2.set_title('Распределение фитнеса')
+        ax2.set_ylabel('Фитнес')
+        ax2.grid(True)
+
+        plt.suptitle(f"Улучшение: {comparison_results['improvement']:.1f}%", fontsize=14)
+        plt.tight_layout()
+        plt.show()
+
+
+def test_gan_improvement():
+    """
+    Тестирует, улучшает ли GAN геномы ботов.
+    """
+    print("=== Тестирование влияния GAN на улучшение генов ===")
+
+    # Создаём мир
+    world = World(width=800, height=600, world_size=20, cell_size=40)
+
+    # Добавляем объекты
+    from core.objects import GameObject, Predator, Food
+    world.add_object(Food(-5, 5, name="apple", obj_type="food", smell="food_smell"))
+    world.add_object(Predator(5, 5, name="wolf", obj_type="predator", smell="predator_smell"))
+
+    # Создаём тестер
+    tester = GenomeQualityTester(world)
+
+    # Создаём начальный геном
+    print("\n1. Создание начального генома...")
+    base_genome = Genome({
+        'move_delay': 5,
+        'step_size': 2.0,
+        'reflex_priorities': {'grab': 0.5, 'avoid': 0.5},
+        'instinct_priorities': {'run_away': 0.5},
+        'exploration_bias': 0.5,
+        'max_steps': 500
+    })
+
+    # Тестируем начальный геном
+    print("2. Тестирование начального генома...")
+    base_results = tester.test_single_genome(base_genome, n_trials=10)
+    print(f"   Средний фитнес: {base_results['mean']:.2f} ± {base_results['std']:.2f}")
+
+    # Создаём GAN и обучаем его
+    print("\n3. Создание и обучение GAN...")
+    gan = GAN(latent_dim=64, pattern_dim=32)
+
+    # Генерируем опыт
+    individual = Individual(x=0, z=0, genome=base_genome)
+    experiences = []
+
+    for _ in range(5):
+        world.reset()
+        individual.reset()
+        for step in range(200):
+            if not individual.alive:
+                break
+            state = world.get_state(individual)
+            individual.update(world)
+            if individual.food_collected > 0 or len(individual.visited_nodes) > 50:
+                # Добавляем переходы в буфер
+                for exp in individual.get_experiences():
+                    experiences.append(exp)
+
+    gan.add_experiences(experiences)
+    print(f"   Добавлено {len(experiences)} переходов в буфер")
+
+    # Обучаем GAN
+    print("4. Обучение GAN...")
+    gan.train(epochs=20, verbose=True)
+
+    # Генерируем новые паттерны и создаём улучшенные геномы
+    print("\n5. Генерация улучшенных геномов...")
+    improved_genomes = []
+
+    for i in range(5):
+        # Генерируем паттерн
+        pattern = gan.generate_pattern()
+
+        # Создаём геном на основе паттерна
+        new_genome = Genome(base_genome.to_dict())
+
+        # Модифицируем параметры на основе паттерна
+        if len(pattern) >= 10:
+            # Используем паттерн для модификации параметров
+            new_genome.params['move_delay'] = max(1, int(abs(pattern[0]) * 10))
+            new_genome.params['exploration_bias'] = float(abs(pattern[1]))
+
+            # Модифицируем приоритеты рефлексов
+            if 'reflex_priorities' in new_genome.params:
+                new_genome.params['reflex_priorities']['grab'] = float(abs(pattern[2]))
+                new_genome.params['reflex_priorities']['avoid'] = float(abs(pattern[3]))
+
+        improved_genomes.append(new_genome)
+
+    # Тестируем улучшенные геномы
+    print("\n6. Тестирование улучшенных геномов...")
+    improved_results = []
+    for i, genome in enumerate(improved_genomes):
+        result = tester.test_single_genome(genome, n_trials=5)
+        improved_results.append(result)
+        print(f"   Геном {i + 1}: {result['mean']:.2f} ± {result['std']:.2f}")
+
+    # Сравниваем лучший улучшенный геном с базовым
+    best_improved = max(improved_results, key=lambda x: x['mean'])
+    comparison = tester.compare_genomes(base_genome, improved_genomes[np.argmax([r['mean'] for r in improved_results])])
+
+    print("\n7. Результаты сравнения:")
+    print(f"   Улучшение: {comparison['improvement']:.1f}%")
+    print(f"   Лучший улучшенный геном лучше базового: {comparison['is_better']}")
+
+    # Визуализируем
+    tester.visualize_genome_comparison(comparison)
+
+    return comparison
+
+
+if __name__ == "__main__":
+    results = test_gan_improvement()
+    print("\n=== Тестирование завершено ===")
+
+
+
+Вот скрипт test_setup.py
+# test_setup.py (обновлённая версия)
+"""
+Простой скрипт для проверки, что все модули установлены и работают.
+"""
+import sys
+import os
+import importlib
+import numpy as np
+
+
+def check_imports():
+    """Проверяет, что все необходимые модули импортируются."""
+    print("Проверка импортов...")
+
+    modules = [
+        'torch',
+        'numpy',
+        'matplotlib',
+        'pygame',
+        'psycopg2'
+    ]
+
+    missing = []
+    for module in modules:
+        try:
+            importlib.import_module(module)
+            print(f"  ✅ {module}")
+        except ImportError as e:
+            print(f"  ❌ {module} - {str(e)}")
+            missing.append(module)
+
+    if missing:
+        print(f"\n⚠️ Установите недостающие модули:")
+        for m in missing:
+            print(f"  pip install {m}")
+        return False
+
+    print("\n✅ Все модули установлены!")
+    return True
+
+
+def check_project_structure():
+    """Проверяет структуру проекта."""
+    print("\nПроверка структуры проекта...")
+
+    required_dirs = [
+        'core',
+        'models',
+        'db',
+        'scripts',
+        'tests'
+    ]
+
+    required_files = [
+        'core/world.py',
+        'core/individual.py',
+        'core/genome.py',
+        'core/evolution.py',
+        'models/gan.py',
+        'models/reflex_module.py',
+        'models/instinct_module.py'
+    ]
+
+    missing_dirs = []
+    for d in required_dirs:
+        if os.path.exists(d):
+            print(f"  ✅ {d}/")
+        else:
+            print(f"  ❌ {d}/ - НЕ НАЙДЕН")
+            missing_dirs.append(d)
+
+    missing_files = []
+    for f in required_files:
+        if os.path.exists(f):
+            print(f"  ✅ {f}")
+        else:
+            print(f"  ❌ {f} - НЕ НАЙДЕН")
+            missing_files.append(f)
+
+    if missing_dirs or missing_files:
+        print("\n⚠️ Некоторые файлы или директории не найдены!")
+        return False
+
+    print("\n✅ Структура проекта корректна!")
+    return True
+
+
+def test_gan_import():
+    """Тестирует импорт GAN модуля."""
+    print("\nТестирование импорта GAN...")
+    try:
+        from models.gan import GAN, ExperienceEncoder, PatternRepository
+        print("  ✅ GAN модуль импортирован успешно")
+        return True
+    except ImportError as e:
+        print(f"  ❌ Ошибка импорта GAN: {e}")
+        return False
+
+
+def test_torch():
+    """Тестирует PyTorch."""
+    print("\nТестирование PyTorch...")
+    try:
+        import torch
+        print(f"  ✅ PyTorch версия: {torch.__version__}")
+        print(f"  ✅ CUDA доступна: {torch.cuda.is_available()}")
+        if torch.cuda.is_available():
+            print(f"  ✅ CUDA устройство: {torch.cuda.get_device_name(0)}")
+        return True
+    except Exception as e:
+        print(f"  ❌ Ошибка PyTorch: {e}")
+        return False
+
+
+def test_gan_creation():
+    """Тестирует создание GAN."""
+    print("\nТестирование создания GAN...")
+    try:
+        from models.gan import GAN
+        # Создаём GAN с минимальными параметрами
+        gan = GAN(latent_dim=32, pattern_dim=16, batch_size=4)
+        print("  ✅ GAN создан успешно")
+        print(f"  ✅ Устройство: {gan.device}")
+        print(f"  ✅ Encoder создан: {gan.encoder is not None}")
+        print(f"  ✅ Репозиторий создан: {gan.pattern_repository is not None}")
+        return True
+    except Exception as e:
+        print(f"  ❌ Ошибка создания GAN: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+
+def test_pattern_repository():
+    """Тестирует репозиторий паттернов."""
+    print("\nТестирование PatternRepository...")
+    try:
+        from models.gan import PatternRepository
+        repo = PatternRepository()
+
+        # Добавляем паттерн
+        pattern = np.random.randn(16)
+        repo.add_pattern(pattern, 0.8)
+
+        # Проверяем, что паттерн добавлен
+        if len(repo.patterns) == 1:
+            print("  ✅ PatternRepository работает корректно")
+            return True
+        else:
+            print("  ❌ PatternRepository не добавил паттерн")
+            return False
+    except Exception as e:
+        print(f"  ❌ Ошибка в PatternRepository: {e}")
+        return False
+
+
+def main():
+    """Главная функция проверки."""
+    print("=" * 60)
+    print("ПРОВЕРКА НАСТРОЙКИ ПРОЕКТА")
+    print("=" * 60)
+
+    # Импортируем numpy для тестов
+    try:
+        import numpy as np
+    except ImportError:
+        print("❌ NumPy не установлен! Установите: pip install numpy<2.0")
+        return
+
+    checks = [
+        ("Импорты модулей", check_imports()),
+        ("Структура проекта", check_project_structure()),
+        ("Импорт GAN", test_gan_import()),
+        ("PyTorch", test_torch()),
+        ("Создание GAN", test_gan_creation()),
+        ("PatternRepository", test_pattern_repository())
+    ]
+
+    print("\n" + "=" * 60)
+    print("РЕЗУЛЬТАТЫ ПРОВЕРКИ")
+    print("=" * 60)
+
+    all_ok = True
+    for name, result in checks:
+        status = "✅" if result else "❌"
+        print(f"{status} {name}")
+        if not result:
+            all_ok = False
+
+    if all_ok:
+        print("\n✅ ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ!")
+        print("   Вы можете запускать эксперименты.")
+    else:
+        print("\n❌ НЕКОТОРЫЕ ПРОВЕРКИ НЕ ПРОЙДЕНЫ!")
+        print("   Устраните проблемы и попробуйте снова.")
+        print("\nЕсли вы используете виртуальное окружение:")
+        print("  source venv/bin/activate  # Linux/macOS")
+        print("  venv\\Scripts\\activate     # Windows")
+
+
+if __name__ == "__main__":
+    main()
