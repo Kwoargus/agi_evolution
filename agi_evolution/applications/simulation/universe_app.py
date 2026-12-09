@@ -12,6 +12,7 @@ from __future__ import annotations
 import random
 import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 import pygame
@@ -78,6 +79,15 @@ OBJECT_TOOLS = [
 def _fmt(value: Any, limit: int = 90) -> str:
     text = str(value)
     return text if len(text) <= limit else text[: max(0, limit - 3)] + "..."
+
+
+def _fmt_timestamp(value: Any) -> str:
+    """[ru] Время сохранения в коротком виде для подписи сценария.
+    [en] Saved timestamp in a short form for the scenario list subtitle."""
+    try:
+        return datetime.fromisoformat(str(value)).strftime("%d.%m.%Y %H:%M")
+    except (TypeError, ValueError):
+        return str(value or "")
 
 
 def _split_long_word(word: str, font: pygame.font.Font, width: int) -> List[str]:
@@ -592,6 +602,7 @@ class UniverseApp:
         self.editor_dragging = False
         self.constructor_backup: Optional[Dict[str, Any]] = None
         self.constructor_selected_object: Optional[str] = None
+        self.constructor_reconcile_warnings: List[str] = []
 
         self.universe: Optional[Universe] = None
         self.sim_bot: Optional[Bot] = None
@@ -623,7 +634,11 @@ class UniverseApp:
 
     def _make_constructor_inputs(self) -> Dict[str, TextInput]:
         return {
-            "name": TextInput(pygame.Rect(962, 146, 340, 30), max_len=80),
+            "name": TextInput(
+                pygame.Rect(962, 146, 340, 30),
+                max_len=80,
+                placeholder="например: Лесная охота",
+            ),
             "width": TextInput(pygame.Rect(962, 204, 72, 30), numeric=True, max_len=3),
             "height": TextInput(pygame.Rect(1050, 204, 72, 30), numeric=True, max_len=3),
             "task": TextInput(pygame.Rect(962, 260, 340, 30), max_len=120),
@@ -696,6 +711,7 @@ class UniverseApp:
             criteria["survive_steps"] = survive
         if self.reach_goal and self.editor_goal is not None:
             criteria["reach_goal"] = True
+        self._reconcile_object_counts()
         definition = definition_from_landscape(
             self.editor_landscape,
             self.editor_objects,
@@ -716,6 +732,20 @@ class UniverseApp:
     def _notify(self, text: str, seconds: float = 4.0) -> None:
         self.message = str(text)
         self.message_until = time.monotonic() + seconds
+
+    def _scenario_summary(self, item: Dict[str, Any]) -> str:
+        """[ru] Подпись сценария в списке: режим, размер, объекты, когда сохранён.
+        [en] Scenario list subtitle: mode, size, objects, when it was saved."""
+        width, height = item.get("landscape", ("?", "?"))
+        saved_at = _fmt_timestamp(item.get("updated_at"))
+        parts = [
+            f"{MODE_LABELS.get(item.get('mode'), item.get('mode'))} · "
+            f"{width}×{height} · объектов {item.get('objects', 0)}",
+        ]
+        if saved_at:
+            parts.append(f"сохранён {saved_at}")
+        parts.append(f"id {str(item.get('scenario_id') or '')[:8]}")
+        return " · ".join(parts)
 
     def _draw_message(self, surface: pygame.Surface) -> None:
         if not self.message or time.monotonic() > self.message_until:
@@ -1086,11 +1116,7 @@ class UniverseApp:
         if action == "scenario:load":
             items = self.scenario_store.list()
             for item in items:
-                item["subtitle"] = (
-                    f"{MODE_LABELS.get(item.get('mode'), item.get('mode'))} · "
-                    f"{item.get('landscape', ('?', '?'))[0]}×{item.get('landscape', ('?', '?'))[1]} · "
-                    f"объектов {item.get('objects', 0)}"
-                )
+                item["subtitle"] = self._scenario_summary(item)
             self.modal.open(
                 "scenario_load",
                 "Сохранённые сценарии",
@@ -1205,20 +1231,27 @@ class UniverseApp:
                 self.reach_goal = not self.reach_goal
             return
         if action == "constructor:save":
+            name = self.constructor_inputs["name"].text.strip()
+            if not name:
+                self._notify(
+                    "Укажите название сценария — по нему вы найдёте его в списке.",
+                    7.0,
+                )
+                self.focus_input = self.constructor_inputs["name"]
+                return
             definition = self._read_constructor_inputs()
             saved = self.scenario_store.save(definition)
             self.definition = saved
             self._fill_constructor_inputs()
-            self._notify(f"Сценарий сохранён: {saved['name']}")
+            message = f"Сценарий сохранён: {saved['name']}"
+            for warning in self.constructor_reconcile_warnings:
+                message += f" · {warning}"
+            self._notify(message, 7.0 if self.constructor_reconcile_warnings else 4.0)
             return
         if action == "constructor:load":
             items = self.scenario_store.list()
             for item in items:
-                item["subtitle"] = (
-                    f"{MODE_LABELS.get(item.get('mode'), item.get('mode'))} · "
-                    f"{item.get('landscape', ('?', '?'))[0]}×{item.get('landscape', ('?', '?'))[1]} · "
-                    f"объектов {item.get('objects', 0)}"
-                )
+                item["subtitle"] = self._scenario_summary(item)
             self.modal.open(
                 "constructor_load",
                 "Загрузить сценарий в конструктор",
@@ -1231,7 +1264,10 @@ class UniverseApp:
             self._fill_menu_inputs()
             self.screen = "menu"
             self.focus_input = None
-            self._notify(f"Сценарий применён: {self.definition['name']}")
+            message = f"Сценарий применён: {self.definition['name']}"
+            for warning in self.constructor_reconcile_warnings:
+                message += f" · {warning}"
+            self._notify(message, 7.0 if self.constructor_reconcile_warnings else 4.0)
             return
         if action == "constructor:cancel":
             self._cancel_constructor()
@@ -1299,6 +1335,82 @@ class UniverseApp:
         self.constructor_inputs["count_fire"].text = str(counts.get("fire", 0))
         self.constructor_inputs["count_prey"].text = str(counts.get("prey", 0))
         self.constructor_inputs["count_predator"].text = str(counts.get("predator", 0))
+
+    def _reconcile_object_counts(self) -> None:
+        """[ru] Привести объекты на карте к количеству из полей «Еда», «Костёр»,
+        «Добыча», «Хищник»: нехватка добавляется на случайные свободные клетки,
+        излишек удаляется. «Сохранить» и «Применить» учитывают эти поля.
+        [en] Reconcile map objects with the quantity fields: missing objects are
+        placed on random free cells, surplus is removed. Save and apply honor them.
+        """
+        wanted = {
+            "food": max(0, min(300, self.constructor_inputs["count_food"].int_value(0))),
+            "fire": max(0, min(300, self.constructor_inputs["count_fire"].int_value(0))),
+            "prey": max(0, min(300, self.constructor_inputs["count_prey"].int_value(0))),
+            "predator": max(0, min(300, self.constructor_inputs["count_predator"].int_value(0))),
+        }
+        self.constructor_reconcile_warnings = []
+        actual = self._object_counts()
+
+        # [ru] Убираем излишек, начиная с последних добавленных объектов.
+        # [en] Drop the surplus, starting from the most recently added objects.
+        for kind, target in wanted.items():
+            surplus = actual.get(kind, 0) - target
+            if surplus <= 0:
+                continue
+            kept: List[Dict[str, Any]] = []
+            dropped = 0
+            for obj in reversed(self.editor_objects):
+                if dropped < surplus and str(obj.get("kind")) == kind:
+                    dropped += 1
+                    if self.constructor_selected_object == obj.get("object_id"):
+                        self.constructor_selected_object = None
+                    continue
+                kept.append(obj)
+            kept.reverse()
+            self.editor_objects = kept
+            actual[kind] = target
+
+        # [ru] Добавляем недостающие на свободные проходимые клетки.
+        # [en] Place the missing objects on random free passable cells.
+        bot_cell = (
+            int(round(float(self.editor_bot_start.get("x", 0)))),
+            int(round(float(self.editor_bot_start.get("z", 0)))),
+        )
+        occupied = {
+            (int(round(float(obj.get("x", 0)))), int(round(float(obj.get("z", 0)))))
+            for obj in self.editor_objects
+        }
+        occupied.add(bot_cell)
+        available = [cell for cell in self._passable_cells() if cell not in occupied]
+        labels = dict(OBJECT_TOOLS)
+        for kind, target in wanted.items():
+            missing = target - actual.get(kind, 0)
+            if missing <= 0:
+                continue
+            if kind in {"fire", "predator"}:
+                # [ru] Огонь и хищник — не ближе трёх клеток к старту бота.
+                # [en] Fire and predator stay at least three cells from the bot start.
+                pool = [
+                    cell
+                    for cell in available
+                    if max(abs(cell[0] - bot_cell[0]), abs(cell[1] - bot_cell[1])) > 2
+                ]
+            else:
+                pool = list(available)
+            added = 0
+            for cell in pool[:missing]:
+                available.remove(cell)
+                self.editor_objects.append(
+                    make_object(kind, x=float(cell[0]), z=float(cell[1])).to_dict()
+                )
+                added += 1
+            if added < missing:
+                self.constructor_reconcile_warnings.append(
+                    f"{labels.get(kind, kind)}: добавлено {added} из {missing} — "
+                    "не хватило свободных клеток"
+                )
+        self._sync_count_inputs()
 
     def _resize_constructor_landscape(self) -> None:
         width = max(5, min(80, self.constructor_inputs["width"].int_value(self.editor_landscape.width)))
@@ -1771,7 +1883,7 @@ class UniverseApp:
         panel = pygame.Rect(950, 86, 380, 766)
         self._draw_panel(panel)
         self._draw_text(self.surface, "Параметры", (962, 98), self.fonts.h3, TEXT)
-        self._draw_text(self.surface, "Название", (962, 124), self.fonts.small, MUTED)
+        self._draw_text(self.surface, "Название сценария", (962, 124), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Ширина / высота", (962, 188), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Задача", (962, 244), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Условия: шагов / еды / живых", (962, 304), self.fonts.small, MUTED)
@@ -1786,6 +1898,13 @@ class UniverseApp:
             self.surface,
             "Выбран: " + self._tool_label(),
             (962, 786),
+            self.fonts.tiny,
+            MUTED,
+        )
+        self._draw_text(
+            self.surface,
+            'Сохраняется под именем из поля "Название сценария"',
+            (664, 822),
             self.fonts.tiny,
             MUTED,
         )

@@ -1,0 +1,7 @@
+numpy<2.0
+matplotlib
+psycopg2-binary
+torch
+torchvision
+pandas
+pygame>=2.5

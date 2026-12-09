@@ -148,6 +148,65 @@ class UniverseAppTests(unittest.TestCase):
                     f"constructor input {name} overlaps {button.action}",
                 )
 
+    def test_constructor_save_requires_name(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))
+        app.constructor_inputs["name"].text = ""
+        app._constructor_action("constructor:save")
+        self.assertEqual(app.scenario_store.list(), [])
+        self.assertIn("название", app.message.lower())
+        self.assertIs(app.focus_input, app.constructor_inputs["name"])
+
+        app.constructor_inputs["name"].text = "Лесная охота"
+        app._constructor_action("constructor:save")
+        summaries = app.scenario_store.list()
+        self.assertEqual(len(summaries), 1)
+        self.assertEqual(summaries[0]["name"], "Лесная охота")
+        self.assertIn("сохранён", app._scenario_summary(summaries[0]))
+        self.assertIn(summaries[0]["scenario_id"][:8], app._scenario_summary(summaries[0]))
+
+    def test_constructor_count_fields_place_and_remove_objects(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))
+        app.constructor_inputs["width"].text = "20"
+        app.constructor_inputs["height"].text = "20"
+        app._constructor_action("constructor:resize")
+
+        app.constructor_inputs["count_food"].text = "6"
+        app.constructor_inputs["count_fire"].text = "2"
+        app.constructor_inputs["count_prey"].text = "1"
+        app.constructor_inputs["count_predator"].text = "3"
+        app._constructor_action("constructor:apply")
+        counts: dict = {}
+        for obj in app.editor_objects:
+            counts[obj["kind"]] = counts.get(obj["kind"], 0) + 1
+        self.assertEqual(
+            counts,
+            {"food": 6, "fire": 2, "prey": 1, "predator": 3},
+        )
+        self.assertEqual(len(app.definition["objects"]), 12)
+
+        start = app.editor_bot_start
+        for obj in app.editor_objects:
+            if obj["kind"] in {"fire", "predator"}:
+                distance = max(
+                    abs(int(round(obj["x"])) - int(round(start["x"]))),
+                    abs(int(round(obj["z"])) - int(round(start["z"]))),
+                )
+                self.assertGreater(distance, 2, f"{obj['kind']} too close to bot start")
+            self.assertTrue(app.editor_landscape.is_passable(int(obj["x"]), int(obj["z"])))
+
+        # [ru] Излишек удаляется: уменьшили количество — объектов стало ровно столько.
+        # [en] Surplus is removed: lowering a count leaves exactly that many objects.
+        app.constructor_inputs["count_food"].text = "2"
+        app.constructor_inputs["count_predator"].text = "0"
+        app._constructor_action("constructor:apply")
+        counts = {}
+        for obj in app.editor_objects:
+            counts[obj["kind"]] = counts.get(obj["kind"], 0) + 1
+        self.assertEqual(counts.get("food"), 2)
+        self.assertEqual(counts.get("predator", 0), 0)
+
     def test_headless_menu_constructor_and_simulation(self) -> None:
         app = self.app
         app._menu_action("mode:demo")
