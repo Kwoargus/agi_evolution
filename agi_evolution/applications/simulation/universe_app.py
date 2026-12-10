@@ -106,9 +106,9 @@ TASK_PRESETS: List[Tuple[str, str, Dict[str, Any], str]] = [
     ),
     (
         "explore_map",
-        "Обойти всю карту",
+        "Обойти карту",
         {"min_explored_percent": 80.0},
-        "побывать на указанном % проходимых клеток (по умолчанию 80%)",
+        "минимум % посещённых проходимых клеток карты",
     ),
     (
         "reach_goal",
@@ -354,6 +354,13 @@ class ModalState:
     scroll: int = 0
     visible: bool = False
     input: Optional[TextInput] = None
+    # [ru] Встроенное поле ввода в строке списка (например, процент для
+    #      задачи «Обойти карту»). Отдельно от верхнего поля ``input``.
+    # [en] Inline input embedded in a list row (for example, the percent for
+    #      the "Обойти карту" task). Separate from the top ``input`` field.
+    inline_input: Optional[TextInput] = None
+    inline_index: int = -1
+    inline_focused: bool = False
     rect: pygame.Rect = field(default_factory=lambda: pygame.Rect(330, 130, 700, 590))
 
     def open(
@@ -363,6 +370,8 @@ class ModalState:
         items: Optional[List[Dict[str, Any]]] = None,
         message: str = "",
         text_input: Optional[TextInput] = None,
+        inline_input: Optional[TextInput] = None,
+        inline_index: int = -1,
     ) -> None:
         self.kind = kind
         self.title = title
@@ -370,6 +379,9 @@ class ModalState:
         self.message = message
         self.scroll = 0
         self.input = text_input
+        self.inline_input = inline_input
+        self.inline_index = inline_index
+        self.inline_focused = False
         self.visible = True
 
     def close(self) -> None:
@@ -378,6 +390,21 @@ class ModalState:
         self.message = ""
         self.scroll = 0
         self.input = None
+        self.inline_input = None
+        self.inline_index = -1
+        self.inline_focused = False
+
+    def inline_rect(self) -> Optional[pygame.Rect]:
+        """[ru] Прямоугольник встроенного поля внутри своей строки списка.
+        [en] Rect of the inline field inside its list row, if visible."""
+        if self.inline_input is None or self.inline_index < 0:
+            return None
+        visible_index = self.inline_index - self.scroll
+        if visible_index < 0 or visible_index >= self.visible_rows():
+            return None
+        row = self.row_rect(visible_index)
+        width = 96
+        return pygame.Rect(row.right - 12 - 22 - width, row.y + 11, width, 28)
 
     @property
     def close_rect(self) -> pygame.Rect:
@@ -408,7 +435,20 @@ class ModalState:
             return False, None
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
+                if self.inline_focused:
+                    self.inline_focused = False
+                    return True, None
                 self.close()
+                return True, None
+            if self.inline_focused and self.inline_input is not None:
+                # [ru] Пока встроенное поле в фокусе, весь ввод идёт в него,
+                #      стрелки не прокручивают список, Enter лишь снимает фокус.
+                # [en] While the inline field is focused every key goes to it;
+                #      arrows do not scroll and Enter only drops focus.
+                if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    self.inline_focused = False
+                    return True, None
+                self.inline_input.handle_key(event)
                 return True, None
             if event.key in (pygame.K_DOWN, pygame.K_PAGEDOWN):
                 self.scroll = min(max(0, len(self.items) - 1), self.scroll + 1)
@@ -431,11 +471,18 @@ class ModalState:
             return True, None
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.close_rect.collidepoint(event.pos):
+                self.inline_focused = False
                 self.close()
                 return True, None
             if self.input is not None and self.confirm_rect().collidepoint(event.pos):
+                self.inline_focused = False
                 self.close()
                 return True, {"modal_confirm": True}
+            inline = self.inline_rect()
+            if inline is not None and inline.collidepoint(event.pos):
+                self.inline_focused = True
+                return True, None
+            self.inline_focused = False
             for visible_index in range(self.visible_rows()):
                 index = self.scroll + visible_index
                 if index >= len(self.items):
@@ -541,10 +588,24 @@ class ModalState:
                         2,
                     )
                 text_x = rect.x + 42
-            rendered = fonts.h3.render(_fmt(title_text, 55), True, TEXT)
+            inline = self.inline_rect() if index == self.inline_index else None
+            title_limit = 32 if inline is not None else 55
+            subtitle_limit = 48 if inline is not None else 82
+            rendered = fonts.h3.render(_fmt(title_text, title_limit), True, TEXT)
             surface.blit(rendered, (text_x, rect.y + 6))
-            rendered = fonts.small.render(_fmt(subtitle, 82), True, MUTED)
+            rendered = fonts.small.render(_fmt(subtitle, subtitle_limit), True, MUTED)
             surface.blit(rendered, (text_x, rect.y + 28))
+            if inline is not None and self.inline_input is not None:
+                # [ru] Рисуем встроенное поле, временно подменив его rect,
+                #      чтобы не сбить позицию того же поля на панели.
+                # [en] Draw the inline field with a temporary rect swap so the
+                #      same field's position on the panel is not disturbed.
+                saved_rect = self.inline_input.rect
+                self.inline_input.rect = inline
+                self.inline_input.draw(surface, fonts, self.inline_focused, mouse)
+                self.inline_input.rect = saved_rect
+                pct = fonts.small.render("%", True, MUTED)
+                surface.blit(pct, (inline.right + 6, inline.y + 7))
         surface.set_clip(clip)
 
         if len(self.items) > self.visible_rows():
@@ -1036,7 +1097,7 @@ class UniverseApp:
             )
         if criteria.get("min_explored_percent") and not self._passable_cells():
             self.constructor_reconcile_warnings.append(
-                "задача «Обойти всю карту» невыполнима: нет проходимых клеток"
+                "задача «Обойти карту» невыполнима: нет проходимых клеток"
             )
         if criteria.get("reach_goal") and self.editor_goal is not None:
             goal_x = int(round(float(self.editor_goal[0])))
@@ -1626,12 +1687,26 @@ class UniverseApp:
         return items
 
     def _open_tasks_modal(self) -> None:
+        # [ru] Для задачи «Обойти карту» прямо в её строке показываем поле
+        #      ввода минимального процента посещённых клеток.
+        # [en] For the "Обойти карту" task we show an input for the minimum
+        #      visited-cell percent right in its row.
+        explore_index = next(
+            (i for i, (key, *_rest) in enumerate(TASK_PRESETS) if key == "explore_map"),
+            -1,
+        )
+        source_inputs = (
+            self.constructor_inputs if self.screen == "constructor" else self.menu_inputs
+        )
         self.modal.open(
             "constructor_tasks",
             "Задачи сценария",
             self._task_items(),
             "Клик по строке отмечает задачу: она станет условием победы. "
-            "Поля «еды / живых / выжить / обойти %» дополняют список.",
+            "Поля «еды / живых / выжить» дополняют список. "
+            "Процент для «Обойти карту» вводится в её строке.",
+            inline_input=source_inputs.get("explore"),
+            inline_index=explore_index,
         )
 
     def _reconcile_object_counts(self) -> None:

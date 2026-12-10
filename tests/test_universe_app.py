@@ -373,6 +373,30 @@ class UniverseAppTests(unittest.TestCase):
         self.assertTrue(any("карта ≥ 35%" in text for text in texts))
         app._leave_simulation()
 
+    def test_explore_task_has_inline_percent_input(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))
+        app._constructor_action("constructor:tasks")
+
+        # [ru] Задача называется «Обойти карту», а в её строке списка стоит
+        #      поле ввода минимального процента.
+        # [en] The task is called "Обойти карту" and its list row carries an
+        #      inline input for the minimum percent.
+        self.assertEqual(app.modal.kind, "constructor_tasks")
+        self.assertIs(app.modal.inline_input, app.constructor_inputs["explore"])
+        self.assertGreaterEqual(app.modal.inline_index, 0)
+        explore_item = app.modal.items[app.modal.inline_index]
+        self.assertEqual(explore_item["task_key"], "explore_map")
+        self.assertEqual(explore_item["name"], "Обойти карту")
+        self.assertIsNotNone(app.modal.inline_rect())
+
+        app._modal_selected(explore_item)
+        self.assertTrue(app.task_states["explore_map"])
+        app.constructor_inputs["explore"].text = "35"
+        app.modal.close()
+        app._constructor_action("constructor:apply")
+        self.assertEqual(app.definition["success_criteria"].get("min_explored_percent"), 35.0)
+
     def test_goal_placed_with_tool_enables_reach_goal_task(self) -> None:
         app = self.app
         app.open_constructor(default_definition(mode="training"))
