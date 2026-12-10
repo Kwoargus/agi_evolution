@@ -154,6 +154,10 @@ class Bot:
     def food_collected(self) -> int:
         return int(getattr(self.body, "food_collected", 0))
 
+    @property
+    def food_eaten(self) -> int:
+        return int(getattr(self.body, "food_eaten", 0))
+
     # ---------------------------------------------------------------- sensations
     def receive_sensation(
         self,

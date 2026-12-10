@@ -62,14 +62,17 @@ class ConsciousnessSkill(Skill):
                 "reason": verdict.reason,
             })
             return False
-        # Feasibility / relevance check: do not share food that does not exist.
-        if proposal.action.kind == "share_food":
+        # Feasibility / relevance check: do not share or eat food that does not exist.
+        if proposal.action.kind in ("share_food", "eat"):
             food = 0
             if hasattr(mind, "genome"):
                 food = int(mind.genome.get("food_reserve", 0) or 0)
             body = getattr(mind, "body", None)
             if body is not None:
                 food = int(getattr(body, "food_reserve", food) or food)
+                fruits = int(getattr(body, "fruits", 0) or 0)
+                meat = int(getattr(body, "meat", 0) or 0)
+                food = max(food, fruits + meat)
             if food <= 0:
                 self.last_vetoes.append({
                     "skill_id": proposal.skill_id,

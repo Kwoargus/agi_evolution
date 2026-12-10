@@ -25,8 +25,8 @@ class Perception(dict):
       loud_sound, food_smell, predator_smell, predator_vision,
       prey_vision, prey_adjacent, goal_vision, goal_adjacent, goal_priority,
       goal_reached, fire_temperature, touch_heat, images, image, voices,
-      health_ratio, threat, novelty, event_description, context,
-      external_signals
+      health_ratio, hunger, food_inventory, threat, novelty, event_description,
+      context, external_signals
     """
 
     @property

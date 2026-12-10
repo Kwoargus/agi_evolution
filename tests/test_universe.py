@@ -956,6 +956,25 @@ class SensationBroadcastTests(unittest.TestCase):
         self.assertGreaterEqual(bot.last_perception.get("touch_heat", 0.0), 0.3)
         self.assertLess(bot.z, 0.0)
 
+    def test_wounded_bot_with_food_eats_and_heals(self):
+        # [ru] Раненый бот с едой в инвентаре съедает единицу и восстанавливает
+        #      10% максимального здоровья; метрика food_eaten растёт.
+        # [en] A wounded bot with food in its inventory eats a unit and restores
+        #      10% of max health; the food_eaten metric grows.
+        universe = Universe(UniverseConfig(seed=1))
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1, health=50))
+        bot.body.food_reserve = 2
+        bot.body.fruits = 2
+        universe.add_bot(bot, x=0, z=0)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertEqual(bot.last_decision.action.kind, "eat")
+        self.assertAlmostEqual(bot.health, 60.0)
+        self.assertEqual(bot.food_eaten, 1)
+        self.assertEqual(universe.metrics()["food_eaten"], 1)
+
     def test_emit_sound_and_clap_commands_create_audible_objects(self):
         universe = Universe(UniverseConfig(seed=1))
         clap = universe.execute("clap", x=1, z=1)

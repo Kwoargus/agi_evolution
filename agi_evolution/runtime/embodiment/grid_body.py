@@ -104,6 +104,9 @@ class GridBody:
         #      total counter used by metrics and legacy criteria.
         self.fruits = 0
         self.meat = 0
+        # [ru] Сколько единиц пищи съедено из инвентаря (для метрик и UI).
+        # [en] How many food units were eaten from the inventory (metrics/UI).
+        self.food_eaten = 0
         self.caught_prey_ids: List[str] = []
         self.visited_nodes: List[Tuple[float, float]] = [(self.x, self.z)]
         self.visited_edges: List[Tuple[Tuple[float, float], Tuple[float, float]]] = []
@@ -395,6 +398,16 @@ class GridBody:
             event = "пусто"
 
         health_ratio = self.health / max(1.0, float(self.max_hp))
+        # [ru] Голод: сигнал для рефлекса еды. Он ненулевой, только когда
+        #      здоровье ниже максимума и в инвентаре есть собранная пища.
+        # [en] Hunger: signal for the eat reflex. It is non-zero only when
+        #      health is below max and the inventory holds collected food.
+        edible_food = max(self.food_reserve, self.fruits + self.meat)
+        hunger = (
+            max(0.0, 1.0 - health_ratio)
+            if edible_food > 0 and self.health < self.max_hp
+            else 0.0
+        )
         # [ru] Огонь — контактная опасность: он не блокирует поведение на
         #      расстоянии, пока Universe не передаст ожог (touch_heat).
         # [en] Fire is a contact hazard: it does not stall distant behaviour
@@ -462,6 +475,8 @@ class GridBody:
             "image": images[0] if images else None,
             "voices": voices,
             "health_ratio": health_ratio,
+            "hunger": hunger,
+            "food_inventory": float(edible_food),
             "threat": threat,
             "novelty": novelty,
             "event_description": event,
@@ -498,11 +513,14 @@ class GridBody:
                 "position": (self.x, self.z),
                 "health": self.health,
                 "health_ratio": health_ratio,
+                "hunger": hunger,
+                "food_inventory": float(edible_food),
                 "max_hp": self.max_hp,
                 "food_reserve": self.food_reserve,
                 "food_collected": self.food_collected,
                 "fruits": self.fruits,
                 "meat": self.meat,
+                "food_eaten": self.food_eaten,
                 "visited_count": len(self.visited_nodes),
                 "heading": self.heading,
                 "step_size": self.step_size,
@@ -981,6 +999,67 @@ class GridBody:
             "effects": {"food_given": amount, "target_health": 10.0, "reward": 0.5},
         }
 
+    def _edible_food(self) -> int:
+        """[ru] Сколько единиц собранной пищи лежит в инвентаре."""
+        """[en] How many units of collected food the inventory holds."""
+        return max(int(self.food_reserve), int(self.fruits) + int(self.meat))
+
+    def _consume_food(self, amount: int = 1) -> bool:
+        """[ru] Изъять пищу из инвентаря: сначала фрукты, затем мясо,
+        с параллельным уменьшением общего запаса."""
+        """[en] Take food from the inventory: fruits first, then meat, keeping
+        the total stock in step."""
+        amount = max(1, int(amount))
+        if self._edible_food() < amount:
+            return False
+        self.food_reserve = max(0, int(self.food_reserve) - amount)
+        remaining = amount
+        take_fruit = min(int(self.fruits), remaining)
+        self.fruits -= take_fruit
+        remaining -= take_fruit
+        if remaining:
+            take_meat = min(int(self.meat), remaining)
+            self.meat -= take_meat
+            remaining -= take_meat
+        return True
+
+    def _eat(self, amount: int = 1) -> Dict[str, Any]:
+        """[ru] Съесть собранную пищу из инвентаря: каждая единица
+        восстанавливает 10% максимального здоровья."""
+        """[en] Eat collected food from the inventory: each unit restores 10%
+        of max health."""
+        amount = max(1, int(amount))
+        if self._edible_food() <= 0:
+            return {"success": False, "reason": "no_food_inventory", "effects": {}}
+        if self.health >= float(self.max_hp):
+            return {"success": False, "reason": "not_hungry", "effects": {}}
+        heal_per_unit = float(self.max_hp) * 0.10
+        eaten = 0
+        healed = 0.0
+        for _ in range(amount):
+            if self._edible_food() <= 0:
+                break
+            self._consume_food(1)
+            self.food_eaten += 1
+            eaten += 1
+            before = self.health
+            self.health = min(float(self.max_hp), self.health + heal_per_unit)
+            healed += self.health - before
+            if self.health >= float(self.max_hp):
+                break
+        if eaten == 0:
+            return {"success": False, "reason": "no_food_inventory", "effects": {}}
+        self.alive = self.health > 0
+        return {
+            "success": True,
+            "reason": "food_eaten",
+            "effects": {
+                "food_eaten": eaten,
+                "health": round(healed, 6),
+                "food_inventory": self._edible_food(),
+            },
+        }
+
     def apply(self, command: EffectorCommand) -> Dict[str, Any]:
         op = str(command.op)
         world = self._world
@@ -1054,6 +1133,11 @@ class GridBody:
             result = self._share_food(target, amount)
             self.last_command = command.to_dict()
             return result
+        if op == "eat":
+            amount = command.value if command.value is not None else command.params.get("amount", 1)
+            result = self._eat(int(amount or 1))
+            self.last_command = command.to_dict()
+            return result
         if op == "emit_sound":
             self.last_sound = {
                 "value": command.value,
@@ -1119,6 +1203,7 @@ class GridBody:
             "food_collected": self.food_collected,
             "fruits": self.fruits,
             "meat": self.meat,
+            "food_eaten": self.food_eaten,
             "visited_count": len(self.visited_nodes),
             "last_sound": self.last_sound,
             "move_mode": self.move_mode,
@@ -1152,6 +1237,7 @@ class GridBody:
             self.food_collected = 0
             self.fruits = 0
             self.meat = 0
+            self.food_eaten = 0
             self.caught_prey_ids = []
 
     def clone(self, *, fresh: bool = True) -> "GridBody":
@@ -1176,5 +1262,6 @@ class GridBody:
             clone.food_collected = self.food_collected
             clone.fruits = self.fruits
             clone.meat = self.meat
+            clone.food_eaten = self.food_eaten
             clone.caught_prey_ids = list(self.caught_prey_ids)
         return clone

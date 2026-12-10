@@ -29,7 +29,7 @@ SKILL_KINDS = ("reflex", "instinct", "emotion", "thinking", "consciousness")
 ACTION_KINDS = (
     "move_forward", "move_backward", "run_forward", "run_backward",
     "move_on", "turn_right", "turn_left",
-    "turn_to", "avoid", "retreat", "grab", "release", "wait", "flee", "run_away",
+    "turn_to", "avoid", "retreat", "grab", "eat", "release", "wait", "flee", "run_away",
     "approach", "investigate", "explore", "vocalize", "share_food", "think",
     "attack", "harm", "kill", "steal",
 )
@@ -211,6 +211,25 @@ def _default_reflex_rules() -> List[Dict[str, Any]]:
             "threshold": 0.3,
             "action": "flee",
             "priority": 2.0,
+            "params": {},
+        },
+        {
+            # [ru] Потеря здоровья: съесть единицу собранной пищи из
+            #      инвентаря и восстановить 10% максимального здоровья.
+            #      Сигнал ``hunger`` равен нулю при полном здоровье или
+            #      пустом инвентаре, поэтому рефлекс молчит, пока есть еда
+            #      и здоровье не начало падать.
+            # [en] Losing health: eat one unit of collected food from the
+            #      inventory and restore 10% of max health. The ``hunger``
+            #      signal is zero at full health or with an empty inventory,
+            #      so the reflex stays quiet until health starts to drop.
+            "id": "rf-eat",
+            "sense_type": "touch",
+            "signal_type": "hunger",
+            "signal_threshold": 0.0,
+            "threshold": 0.0,
+            "action": "eat",
+            "priority": 1.35,
             "params": {},
         },
     ]
@@ -524,12 +543,12 @@ class BotGenome:
                     "prey_vision", "prey_adjacent",
                     "goal_vision", "goal_adjacent", "goal_priority",
                     "fire_temperature", "novelty", "loud_sound", "touch_hit",
-                    "touch_heat",
+                    "touch_heat", "hunger",
                 )),
                 "signal_threshold": rng.uniform(0.1, 0.9),
                 "threshold": rng.uniform(0.1, 0.9),
                 "action": rng.choice((
-                    "grab", "avoid", "retreat", "move_on", "investigate",
+                    "grab", "eat", "avoid", "retreat", "move_on", "investigate",
                     "run_away", "flee", "run_forward", "chase", "approach",
                 )),
                 "priority": rng.uniform(0.2, 1.5),

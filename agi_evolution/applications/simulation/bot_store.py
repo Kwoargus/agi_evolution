@@ -135,6 +135,7 @@ class BotStore:
         body.food_collected = int(body_state.get("food_collected", 0) or 0)
         body.fruits = int(body_state.get("fruits", 0) or 0)
         body.meat = int(body_state.get("meat", 0) or 0)
+        body.food_eaten = int(body_state.get("food_eaten", 0) or 0)
         bot = Bot(genome, body, identity=identity)
         bot.step_index = int(data.get("step_index", 0) or 0)
         for snapshot in data.get("skills") or []:

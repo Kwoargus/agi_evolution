@@ -1529,6 +1529,7 @@ class Universe:
             "food_collected": sum(self._bot_food_collected(bot) for bot in self.bots),
             "fruits": sum(int(getattr(getattr(bot, "body", None), "fruits", 0) or 0) for bot in self.bots),
             "meat": sum(int(getattr(getattr(bot, "body", None), "meat", 0) or 0) for bot in self.bots),
+            "food_eaten": sum(int(getattr(getattr(bot, "body", None), "food_eaten", 0) or 0) for bot in self.bots),
             "total_health": sum(self._bot_health(bot) for bot in self.bots),
             "objects": len(active_objects),
             "objects_total": len(self.objects),

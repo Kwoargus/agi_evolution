@@ -2400,7 +2400,7 @@ class UniverseApp:
                 (f"Поколение: {bot.identity.generation}", MUTED),
                 (f"Здоровье: {bot.health:.0f}/{bot.max_hp}", MUTED),
                 (f"Еда: запас {bot.food_reserve}", MUTED),
-                (f"Фрукты: {bot.fruits} · Мясо: {bot.meat}", MUTED),
+                (f"Фрукты: {bot.fruits} · Мясо: {bot.meat} · Съедено: {bot.food_eaten}", MUTED),
                 (f"Шагов бота: {bot.step_index}", MUTED),
                 (f"Genome: {bot.genome.genome_id[:12]}", MUTED),
                 (f"ID: {bot.bot_id}", MUTED),

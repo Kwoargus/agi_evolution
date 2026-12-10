@@ -791,5 +791,81 @@ class MovementAndSensoryTests(unittest.TestCase):
         self.assertEqual(decision.rule_id, "rf-goal-approach")
 
 
+class EatingTests(unittest.TestCase):
+    def test_eat_restores_ten_percent_and_consumes_food(self):
+        body = GridBody(0, 0, max_hp=100, health=50)
+        body.food_reserve = 2
+        body.fruits = 1
+        body.meat = 1
+
+        result = Executor().execute(Decision(Action("eat")), None, body)
+
+        self.assertTrue(result.success)
+        self.assertEqual(result.effects.get("food_eaten"), 1)
+        self.assertAlmostEqual(body.health, 60.0)
+        self.assertEqual(body.food_eaten, 1)
+        # [ru] Единица пищи стоит 10% максимального здоровья; из инвентаря
+        #      сначала тратятся фрукты, затем мясо.
+        # [en] One food unit is worth 10% of max health; fruits are used
+        #      before meat.
+        self.assertEqual(body.fruits, 0)
+        self.assertEqual(body.meat, 1)
+        self.assertEqual(body.food_reserve, 1)
+
+    def test_eat_fails_without_food_or_when_full(self):
+        hungry = GridBody(0, 0, max_hp=100, health=40)
+        no_food = Executor().execute(Decision(Action("eat")), None, hungry)
+        self.assertFalse(no_food.success)
+        self.assertEqual(no_food.reason, "no_food_inventory")
+
+        full = GridBody(0, 0, max_hp=100, health=100)
+        full.food_reserve = 1
+        full.fruits = 1
+        not_hungry = Executor().execute(Decision(Action("eat")), None, full)
+        self.assertFalse(not_hungry.success)
+        self.assertEqual(not_hungry.reason, "not_hungry")
+        self.assertEqual(full.fruits, 1)
+        self.assertEqual(full.food_reserve, 1)
+
+    def test_bulk_eat_caps_at_full_health(self):
+        body = GridBody(0, 0, max_hp=100, health=50)
+        body.food_reserve = 9
+        body.fruits = 9
+
+        result = Executor().execute(
+            Decision(Action("eat", params={"amount": 9})), None, body
+        )
+
+        self.assertTrue(result.success)
+        self.assertEqual(body.health, 100.0)
+        self.assertEqual(result.effects.get("food_eaten"), 5)
+        self.assertEqual(body.food_eaten, 5)
+        self.assertEqual(body.fruits, 4)
+
+    def test_low_health_with_food_triggers_eat_reflex(self):
+        bot = Bot(BotGenome.default(), GridBody(0, 0, max_hp=100, health=55, seed=1))
+        bot.body.food_reserve = 2
+        bot.body.fruits = 2
+
+        perception = bot.body.sense(TestWorld([]))
+
+        self.assertGreater(perception["hunger"], 0.0)
+        self.assertEqual(perception["food_inventory"], 2.0)
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertEqual(decision.action.kind, "eat")
+        self.assertEqual(decision.rule_id, "rf-eat")
+
+    def test_full_health_does_not_trigger_eat_reflex(self):
+        bot = Bot(BotGenome.default(), GridBody(0, 0, max_hp=100, health=100, seed=1))
+        bot.body.food_reserve = 2
+        bot.body.fruits = 2
+
+        perception = bot.body.sense(TestWorld([]))
+
+        self.assertEqual(perception["hunger"], 0.0)
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertNotEqual(decision.action.kind, "eat")
+
+
 if __name__ == "__main__":
     unittest.main()

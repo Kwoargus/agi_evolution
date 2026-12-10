@@ -277,6 +277,21 @@ class ShareFoodSchema(BaseSchema):
         return 0.5 if success else -0.02
 
 
+class EatSchema(BaseSchema):
+    """[ru] Съесть единицу собранной пищи из инвентаря и восстановить здоровье."""
+    """[en] Eat one unit of collected food from the inventory and heal."""
+
+    kind = "eat"
+    aliases = ("consume", "feed_self")
+
+    def expand(self, action, body):
+        amount = int(action.params.get("amount", 1) or 1)
+        return [EffectorCommand("metabolism", "eat", params={"amount": amount})]
+
+    def reward(self, action, success, body):
+        return 0.4 if success else -0.03
+
+
 class VocalizeSchema(BaseSchema):
     kind = "vocalize"
     aliases = ("emit_sound", "speak")
@@ -406,6 +421,7 @@ def build_default_registry() -> ActionRegistry:
         ChaseSchema(),
         InvestigateSchema(),
         GrabSchema(),
+        EatSchema(),
         ReleaseSchema(),
         ShareFoodSchema(),
         VocalizeSchema(),
