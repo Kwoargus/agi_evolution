@@ -339,6 +339,76 @@ class UniverseAppTests(unittest.TestCase):
         self.assertNotIn("collect_all_food", criteria)
         self.assertTrue(criteria.get("min_explored_percent"))
 
+    def test_reach_goal_task_and_explore_percent_field(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))
+
+        app._constructor_action("constructor:tasks")
+        goal_item = next(item for item in app.modal.items if item["task_key"] == "reach_goal")
+        app._modal_selected(goal_item)
+        self.assertTrue(app.task_states["reach_goal"])
+        self.assertTrue(app.reach_goal)
+        # [ru] Отметка задачи ставит цель в стартовую клетку бота.
+        # [en] Marking the task places the goal at the bot start cell.
+        self.assertIsNotNone(app.editor_goal)
+
+        explore_item = next(item for item in app.modal.items if item["task_key"] == "explore_map")
+        app._modal_selected(explore_item)
+        app.constructor_inputs["explore"].text = "35"
+        app.modal.close()
+        app._constructor_action("constructor:apply")
+        criteria = app.definition["success_criteria"]
+        self.assertTrue(criteria.get("reach_goal"))
+        self.assertEqual(criteria.get("min_explored_percent"), 35.0)
+        summary = app._criteria_summary(criteria)
+        self.assertIn("достичь цели", summary)
+        self.assertIn("карта ≥ 35%", summary)
+
+        app._menu_action("bot:new")
+        app._start_simulation()
+        self.assertIsNotNone(app.universe)
+        lines = app._sim_task_lines()
+        texts = [text for text, _done in lines]
+        self.assertTrue(any("цель:" in text for text in texts))
+        self.assertTrue(any("карта ≥ 35%" in text for text in texts))
+        app._leave_simulation()
+
+    def test_goal_placed_with_tool_enables_reach_goal_task(self) -> None:
+        app = self.app
+        app.open_constructor(default_definition(mode="training"))
+
+        # [ru] Цель, поставленная инструментом «Цель» на карте, должна
+        #      включить задачу «достичь цели» и сохранить её критерий.
+        # [en] A goal placed with the map "Цель" tool must turn on the
+        #      reach-goal task and keep its criterion.
+        app.editor_tool = "goal"
+        app._constructor_place(3, 3)
+        self.assertEqual(app.editor_goal, [3.0, 3.0])
+        self.assertTrue(app.reach_goal)
+        self.assertTrue(app.task_states.get("reach_goal"))
+
+        app._constructor_action("constructor:tasks")
+        goal_item = next(item for item in app.modal.items if item["task_key"] == "reach_goal")
+        self.assertTrue(goal_item["checkbox"])
+        app.modal.close()
+
+        app._constructor_action("constructor:apply")
+        criteria = app.definition["success_criteria"]
+        self.assertTrue(criteria.get("reach_goal"))
+        self.assertEqual(app.definition.get("goal"), [3.0, 3.0])
+
+        # [ru] Снятие отметки в списке задач выключает критерий,
+        #      даже если цель осталась на карте.
+        # [en] Unchecking the task removes the criterion even if the goal
+        #      marker is still on the map.
+        app.open_constructor(app.definition)
+        app._constructor_action("constructor:tasks")
+        goal_item = next(item for item in app.modal.items if item["task_key"] == "reach_goal")
+        app._modal_selected(goal_item)
+        app.modal.close()
+        app._constructor_action("constructor:apply")
+        self.assertNotIn("reach_goal", app.definition["success_criteria"])
+
     def test_constructor_tasks_warn_about_impossible_tasks(self) -> None:
         app = self.app
         app.open_constructor(default_definition(mode="training"))  # пустая карта: нет еды и хищника

@@ -108,7 +108,13 @@ TASK_PRESETS: List[Tuple[str, str, Dict[str, Any], str]] = [
         "explore_map",
         "Обойти всю карту",
         {"min_explored_percent": 80.0},
-        "побывать на 80% проходимых клеток",
+        "побывать на указанном % проходимых клеток (по умолчанию 80%)",
+    ),
+    (
+        "reach_goal",
+        "Достичь цели",
+        {"reach_goal": True},
+        "зайти в клетку, помеченную как «цель»",
     ),
 ]
 
@@ -131,6 +137,8 @@ def _task_active_from_criteria(key: str, criteria: Dict[str, Any]) -> bool:
         return bool(criteria.get("escape_predator"))
     if key == "explore_map":
         return "min_explored_percent" in criteria
+    if key == "reach_goal":
+        return bool(criteria.get("reach_goal"))
     return False
 
 
@@ -752,7 +760,13 @@ class UniverseApp:
             "max_steps": TextInput(pygame.Rect(60, 434, 120, 32), numeric=True, max_len=6),
             "min_food": TextInput(pygame.Rect(250, 434, 120, 32), numeric=True, max_len=4),
             "min_alive": TextInput(pygame.Rect(440, 434, 120, 32), numeric=True, max_len=4),
-            "survive": TextInput(pygame.Rect(60, 504, 120, 32), numeric=True, max_len=6),
+            "survive": TextInput(pygame.Rect(60, 504, 110, 32), numeric=True, max_len=6),
+            "explore": TextInput(
+                pygame.Rect(190, 504, 100, 32),
+                numeric=True,
+                max_len=3,
+                placeholder="80",
+            ),
         }
 
     def _make_constructor_inputs(self) -> Dict[str, TextInput]:
@@ -769,6 +783,12 @@ class UniverseApp:
             "min_food": TextInput(pygame.Rect(1082, 320, 100, 30), numeric=True, max_len=4),
             "min_alive": TextInput(pygame.Rect(1202, 320, 100, 30), numeric=True, max_len=4),
             "survive": TextInput(pygame.Rect(962, 376, 100, 30), numeric=True, max_len=6),
+            "explore": TextInput(
+                pygame.Rect(1072, 376, 90, 30),
+                numeric=True,
+                max_len=3,
+                placeholder="80",
+            ),
             "count_food": TextInput(pygame.Rect(1030, 450, 70, 28), numeric=True, max_len=3),
             "count_fire": TextInput(pygame.Rect(1186, 450, 70, 28), numeric=True, max_len=3),
             "count_prey": TextInput(pygame.Rect(1030, 486, 70, 28), numeric=True, max_len=3),
@@ -783,6 +803,11 @@ class UniverseApp:
         self.menu_inputs["min_food"].text = str(criteria.get("min_food_collected", 0) or "")
         self.menu_inputs["min_alive"].text = str(criteria.get("min_alive", 0) or "")
         self.menu_inputs["survive"].text = str(criteria.get("survive_steps", 0) or "")
+        self.menu_inputs["explore"].text = (
+            str(int(criteria["min_explored_percent"]))
+            if criteria.get("min_explored_percent")
+            else ""
+        )
         self.reach_goal = bool(criteria.get("reach_goal")) and definition.get("goal") is not None
         self._sync_task_states(criteria)
 
@@ -803,6 +828,11 @@ class UniverseApp:
         self.constructor_inputs["min_food"].text = str(criteria.get("min_food_collected", 0) or "")
         self.constructor_inputs["min_alive"].text = str(criteria.get("min_alive", 0) or "")
         self.constructor_inputs["survive"].text = str(criteria.get("survive_steps", 0) or "")
+        self.constructor_inputs["explore"].text = (
+            str(int(criteria["min_explored_percent"]))
+            if criteria.get("min_explored_percent")
+            else ""
+        )
         self.constructor_inputs["width"].text = str(self.editor_landscape.width)
         self.constructor_inputs["height"].text = str(self.editor_landscape.height)
         counts = self._object_counts()
@@ -833,6 +863,12 @@ class UniverseApp:
             criteria["min_alive"] = alive
         if survive > 0:
             criteria["survive_steps"] = survive
+        # [ru] «Обойти карту»: процент берётся из поля, а не из старого пресета.
+        # [en] Explore map: the percent comes from the field, not the old preset.
+        explore = self.menu_inputs["explore"].int_value(0)
+        criteria.pop("min_explored_percent", None)
+        if explore > 0:
+            criteria["min_explored_percent"] = float(max(1, min(100, explore)))
         if self.reach_goal and self.definition.get("goal") is not None:
             criteria["reach_goal"] = True
         self.definition["success_criteria"] = criteria
@@ -841,6 +877,7 @@ class UniverseApp:
         criteria: Dict[str, Any] = {}
         # [ru] Отмеченные задачи задают критерии, числовые поля их уточняют.
         # [en] Checked tasks set the criteria; numeric fields refine them.
+        self.reach_goal = bool(self.task_states.get("reach_goal"))
         for key, _label, preset, _hint in TASK_PRESETS:
             if self.task_states.get(key):
                 criteria.update(preset)
@@ -853,6 +890,21 @@ class UniverseApp:
             criteria["min_alive"] = alive
         if survive > 0:
             criteria["survive_steps"] = survive
+        # [ru] «Обойти карту»: процент из поля; без отметки задача снимается.
+        # [en] Explore map: percent from the field; without the mark it is off.
+        criteria.pop("min_explored_percent", None)
+        if self.task_states.get("explore_map"):
+            percent = self.constructor_inputs["explore"].int_value(80)
+            criteria["min_explored_percent"] = float(max(1, min(100, percent)))
+        # [ru] «Достичь цели»: если отметка стоит, а цели на карте нет —
+        #      ставим её в стартовую клетку бота.
+        # [en] Reach goal: if marked but no goal exists on the map, place it
+        #      at the bot start cell.
+        if self.task_states.get("reach_goal") and self.editor_goal is None:
+            self.editor_goal = [
+                float(self.editor_bot_start.get("x", 0.0)),
+                float(self.editor_bot_start.get("z", 0.0)),
+            ]
         if self.reach_goal and self.editor_goal is not None:
             criteria["reach_goal"] = True
         self._reconcile_object_counts()
@@ -986,6 +1038,13 @@ class UniverseApp:
             self.constructor_reconcile_warnings.append(
                 "задача «Обойти всю карту» невыполнима: нет проходимых клеток"
             )
+        if criteria.get("reach_goal") and self.editor_goal is not None:
+            goal_x = int(round(float(self.editor_goal[0])))
+            goal_z = int(round(float(self.editor_goal[1])))
+            if not self.editor_landscape.is_passable(goal_x, goal_z):
+                self.constructor_reconcile_warnings.append(
+                    "задача «Достичь цели» невыполнима: цель стоит на непроходимой клетке"
+                )
 
     # ------------------------------------------------------------------- menus
     def _menu_buttons(self) -> List[Button]:
@@ -996,7 +1055,7 @@ class UniverseApp:
             Button(pygame.Rect(60, 226, 150, 30), "Новый бот", "bot:new"),
             Button(pygame.Rect(220, 226, 170, 30), "Сохранить бота", "bot:save"),
             Button(pygame.Rect(400, 226, 220, 30), "Выбрать сохранённого", "bot:choose"),
-            Button(pygame.Rect(220, 504, 190, 32), "Достичь цели", "goal:toggle", selected=self.reach_goal),
+            Button(pygame.Rect(310, 504, 170, 32), "Достичь цели", "goal:toggle", selected=self.reach_goal),
             Button(pygame.Rect(60, 640, 180, 32), "Новый сценарий", "scenario:new"),
             Button(pygame.Rect(250, 640, 170, 32), "Редактировать", "scenario:edit"),
             Button(pygame.Rect(430, 640, 190, 32), "Загрузить сценарий", "scenario:load"),
@@ -1007,7 +1066,7 @@ class UniverseApp:
     def _constructor_buttons(self) -> List[Button]:
         buttons = [
             Button(pygame.Rect(1140, 204, 162, 30), "Размер", "constructor:resize"),
-            Button(pygame.Rect(1082, 376, 220, 30), "Достичь цели", "goal:toggle", selected=self.reach_goal),
+            Button(pygame.Rect(1172, 376, 140, 30), "Достичь цели", "goal:toggle", selected=self.reach_goal),
             Button(pygame.Rect(962, 530, 170, 30), "Разместить случайно", "constructor:random"),
             Button(pygame.Rect(1148, 530, 154, 30), "Бот случайно", "constructor:random_bot"),
             Button(pygame.Rect(962, 568, 170, 30), "Очистить объекты", "constructor:clear"),
@@ -1297,6 +1356,7 @@ class UniverseApp:
                 self.reach_goal = True
             else:
                 self.reach_goal = not self.reach_goal
+            self.task_states["reach_goal"] = self.reach_goal
             return
         if action == "scenario:new":
             self.open_constructor(default_definition(mode=self.mode))
@@ -1446,6 +1506,7 @@ class UniverseApp:
                 self.reach_goal = True
             else:
                 self.reach_goal = not self.reach_goal
+            self.task_states["reach_goal"] = self.reach_goal
             return
         if action == "constructor:save":
             self._open_save_name_modal()
@@ -1510,6 +1571,15 @@ class UniverseApp:
         if self.editor_tool == "goal":
             self.editor_goal = [float(x), float(z)]
             self.reach_goal = True
+            # [ru] Цель, поставленная инструментом на карте, сразу включает
+            #      задачу «достичь цели» в списке задач. Иначе при «Применить»
+            #      задача снималась бы (task_states оставался пустым) и
+            #      критерий победы терялся.
+            # [en] A goal placed with the map tool immediately turns on the
+            #      reach-goal task in the checklist. Otherwise "Apply" would
+            #      clear it (task_states stayed empty) and the win criterion
+            #      would be lost.
+            self.task_states["reach_goal"] = True
             return
         if self.editor_tool == "erase":
             self._remove_editor_object(x, z)
@@ -1561,7 +1631,7 @@ class UniverseApp:
             "Задачи сценария",
             self._task_items(),
             "Клик по строке отмечает задачу: она станет условием победы. "
-            "Поля «еды / живых / выжить» дополняют список.",
+            "Поля «еды / живых / выжить / обойти %» дополняют список.",
         )
 
     def _reconcile_object_counts(self) -> None:
@@ -1969,6 +2039,7 @@ class UniverseApp:
         self._draw_text(self.surface, "Еды", (250, 412), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Живых", (440, 412), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Выжить шагов", (60, 482), self.fonts.small, MUTED)
+        self._draw_text(self.surface, "Обойти %", (190, 482), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Сценарий", (60, 560), self.fonts.h3, TEXT)
         self._draw_text(self.surface, "Логика", (60, 688), self.fonts.h3, TEXT)
 
@@ -2116,6 +2187,7 @@ class UniverseApp:
         self._draw_text(self.surface, "Задача", (962, 244), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Условия: шагов / еды / живых", (962, 304), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Выжить шагов", (962, 360), self.fonts.small, MUTED)
+        self._draw_text(self.surface, "Обойти %", (1072, 360), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Объекты на сцене", (962, 420), self.fonts.h3, TEXT)
         self._draw_text(self.surface, "Еда", (962, 452), self.fonts.small, MUTED)
         self._draw_text(self.surface, "Костёр", (1118, 452), self.fonts.small, MUTED)
@@ -2253,6 +2325,7 @@ class UniverseApp:
                 (f"Поколение: {bot.identity.generation}", MUTED),
                 (f"Здоровье: {bot.health:.0f}/{bot.max_hp}", MUTED),
                 (f"Еда: запас {bot.food_reserve}", MUTED),
+                (f"Фрукты: {bot.fruits} · Мясо: {bot.meat}", MUTED),
                 (f"Шагов бота: {bot.step_index}", MUTED),
                 (f"Genome: {bot.genome.genome_id[:12]}", MUTED),
                 (f"ID: {bot.bot_id}", MUTED),
@@ -2272,10 +2345,11 @@ class UniverseApp:
             got = int(metrics.get("food_collected", 0))
             lines.append((f"еда ≥ {need}: {got}", got >= need))
         if criteria.get("collect_all_food"):
-            total = int(metrics.get("initial_food", 0))
-            remain = int(metrics.get("food", 0))
+            total = int(metrics.get("initial_food", 0)) + int(metrics.get("initial_prey", 0))
+            remain = int(metrics.get("food", 0)) + int(metrics.get("prey", 0))
+            label = "вся пища" if int(metrics.get("initial_prey", 0)) > 0 else "вся еда"
             lines.append(
-                (f"вся еда: {max(0, total - remain)}/{total}", total > 0 and remain == 0)
+                (f"{label}: {max(0, total - remain)}/{total}", total > 0 and remain == 0)
             )
         if criteria.get("min_prey_caught"):
             need = int(criteria["min_prey_caught"])
@@ -2310,6 +2384,15 @@ class UniverseApp:
             step = int(metrics.get("step", 0))
             alive = int(metrics.get("alive", 0))
             lines.append((f"выжить {need}: {step}", step >= need and alive > 0))
+        if criteria.get("reach_goal") and self.universe.goal is not None:
+            if metrics.get("goal_reached"):
+                lines.append(("цель: достигнута", True))
+            else:
+                distance = metrics.get("goal_distance")
+                if distance is None:
+                    lines.append(("цель: недостижима", False))
+                else:
+                    lines.append((f"цель: {distance:.0f} кл.", False))
         return lines
 
     def _draw_right_panel(self, mouse: Tuple[int, int]) -> None:
@@ -2346,7 +2429,8 @@ class UniverseApp:
         self._draw_text(
             self.surface,
             f"Живых: {sum(1 for bot in self.universe.bots if getattr(bot, 'alive', False))} · "
-            f"еда: {self.universe.metrics()['food_collected']}",
+            f"фрукты: {self.universe.metrics().get('fruits', 0)} · "
+            f"мясо: {self.universe.metrics().get('meat', 0)}",
             (x, y),
             self.fonts.small,
             MUTED,
@@ -2396,7 +2480,7 @@ class UniverseApp:
             self._draw_text(self.surface, text, (x, y), self.fonts.tiny, MUTED)
             y += 17
         if self.universe.state == "finished":
-            result = "успех" if self.universe.success else "неудача"
+            result = "Успешно" if self.universe.success else "Неуспешно"
             color = SUCCESS if self.universe.success else DANGER
             self._draw_text(
                 self.surface,
@@ -2459,6 +2543,12 @@ class UniverseApp:
             key = str(item.get("task_key") or "")
             if key:
                 self.task_states[key] = not self.task_states.get(key, False)
+            self.reach_goal = bool(self.task_states.get("reach_goal"))
+            if self.reach_goal and self.editor_goal is None:
+                self.editor_goal = [
+                    float(self.editor_bot_start.get("x", 0.0)),
+                    float(self.editor_bot_start.get("z", 0.0)),
+                ]
             self._open_tasks_modal()
             return
         if kind == "bot":

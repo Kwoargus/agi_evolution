@@ -381,6 +381,23 @@ class BodyExecutorTests(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertLess(body.z, 0.0)
 
+    def test_flee_uses_free_direction_when_opposite_is_blocked(self):
+        world = TestWorld([
+            WorldObject(0, -1, "rock", radius=0.5),
+            WorldObject(0, -2, "rock", radius=0.5),
+        ])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(
+            Decision(Action("flee", target=(0, 1))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(result.effects.get("cells"), 2)
+        self.assertEqual(body.z, 0.0)
+        self.assertIn((body.x, body.z), [(2.0, 0.0), (-2.0, 0.0)])
+
     def test_grid_body_senses_food_and_predator(self):
         food = WorldObject(0, 1, "food", smell="food_smell")
         predator = WorldObject(3, 0, "predator", smell="predator_smell", danger_level=0.9)
@@ -390,6 +407,76 @@ class BodyExecutorTests(unittest.TestCase):
         self.assertEqual(perception["predator_smell"], 1.0)
         self.assertGreater(perception["threat"], 0.0)
         self.assertIn("хищник", perception["event_description"])
+
+    def test_grab_food_adds_fruit_to_inventory(self):
+        world = TestWorld([WorldObject(0, 1, "food")])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(
+            Decision(Action("grab", target=(0, 1))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(result.effects.get("fruits"), 1)
+        self.assertEqual(body.fruits, 1)
+        self.assertEqual(body.meat, 0)
+        self.assertEqual(body.food_collected, 1)
+        self.assertEqual(world.objects, [])
+
+    def test_grab_prey_adds_meat_to_inventory(self):
+        world = TestWorld([WorldObject(0, 1, "prey")])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(
+            Decision(Action("grab", target=(0, 1))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(result.effects.get("meat"), 1)
+        self.assertEqual(body.meat, 1)
+        self.assertEqual(body.fruits, 0)
+        self.assertEqual(body.food_collected, 1)
+        self.assertEqual(world.objects, [])
+
+    def test_grab_diagonal_adjacent_prey(self):
+        world = TestWorld([WorldObject(1, 1, "prey")])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(
+            Decision(Action("grab", target=(1, 1))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(result.effects.get("meat"), 1)
+        self.assertEqual(body.meat, 1)
+        self.assertEqual(world.objects, [])
+
+    def test_approach_uses_free_direction_when_direct_path_blocked(self):
+        world = TestWorld([WorldObject(0, 1, "rock", radius=0.5)])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(
+            Decision(Action("approach", target=(0, 3))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertNotEqual((body.x, body.z), (0.0, 0.0))
+
+    def test_approach_does_not_step_off_target(self):
+        body = GridBody(0, 0, heading=0)
+        body.sense(TestWorld([]))
+        result = Executor().execute(
+            Decision(Action("approach", target=(0, 0))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertTrue(result.effects.get("arrived"))
+        self.assertEqual((body.x, body.z), (0.0, 0.0))
 
 
 class BotIntegrationTests(unittest.TestCase):
@@ -517,6 +604,191 @@ class ScenarioTests(unittest.TestCase):
     def test_runner_rejects_unknown_mode(self):
         with self.assertRaises(ValueError):
             Scenario(name="bad", mode="unknown")
+
+
+class MovementAndSensoryTests(unittest.TestCase):
+    def test_walk_moves_one_cell_and_run_moves_two(self):
+        walk_body = GridBody(0, 0, heading=0)
+        walk_body.sense(TestWorld([]))
+        walk = Executor().execute(Decision(Action("move_forward")), None, walk_body)
+        self.assertTrue(walk.success)
+        self.assertEqual((walk_body.x, walk_body.z), (0.0, 1.0))
+        self.assertEqual(walk.effects.get("cells"), 1)
+
+        run_body = GridBody(0, 0, heading=0)
+        run_body.sense(TestWorld([]))
+        run = Executor().execute(Decision(Action("run_forward")), None, run_body)
+        self.assertTrue(run.success)
+        self.assertEqual((run_body.x, run_body.z), (0.0, 2.0))
+        self.assertEqual(run.effects.get("cells"), 2)
+
+    def test_move_command_uses_run_mode(self):
+        body = GridBody(0, 0, heading=0, move_mode="run")
+        body.sense(TestWorld([]))
+        result = Executor().execute(Decision(Action("move_forward")), None, body)
+        self.assertTrue(result.success)
+        self.assertEqual((body.x, body.z), (0.0, 2.0))
+
+    def test_run_stops_at_first_blocked_cell(self):
+        world = TestWorld([WorldObject(0, 2, "rock")])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(Decision(Action("run_forward")), None, body)
+        self.assertTrue(result.success)
+        self.assertEqual((body.x, body.z), (0.0, 1.0))
+        self.assertEqual(result.effects.get("cells"), 1)
+
+    def test_body_exposes_sized_sensory_fields(self):
+        body = GridBody(0, 0, seed=1)
+        self.assertEqual(body.vision_range, 5.0)
+        self.assertEqual(body.hearing_range, 3.0)
+        self.assertEqual(body.touch_range, 1.0)
+        self.assertEqual(body.smell_range, 1.5)
+        self.assertEqual(body.run_step_size, 2.0)
+        self.assertEqual(body.move_mode, "walk")
+
+    def test_genome_evolution_keeps_senses_within_caps(self):
+        genome = BotGenome(params={"vision_range": 99.0, "hearing_range": 0.2})
+        child = genome.mutate(mutation_rate=0.0, rng=random.Random(1))
+        self.assertEqual(child.get("vision_range"), 10.0)
+        self.assertEqual(child.get("hearing_range"), 3.0)
+        self.assertEqual(child.get("run_step_size"), 2.0)
+        self.assertEqual(child.validate(), [])
+
+        too_big = BotGenome(params={"vision_range": 11.0})
+        self.assertTrue(any("vision_range" in error for error in too_big.validate()))
+
+    def test_sensory_field_boundaries(self):
+        visible = GridBody(0, 0, vision_range=5.0).sense(
+            TestWorld([WorldObject(5, 0, "food")])
+        )
+        self.assertEqual(visible["food_detected"], 1.0)
+        hidden = GridBody(0, 0, vision_range=5.0).sense(
+            TestWorld([WorldObject(6, 0, "food")])
+        )
+        self.assertEqual(hidden["food_detected"], 0.0)
+
+        heard = GridBody(0, 0, hearing_range=3.0).sense(
+            TestWorld([WorldObject(0, 3, "prey", sound="prey_call", loudness=1.0)])
+        )
+        self.assertEqual(heard["hearing"], 1.0)
+        silent = GridBody(0, 0, hearing_range=3.0).sense(
+            TestWorld([WorldObject(0, 4, "prey", sound="prey_call", loudness=1.0)])
+        )
+        self.assertEqual(silent["hearing"], 0.0)
+
+        touched = GridBody(0, 0, touch_range=1.0).sense(
+            TestWorld([WorldObject(0, 1, "food")])
+        )
+        self.assertEqual(touched["touch"], 1.0)
+        untouched = GridBody(0, 0, touch_range=1.0).sense(
+            TestWorld([WorldObject(0, 2, "food")])
+        )
+        self.assertEqual(untouched["touch"], 0.0)
+
+    def test_bot_copies_genome_senses_into_body(self):
+        genome = BotGenome(params={"vision_range": 7.0, "hearing_range": 5.0})
+        bot = Bot(genome, GridBody())
+        self.assertEqual(bot.body.vision_range, 7.0)
+        self.assertEqual(bot.body.hearing_range, 5.0)
+        self.assertEqual(bot.body.run_step_size, 2.0)
+
+    def test_loud_sound_reflex_flees_opposite_direction(self):
+        rule = {
+            "id": "rf-loud",
+            "sense_type": "hearing",
+            "signal_type": "loud_sound",
+            "signal_threshold": 0.3,
+            "action": "flee",
+            "priority": 2.0,
+        }
+        skill = ReflexSkill({"rules": [rule]}, BotGenome.default())
+        perception = Perception({
+            "loud_sound": 1.0,
+            "context": {"threat_position": (0.0, 2.0)},
+        })
+        proposal = skill.propose(perception, None)
+        self.assertIsNotNone(proposal)
+        self.assertEqual(proposal.action.kind, "flee")
+        self.assertEqual(proposal.action.target, (0.0, 2.0))
+
+        body = GridBody(0, 0, heading=0)
+        body.sense(TestWorld([]))
+        result = Executor().execute(Decision(proposal.action), None, body)
+        self.assertTrue(result.success)
+        self.assertLess(body.z, 0.0)
+
+    def test_touch_hit_and_heat_reflexes_retreat_one_cell(self):
+        for signal in ("touch_hit", "touch_heat"):
+            rule = {
+                "id": f"rf-{signal}",
+                "sense_type": "touch",
+                "signal_type": signal,
+                "signal_threshold": 0.3,
+                "action": "retreat",
+                "priority": 2.0,
+            }
+            skill = ReflexSkill({"rules": [rule]}, BotGenome.default())
+            perception = Perception({
+                signal: 1.0,
+                "context": {"threat_position": (0.0, 1.0)},
+            })
+            proposal = skill.propose(perception, None)
+            self.assertIsNotNone(proposal, signal)
+            self.assertEqual(proposal.action.kind, "retreat")
+
+            body = GridBody(0, 0, heading=0)
+            body.sense(TestWorld([]))
+            result = Executor().execute(Decision(proposal.action), None, body)
+            self.assertTrue(result.success)
+            # [ru] Ровно одна клетка в сторону от источника угрозы.
+            self.assertEqual((body.x, body.z), (0.0, -1.0))
+            self.assertEqual(result.effects.get("cells"), 1)
+
+    def test_touch_reflex_does_not_fire_on_adjacent_food(self):
+        genome = BotGenome(
+            skills=[
+                spec
+                for spec in BotGenome.default().skills
+                if spec["kind"] in ("reflex",)
+            ],
+            instinct_patterns=[],
+        )
+        bot = Bot(genome, GridBody(seed=1))
+        perception = bot.body.sense(TestWorld([WorldObject(0, 1, "food", smell="food_smell")]))
+        self.assertEqual(perception["touch"], 1.0)
+        self.assertEqual(perception.get("touch_hit", 0.0), 0.0)
+
+    def test_prey_adjacent_triggers_grab_reflex(self):
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        perception = bot.body.sense(TestWorld([WorldObject(0, 1, "prey")]))
+        self.assertEqual(perception["prey_adjacent"], 1.0)
+        self.assertEqual(perception["context"]["prey_position"], (0.0, 1.0))
+
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertEqual(decision.action.kind, "grab")
+        self.assertEqual(decision.rule_id, "rf-prey-grab")
+
+    def test_diagonal_prey_triggers_grab_reflex(self):
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        perception = bot.body.sense(TestWorld([WorldObject(1, 1, "prey")]))
+        self.assertEqual(perception["prey_adjacent"], 1.0)
+
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertEqual(decision.action.kind, "grab")
+        self.assertEqual(decision.rule_id, "rf-prey-grab")
+
+    def test_goal_in_vision_triggers_approach_reflex(self):
+        world = TestWorld([], task=None)
+        world.goal = (0, 3)
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        perception = bot.body.sense(world)
+        self.assertGreaterEqual(perception["goal_vision"], 0.3)
+        self.assertEqual(perception["context"]["goal_position"], (0.0, 3.0))
+
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertEqual(decision.action.kind, "approach")
+        self.assertEqual(decision.rule_id, "rf-goal-approach")
 
 
 if __name__ == "__main__":

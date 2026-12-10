@@ -27,11 +27,21 @@ from typing import Any, Dict, List, Optional
 SCHEMA_VERSION = 2
 SKILL_KINDS = ("reflex", "instinct", "emotion", "thinking", "consciousness")
 ACTION_KINDS = (
-    "move_forward", "move_backward", "move_on", "turn_right", "turn_left",
-    "turn_to", "avoid", "grab", "release", "wait", "flee", "run_away",
+    "move_forward", "move_backward", "run_forward", "run_backward",
+    "move_on", "turn_right", "turn_left",
+    "turn_to", "avoid", "retreat", "grab", "release", "wait", "flee", "run_away",
     "approach", "investigate", "explore", "vocalize", "share_food", "think",
     "attack", "harm", "kill", "steal",
 )
+
+# [ru] Пределы сенсорных полей. Базовые значения и максимум, до которого
+#      поле может расшириться в процессе эволюции.
+# [en] Sensory field limits. Base values and the maximum a field may grow to
+#      during evolution.
+SENSE_LIMITS: Dict[str, tuple] = {
+    "vision_range": (5.0, 10.0),
+    "hearing_range": (3.0, 5.0),
+}
 
 DEFAULT_PARAMS: Dict[str, Any] = {
     "max_hp": 100,
@@ -39,8 +49,14 @@ DEFAULT_PARAMS: Dict[str, Any] = {
     "strength": 1.0,
     "speed": 1.0,
     "step_size": 1.0,
+    "run_step_size": 2.0,
+    "move_mode": "walk",
     "intellectual_level": 1.0,
-    "perception_range": 8.0,
+    "perception_range": 5.0,
+    "vision_range": 5.0,
+    "hearing_range": 3.0,
+    "touch_range": 1.0,
+    "smell_range": 1.5,
     "thinking_threshold": 0.55,
     "exploration_bias": 0.5,
     "curiosity": 0.5,
@@ -78,13 +94,123 @@ def _default_reflex_rules() -> List[Dict[str, Any]]:
             "params": {},
         },
         {
-            "id": "rf-fire",
+            # [ru] Добыча в поле зрения: погоня бегом на две клетки, пока
+            #      она не окажется в соседней клетке.
+            # [en] Prey in sight: run two cells after it until it is adjacent.
+            "id": "rf-prey-chase",
             "sense_type": "vision",
-            "signal_type": "fire_temperature",
-            "signal_threshold": 0.5,
-            "threshold": 0.5,
-            "action": "avoid",
-            "priority": 1.2,
+            "signal_type": "prey_vision",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "chase",
+            "priority": 0.98,
+            "params": {},
+            "target_key": "prey_position",
+        },
+        {
+            # [ru] Хватательный рефлекс: добыча в соседней клетке поймана.
+            # [en] Grasp reflex: prey in the adjacent cell is caught.
+            "id": "rf-prey-grab",
+            "sense_type": "touch",
+            "signal_type": "prey_adjacent",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "grab",
+            "priority": 1.45,
+            "params": {},
+            "target_key": "prey_position",
+        },
+        {
+            # [ru] Цель в поле зрения: идти к ней.
+            # [en] Goal in sight: walk towards it.
+            "id": "rf-goal-approach",
+            "sense_type": "vision",
+            "signal_type": "goal_vision",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "approach",
+            "priority": 0.95,
+            "params": {},
+            "target_key": "goal_position",
+        },
+        {
+            # [ru] Цель в соседней клетке: зайти в неё при первой
+            #      возможности даже рядом с хищником.
+            # [en] Goal in the adjacent cell: step in at the first
+            #      opportunity even next to a predator.
+            "id": "rf-goal-adjacent",
+            "sense_type": "vision",
+            "signal_type": "goal_adjacent",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "approach",
+            "priority": 2.5,
+            "params": {},
+            "target_key": "goal_position",
+        },
+        {
+            # [ru] Осталась только задача «достичь цели»: идти к ней,
+            #      не отвлекаясь на бегство от хищника.
+            # [en] Only the reach-goal task remains: head for it without
+            #      being distracted by fleeing the predator.
+            "id": "rf-goal-final",
+            "sense_type": "vision",
+            "signal_type": "goal_priority",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "approach",
+            "priority": 3.0,
+            "params": {},
+            "target_key": "goal_position",
+        },
+        {
+            # [ru] Громкий хлопок/вой: убегание в противоположную сторону.
+            # [en] Loud clap/howl: flee in the opposite direction.
+            "id": "rf-loud-sound",
+            "sense_type": "hearing",
+            "signal_type": "loud_sound",
+            "signal_threshold": 0.35,
+            "threshold": 0.35,
+            "action": "flee",
+            "priority": 1.7,
+            "params": {},
+        },
+        {
+            # [ru] Удар/укус: отход на одну клетку от источника.
+            # [en] Hit/bite: step one cell away from the source.
+            "id": "rf-touch-hit",
+            "sense_type": "touch",
+            "signal_type": "touch_hit",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "retreat",
+            "priority": 1.6,
+            "params": {},
+        },
+        {
+            # [ru] Перегрев/огонь: отход на одну клетку от источника жара.
+            # [en] Overheat/fire: step one cell away from the heat source.
+            "id": "rf-touch-heat",
+            "sense_type": "touch",
+            "signal_type": "touch_heat",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "retreat",
+            "priority": 1.5,
+            "params": {},
+        },
+        {
+            # [ru] Хищник в поле зрения (до 5 клеток): бег на две клетки
+            #      в сторону от него или в ближайшем свободном направлении.
+            # [en] Predator in sight (up to 5 cells): run two cells away from
+            #      it, or into the nearest free direction.
+            "id": "rf-predator-vision",
+            "sense_type": "vision",
+            "signal_type": "predator_vision",
+            "signal_threshold": 0.3,
+            "threshold": 0.3,
+            "action": "flee",
+            "priority": 2.0,
             "params": {},
         },
     ]
@@ -370,6 +496,15 @@ class BotGenome:
                         else:
                             value[sub_key] = max(0.0, sub_value * rng.uniform(0.8, 1.2))
 
+        # [ru] Сенсорные поля расширяются только в заданных пределах.
+        # [en] Sensory fields may only grow within the configured limits.
+        for key, (low, high) in SENSE_LIMITS.items():
+            value = float(child.params.get(key, low))
+            child.params[key] = max(low, min(high, value))
+        # [ru] Бег всегда перемещает ровно на две клетки за шаг.
+        # [en] Running always moves exactly two cells per step.
+        child.params["run_step_size"] = 2.0
+
         for rule in child.reflex_rules:
             if rng.random() < rate:
                 threshold = float(rule.get("signal_threshold", rule.get("threshold", 0.5)))
@@ -383,11 +518,20 @@ class BotGenome:
         if rng.random() < rate / 4.0:
             child.reflex_rules.append({
                 "id": _new_id("rf"),
-                "sense_type": rng.choice(("smell", "vision", "sound", "touch")),
-                "signal_type": rng.choice(("food_smell", "predator_smell", "fire_temperature", "novelty")),
+                "sense_type": rng.choice(("smell", "vision", "hearing", "sound", "touch")),
+                "signal_type": rng.choice((
+                    "food_smell", "predator_smell", "predator_vision",
+                    "prey_vision", "prey_adjacent",
+                    "goal_vision", "goal_adjacent", "goal_priority",
+                    "fire_temperature", "novelty", "loud_sound", "touch_hit",
+                    "touch_heat",
+                )),
                 "signal_threshold": rng.uniform(0.1, 0.9),
                 "threshold": rng.uniform(0.1, 0.9),
-                "action": rng.choice(("grab", "avoid", "move_on", "investigate", "run_away")),
+                "action": rng.choice((
+                    "grab", "avoid", "retreat", "move_on", "investigate",
+                    "run_away", "flee", "run_forward", "chase", "approach",
+                )),
                 "priority": rng.uniform(0.2, 1.5),
                 "params": {},
             })
@@ -436,6 +580,13 @@ class BotGenome:
                     else copy.deepcopy(self.params[key] if rng.random() < 0.5 else other.params[key])
             else:
                 params[key] = copy.deepcopy(self.params.get(key, other.params.get(key)))
+
+        # [ru] Потомок не выходит за пределы сенсорных полей.
+        # [en] The child stays within the sensory field limits.
+        for key, (low, high) in SENSE_LIMITS.items():
+            value = float(params.get(key, low))
+            params[key] = max(low, min(high, value))
+        params["run_step_size"] = 2.0
 
         rules = self._crossover_rules(self.reflex_rules, other.reflex_rules, rng)
         patterns = self._crossover_patterns(self.instinct_patterns, other.instinct_patterns, rng)
@@ -538,10 +689,20 @@ class BotGenome:
         errors: List[str] = []
         if self.schema_version != SCHEMA_VERSION:
             errors.append(f"unsupported schema_version={self.schema_version}")
-        for key in ("max_hp", "strength", "speed", "step_size", "perception_range"):
+        for key in ("max_hp", "strength", "speed", "step_size", "perception_range",
+                    "vision_range", "hearing_range", "touch_range", "smell_range",
+                    "run_step_size"):
             value = self.params.get(key)
             if not isinstance(value, (int, float)) or value <= 0:
                 errors.append(f"param {key!r} must be a positive number")
+        for key, (low, high) in SENSE_LIMITS.items():
+            value = self.params.get(key)
+            if isinstance(value, (int, float)) and not (low <= float(value) <= high):
+                errors.append(
+                    f"param {key!r}={value} must be within [{low}, {high}]"
+                )
+        if self.params.get("run_step_size") != 2.0:
+            errors.append("param 'run_step_size' must be 2.0")
         rule_ids = [r.get("id") for r in self.reflex_rules]
         if len(rule_ids) != len(set(rule_ids)):
             errors.append("duplicate reflex rule ids")

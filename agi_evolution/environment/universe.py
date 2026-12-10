@@ -49,12 +49,18 @@ class UniverseConfig:
     task: Optional[str] = None
     goal: Optional[Tuple[float, float]] = None
     success_criteria: Dict[str, Any] = field(default_factory=dict)
-    fire_decay: float = 0.25
+    # [ru] Костры по умолчанию горят постоянно; расход топлива включается
+    #      только явным ненулевым fire_decay.
+    # [en] Campfires burn forever by default; fuel consumption is enabled only
+    #      by an explicit non-zero fire_decay.
+    fire_decay: float = 0.0
     fire_damage: float = 8.0
     predator_damage: float = 10.0
     predator_range: float = 12.0
     prey_flee_range: float = 3.0
-    prey_catch_range: float = 1.2
+    # [ru] Ловля добычи учитывает и диагональную соседнюю клетку (√2 ≈ 1.41).
+    # [en] Prey catching also accepts the diagonal neighbour cell (√2 ≈ 1.41).
+    prey_catch_range: float = 1.5
     predator_escape_distance: float = 8.0
     log_limit: int = 2000
     log_steps: bool = False
@@ -150,6 +156,11 @@ class Universe:
         self._caught_prey_ids: set = set()
         self._visited_cells: set = set()
         self._predator_struck = False
+        # [ru] Достижение цели засчитывается один раз: если бот уже заходил
+        #      в клетку цели, задача остаётся выполненной и после ухода.
+        # [en] Reaching the goal is latched: once the bot has stepped into the
+        #      goal cell the task stays done even after leaving it.
+        self._goal_reached = False
         self._initial_counts: Dict[str, int] = {}
         self._passable_cells = 0
 
@@ -296,6 +307,31 @@ class Universe:
     def add_predator(self, x: float, z: float, **kwargs: Any) -> UniverseObject:
         return self.add_object(kind="predator", x=x, z=z, **kwargs)
 
+    def emit_sound(
+        self,
+        x: float,
+        z: float,
+        *,
+        sound: str = "loud_clap",
+        loudness: float = 1.0,
+        **kwargs: Any,
+    ) -> UniverseObject:
+        """[ru] Создать слышимый объект-источник звука (например, хлопок)."""
+        """[en] Create an audible sound-source object (for example, a clap)."""
+        kwargs.setdefault("image", "clap")
+        kwargs.setdefault("name", sound)
+        return self.add_object(
+            kind="clap",
+            x=x,
+            z=z,
+            sound=sound,
+            loudness=max(0.0, float(loudness)),
+            **kwargs,
+        )
+
+    def clap(self, x: float, z: float, *, loudness: float = 1.0) -> UniverseObject:
+        return self.emit_sound(x, z, sound="loud_clap", loudness=loudness)
+
     def remove_object(self, target: Any = None, *, object_id: Optional[str] = None) -> bool:
         obj = self._resolve_object(target if target is not None else object_id)
         if obj is None:
@@ -433,6 +469,8 @@ class Universe:
         bot: Any,
         channel: str = "signal",
         payload: Any = None,
+        *,
+        log_sensation: bool = True,
         **kwargs: Any,
     ) -> Optional[Dict[str, Any]]:
         """
@@ -457,13 +495,14 @@ class Universe:
                 if callable(notifier):
                     notifier(channel, payload)
                     result = {"channel": channel, "payload": payload}
-        self.log(
-            "bot",
-            self._bot_id(target),
-            "sensation",
-            channel=channel,
-            payload=payload,
-        )
+        if log_sensation:
+            self.log(
+                "bot",
+                self._bot_id(target),
+                "sensation",
+                channel=channel,
+                payload=payload,
+            )
         return result
 
     def notify_bots(
@@ -473,6 +512,170 @@ class Universe:
         **kwargs: Any,
     ) -> List[Optional[Dict[str, Any]]]:
         return [self.notify_bot(bot, channel, payload, **kwargs) for bot in self.bots]
+
+    # ------------------------------------------------- environment -> senses
+    @staticmethod
+    def _bot_ranges(bot: Any) -> Dict[str, float]:
+        """[ru] Сенсорные поля конкретного бота в клетках."""
+        """[en] A concrete bot's sensory fields in cells."""
+        body = getattr(bot, "body", bot)
+
+        def number(name: str, default: float) -> float:
+            value = getattr(body, name, None)
+            try:
+                return max(0.0, float(value))
+            except (TypeError, ValueError):
+                return default
+
+        return {
+            "vision": number("vision_range", number("perception_range", 5.0)),
+            "hearing": number("hearing_range", 3.0),
+            "touch": number("touch_range", 1.0),
+            "smell": number("smell_range", 1.5),
+        }
+
+    def _broadcast_sensations(self) -> None:
+        """[ru] После шага бота просмотреть объекты и подать сигналы в сенсоры.
+
+        Объект сообщает запах, голос, изображение-пиктограмму и контактное
+        воздействие. Бот получит сигналы на следующей итерации своего шага и
+        сверит их со своими рефлексами.
+        """
+        """[en] After a bot step, scan objects and push signals into its senses.
+
+        Every object reports smell, voice, pictogram image and contact effect.
+        The bot consumes them on its next step and matches its reflexes.
+        """
+        for bot in list(self.bots):
+            if not self._bot_alive(bot):
+                continue
+            body = getattr(bot, "body", bot)
+            clearer = getattr(body, "clear_sensations", None)
+            if callable(clearer):
+                try:
+                    clearer()
+                except TypeError:  # pragma: no cover - defensive
+                    pass
+            ranges = self._bot_ranges(bot)
+            bx = self._bot_x(bot)
+            bz = self._bot_z(bot)
+            smell_items: List[Dict[str, Any]] = []
+            sound_items: List[Dict[str, Any]] = []
+            vision_items: List[Dict[str, Any]] = []
+            touch_items: List[Dict[str, Any]] = []
+            for obj in self.objects:
+                if not obj.active:
+                    continue
+                dx = float(obj.x) - bx
+                dz = float(obj.z) - bz
+                dist = math.hypot(dx, dz)
+                position = [float(obj.x), float(obj.z)]
+                base = {
+                    "object_id": obj.object_id,
+                    "kind": obj.kind,
+                    "position": position,
+                }
+                if obj.smell and dist <= ranges["smell"]:
+                    smell_items.append({
+                        **base,
+                        "signal": obj.smell,
+                        "value": 1.0,
+                    })
+                if obj.sound and dist <= ranges["hearing"]:
+                    loudness = float(obj.loudness or 0.0)
+                    if loudness <= 0.0:
+                        loudness = 0.3
+                    sound_items.append({
+                        **base,
+                        "signal": "loud_sound",
+                        "value": loudness,
+                        "sound": obj.sound,
+                        "text": obj.sound,
+                        "loudness": loudness,
+                    })
+                if obj.image and dist <= ranges["vision"]:
+                    vision_items.append({
+                        **base,
+                        "signal": "image",
+                        "value": 1.0,
+                        "image": obj.image,
+                    })
+                contact = max(ranges["touch"], float(obj.radius or 0.0) + 0.5)
+                if dist > contact:
+                    continue
+                if obj.kind in ("fire", "explosion") or (
+                    obj.temperature is not None and float(obj.temperature) > 60.0
+                ):
+                    heat = min(1.0, float(obj.temperature or 800.0) / 800.0)
+                    touch_items.append({
+                        **base,
+                        "signal": "touch_heat",
+                        "value": max(0.3, heat),
+                        "temperature": obj.temperature,
+                    })
+                elif obj.kind in ("predator",) or float(obj.danger_level or 0.0) > 0.0:
+                    touch_items.append({
+                        **base,
+                        "signal": "touch_hit",
+                        "value": 1.0,
+                    })
+            packets = (
+                ("smell", smell_items),
+                ("sound", sound_items),
+                ("vision", vision_items),
+                ("touch", touch_items),
+            )
+            for channel, items in packets:
+                if not items:
+                    continue
+                signals: Dict[str, float] = {}
+                for item in items:
+                    signal = str(item.get("signal"))
+                    signals[signal] = max(
+                        float(signals.get(signal, 0.0)),
+                        float(item.get("value", 0.0)),
+                    )
+                payload = {
+                    "value": max(float(item.get("value", 0.0)) for item in items),
+                    "items": items,
+                    "signals": signals,
+                }
+                self.notify_bot(
+                    bot,
+                    channel,
+                    payload,
+                    source="universe",
+                    log_sensation=False,
+                )
+            if self.goal is not None:
+                # [ru] Как только цель попадает в поле зрения бота, Universe
+                #      сообщает ему о приближении к цели. Если все прочие
+                #      задачи уже выполнены, добавляется сигнал приоритета:
+                #      бот идёт к цели, не отвлекаясь на бегство.
+                # [en] As soon as the goal enters the bot's vision field, the
+                #      Universe reports the goal proximity. When every other
+                #      task is already done, a priority signal is added: the
+                #      bot heads for the goal without fleeing.
+                goal_x = float(self.goal[0])
+                goal_z = float(self.goal[1])
+                goal_distance = math.hypot(goal_x - bx, goal_z - bz)
+                if goal_distance <= ranges["vision"]:
+                    signals = {"goal_vision": 1.0}
+                    if self._only_goal_remaining():
+                        signals["goal_priority"] = 1.0
+                    self.notify_bot(
+                        bot,
+                        "goal",
+                        {
+                            "value": 1.0,
+                            "signal": "goal_vision",
+                            "signals": signals,
+                            "position": [goal_x, goal_z],
+                            "distance": goal_distance,
+                        },
+                        source="universe",
+                        log_sensation=False,
+                    )
 
     # ------------------------------------------------------------------- state
     def start(self) -> Dict[str, Any]:
@@ -495,6 +698,7 @@ class Universe:
             return {"ok": True, "state": self.state}
         self.state = "running"
         self.log("world", "universe", "started", scenario=self.config.scenario)
+        self._broadcast_sensations()
         return {"ok": True, "state": self.state}
 
     def pause(self) -> Dict[str, Any]:
@@ -595,6 +799,7 @@ class Universe:
         self._caught_prey_ids.clear()
         self._visited_cells.clear()
         self._predator_struck = False
+        self._goal_reached = False
 
     def _bot_state(self, bot: Any) -> Dict[str, Any]:
         body = getattr(bot, "body", None)
@@ -605,6 +810,8 @@ class Universe:
             "alive": self._bot_alive(bot),
             "food_reserve": int(getattr(bot, "food_reserve", 0) or 0),
             "food_collected": self._bot_food_collected(bot),
+            "fruits": int(getattr(body, "fruits", 0) or 0),
+            "meat": int(getattr(body, "meat", 0) or 0),
             "heading": int(getattr(body, "dir_index", 0) or 0),
         }
 
@@ -621,6 +828,12 @@ class Universe:
                 body.food_reserve = int(state["food_reserve"])
             if hasattr(body, "food_collected"):
                 body.food_collected = int(state["food_collected"])
+            if hasattr(body, "fruits"):
+                body.fruits = int(state.get("fruits", 0) or 0)
+            if hasattr(body, "meat"):
+                body.meat = int(state.get("meat", 0) or 0)
+            if hasattr(body, "caught_prey_ids"):
+                body.caught_prey_ids = []
             if hasattr(body, "alive"):
                 body.alive = bool(state["alive"]) and float(state["health"]) > 0.0
 
@@ -647,6 +860,7 @@ class Universe:
         self.step_index += 1
         self._update_objects()
         self._step_bots()
+        self._broadcast_sensations()
         self._update_interactions()
         self._check_completion()
         if self.config.log_steps:
@@ -784,20 +998,70 @@ class Universe:
             self._visited_cells.add(
                 (int(round(self._bot_x(bot))), int(round(self._bot_z(bot))))
             )
-            for obj in self.objects:
+            # [ru] Добыча, пойманная телом во время собственного действия,
+            #      уже удалена с карты: просто учитываем её для метрик.
+            # [en] Prey caught by the body during its own action is already
+            #      gone from the map: just account for it in the metrics.
+            body = getattr(bot, "body", None)
+            for prey_id in list(getattr(body, "caught_prey_ids", []) or []):
+                self._caught_prey_ids.add(str(prey_id))
+            for obj in list(self.objects):
                 if not obj.active or obj.kind != "prey":
                     continue
                 if obj.object_id in self._caught_prey_ids:
                     continue
                 if distance(obj, bot) <= self.config.prey_catch_range:
-                    self._caught_prey_ids.add(obj.object_id)
+                    self._catch_prey(bot, obj)
+        # [ru] Засчитываем заход в клетку цели один раз за прогон.
+        # [en] Latch the goal visit once per run.
+        if self.goal is not None and not self._goal_reached:
+            goal_x = float(self.goal[0])
+            goal_z = float(self.goal[1])
+            for bot in self.bots:
+                if not self._bot_alive(bot):
+                    continue
+                if math.hypot(
+                    self._bot_x(bot) - goal_x,
+                    self._bot_z(bot) - goal_z,
+                ) <= 0.5:
+                    self._goal_reached = True
                     self.log(
-                        "bot",
-                        self._bot_id(bot),
-                        "caught_prey",
-                        prey_id=obj.object_id,
+                        "world",
+                        "universe",
+                        "goal_reached",
+                        bot_id=self._bot_id(bot),
                         step=self.step_index,
                     )
+                    break
+
+    def _catch_prey(self, bot: Any, obj: UniverseObject) -> None:
+        """[ru] Поймать добычу: убрать с карты и положить мясо в инвентарь."""
+        """[en] Catch prey: remove it from the map and add meat to inventory."""
+        if obj.object_id in self._caught_prey_ids:
+            return
+        self._caught_prey_ids.add(obj.object_id)
+        body = getattr(bot, "body", bot)
+        if hasattr(body, "meat"):
+            body.meat = int(getattr(body, "meat", 0) or 0) + 1
+        if hasattr(body, "caught_prey_ids"):
+            try:
+                body.caught_prey_ids.append(str(obj.object_id))
+            except Exception:  # pragma: no cover - defensive
+                pass
+        if hasattr(body, "food_collected"):
+            body.food_collected = int(getattr(body, "food_collected", 0) or 0) + 1
+        if hasattr(body, "food_reserve"):
+            body.food_reserve = int(getattr(body, "food_reserve", 0) or 0) + 1
+        if obj in self.objects:
+            self.objects.remove(obj)
+        obj.active = False
+        self.log(
+            "bot",
+            self._bot_id(bot),
+            "caught_prey",
+            prey_id=obj.object_id,
+            step=self.step_index,
+        )
 
     def _explored_percent(self) -> float:
         if self._passable_cells <= 0:
@@ -906,14 +1170,21 @@ class Universe:
         dealt = before - after
         if dealt > 0:
             source_id = getattr(source, "object_id", None)
+            source_position = None
+            if source is not None and hasattr(source, "x") and hasattr(source, "z"):
+                source_position = [float(source.x), float(source.z)]
+            signal = "touch_heat" if cause in ("fire", "heat") else "touch_hit"
             self.notify_bot(
                 bot,
                 "touch",
                 {
                     "value": 1.0,
+                    "signal": signal,
                     "damage": dealt,
                     "cause": cause,
                     "source": source_id,
+                    "kind": getattr(source, "kind", cause),
+                    "position": source_position,
                 },
                 source=source_id,
             )
@@ -955,18 +1226,38 @@ class Universe:
         if criteria and self._criteria_met(criteria):
             self._finish(True, "criteria_met")
 
+    def _only_goal_remaining(self) -> bool:
+        """[ru] Выполнены ли все критерии, кроме «достичь цели»."""
+        """[en] Whether every criterion except reach-goal is already met."""
+        criteria = dict(self.config.success_criteria or {})
+        if not criteria.get("reach_goal") or self.goal is None:
+            return False
+        others = {key: value for key, value in criteria.items() if key != "reach_goal"}
+        if not others:
+            # [ru] Единственная задача — дойти до цели.
+            # [en] Reaching the goal is the only task.
+            return True
+        return self._criteria_met(others)
+
     def _criteria_met(self, criteria: Dict[str, Any]) -> bool:
         checks: List[bool] = []
         total_food = sum(self._bot_food_collected(bot) for bot in self.bots)
         if "min_food_collected" in criteria:
             checks.append(total_food >= int(criteria["min_food_collected"]))
         if criteria.get("collect_all_food"):
+            # [ru] Добыча — тоже пища: сбор завершён, когда на карте не
+            #      осталось ни яблок, ни добычи.
+            # [en] Prey is food too: collection is complete when neither
+            #      apples nor prey remain on the map.
             remaining_food = sum(
-                1 for obj in self.objects if obj.active and obj.kind == "food"
+                1
+                for obj in self.objects
+                if obj.active and obj.kind in ("food", "prey")
             )
-            checks.append(
-                self._initial_counts.get("food", 0) > 0 and remaining_food == 0
+            initial_food = self._initial_counts.get("food", 0) + self._initial_counts.get(
+                "prey", 0
             )
+            checks.append(initial_food > 0 and remaining_food == 0)
         if "min_prey_caught" in criteria:
             checks.append(
                 len(self._caught_prey_ids) >= int(criteria["min_prey_caught"])
@@ -1007,16 +1298,11 @@ class Universe:
                 self._explored_percent() >= float(criteria["min_explored_percent"])
             )
         if criteria.get("reach_goal") and self.goal is not None:
-            checks.append(
-                any(
-                    self._bot_alive(bot)
-                    and math.hypot(
-                        self._bot_x(bot) - float(self.goal[0]),
-                        self._bot_z(bot) - float(self.goal[1]),
-                    ) <= 1.0
-                    for bot in self.bots
-                )
-            )
+            # [ru] Достижение цели засчитывается, если бот заходил в неё
+            #      хотя бы раз за прогон (защёлка), а не только сейчас.
+            # [en] Reach-goal counts if the bot has entered the goal at least
+            #      once this run (latched), not only at the current moment.
+            checks.append(self._goal_reached)
         return bool(checks) and all(checks)
 
     def _finish(self, success: bool, reason: str) -> None:
@@ -1204,6 +1490,8 @@ class Universe:
             "alive": self._bot_alive(bot),
             "food_reserve": int(getattr(bot, "food_reserve", 0) or 0),
             "food_collected": self._bot_food_collected(bot),
+            "fruits": int(getattr(body, "fruits", 0) or 0),
+            "meat": int(getattr(body, "meat", 0) or 0),
             "step_index": int(getattr(bot, "step_index", 0) or 0),
         }
 
@@ -1239,6 +1527,8 @@ class Universe:
             "alive": len(alive),
             "dead": len(self.bots) - len(alive),
             "food_collected": sum(self._bot_food_collected(bot) for bot in self.bots),
+            "fruits": sum(int(getattr(getattr(bot, "body", None), "fruits", 0) or 0) for bot in self.bots),
+            "meat": sum(int(getattr(getattr(bot, "body", None), "meat", 0) or 0) for bot in self.bots),
             "total_health": sum(self._bot_health(bot) for bot in self.bots),
             "objects": len(active_objects),
             "objects_total": len(self.objects),
@@ -1255,6 +1545,7 @@ class Universe:
             "predator_struck": self._predator_struck,
             "goal": list(self.goal) if self.goal is not None else None,
             "goal_distance": goal_distance,
+            "goal_reached": self._goal_reached,
             "logs": len(self.logs),
         }
 
@@ -1424,6 +1715,21 @@ class Universe:
     def _command_add_predator(self, x: float, z: float, **kwargs: Any) -> Dict[str, Any]:
         return {"object": self.add_predator(x, z, **kwargs).to_dict()}
 
+    def _command_emit_sound(
+        self,
+        x: float = 0.0,
+        z: float = 0.0,
+        sound: str = "loud_clap",
+        loudness: float = 1.0,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        obj = self.emit_sound(x, z, sound=sound, loudness=loudness, **kwargs)
+        return {"object": obj.to_dict()}
+
+    def _command_clap(self, x: float = 0.0, z: float = 0.0, **kwargs: Any) -> Dict[str, Any]:
+        obj = self.clap(x, z, **kwargs)
+        return {"object": obj.to_dict()}
+
     def _command_add_object(
         self,
         spec: Any = None,
@@ -1486,6 +1792,9 @@ class Universe:
             "add_campfire": self._command_add_fire,
             "add_prey": self._command_add_prey,
             "add_predator": self._command_add_predator,
+            "emit_sound": self._command_emit_sound,
+            "sound": self._command_emit_sound,
+            "clap": self._command_clap,
             "remove_object": self._command_remove_object,
             "despawn": self._command_remove_object,
             "remove": self._command_remove_object,

@@ -40,6 +40,14 @@ def _position(value: Any) -> Optional[tuple]:
     return None
 
 
+def _run_cells(body: Any) -> int:
+    """[ru] Сколько клеток проходит бег за один шаг."""
+    """[en] How many cells a run covers per step."""
+    step = max(0.1, float(getattr(body, "step_size", 1.0) or 1.0))
+    run = float(getattr(body, "run_step_size", 2.0) or 2.0)
+    return max(1, int(round(run / step)))
+
+
 class BaseSchema:
     kind = "base"
     aliases: tuple = ()
@@ -59,7 +67,10 @@ class MoveForwardSchema(BaseSchema):
     aliases = ("move", "forward", "step")
 
     def expand(self, action, body):
-        return [EffectorCommand("locomotion", "move_forward")]
+        cells = int(action.params.get("cells", 0) or 0)
+        if cells <= 0:
+            cells = _run_cells(body) if getattr(body, "move_mode", "walk") == "run" else 1
+        return [EffectorCommand("locomotion", "move_forward", params={"cells": cells})]
 
     def reward(self, action, success, body):
         return 0.1 if success else -0.05
@@ -70,10 +81,37 @@ class MoveBackwardSchema(BaseSchema):
     aliases = ("back", "retreat_step")
 
     def expand(self, action, body):
-        return [EffectorCommand("locomotion", "move_backward")]
+        cells = int(action.params.get("cells", 0) or 0)
+        if cells <= 0:
+            cells = _run_cells(body) if getattr(body, "move_mode", "walk") == "run" else 1
+        return [EffectorCommand("locomotion", "move_backward", params={"cells": cells})]
 
     def reward(self, action, success, body):
         return 0.05 if success else -0.05
+
+
+class RunForwardSchema(BaseSchema):
+    kind = "run_forward"
+    aliases = ("sprint", "run")
+
+    def expand(self, action, body):
+        cells = int(action.params.get("cells", _run_cells(body)))
+        return [EffectorCommand("locomotion", "move_forward", params={"cells": cells})]
+
+    def reward(self, action, success, body):
+        return 0.15 if success else -0.05
+
+
+class RunBackwardSchema(BaseSchema):
+    kind = "run_backward"
+    aliases = ("sprint_back",)
+
+    def expand(self, action, body):
+        cells = int(action.params.get("cells", _run_cells(body)))
+        return [EffectorCommand("locomotion", "move_backward", params={"cells": cells})]
+
+    def reward(self, action, success, body):
+        return 0.1 if success else -0.05
 
 
 class TurnRightSchema(BaseSchema):
@@ -118,7 +156,16 @@ class AvoidSchema(BaseSchema):
     aliases = ("dodge",)
 
     def expand(self, action, body):
-        return [EffectorCommand("locomotion", "turn_right")]
+        target = (
+            _position(action.target)
+            or _position(action.params.get("threat_position"))
+            or _position(action.params.get("source_position"))
+        )
+        if target is None:
+            return [EffectorCommand("locomotion", "turn_right")]
+        return [
+            EffectorCommand("locomotion", "move_away", value=target, params={"cells": 1})
+        ]
 
 
 class FleeSchema(BaseSchema):
@@ -127,18 +174,34 @@ class FleeSchema(BaseSchema):
 
     def expand(self, action, body):
         target = _position(action.target) or _position(action.params.get("threat_position"))
-        if target is None:
-            turn = EffectorCommand("locomotion", "turn_around")
-        else:
-            turn = EffectorCommand("locomotion", "turn_away", value=target)
+        cells = int(action.params.get("cells", _run_cells(body)))
         return [
-            turn,
-            EffectorCommand("locomotion", "move_forward"),
-            EffectorCommand("locomotion", "move_forward"),
+            EffectorCommand("locomotion", "move_away", value=target, params={"cells": cells})
         ]
 
     def reward(self, action, success, body):
         return 0.3 if success else -0.05
+
+
+class RetreatSchema(BaseSchema):
+    """[ru] Отход на одну клетку от источника раздражителя."""
+    """[en] Step one cell away from the stimulus source."""
+
+    kind = "retreat"
+    aliases = ("withdraw", "step_back")
+
+    def expand(self, action, body):
+        target = (
+            _position(action.target)
+            or _position(action.params.get("threat_position"))
+            or _position(action.params.get("source_position"))
+        )
+        return [
+            EffectorCommand("locomotion", "move_away", value=target, params={"cells": 1})
+        ]
+
+    def reward(self, action, success, body):
+        return 0.25 if success else -0.03
 
 
 class ApproachSchema(BaseSchema):
@@ -148,12 +211,26 @@ class ApproachSchema(BaseSchema):
     def expand(self, action, body):
         target = _position(action.target) or _position(action.params.get("target"))
         return [
-            EffectorCommand("locomotion", "turn_to", value=target),
-            EffectorCommand("locomotion", "move_forward"),
+            EffectorCommand("locomotion", "move_toward", value=target, params={"cells": 1}),
         ]
 
     def reward(self, action, success, body):
         return 0.2 if success else -0.02
+
+
+class ChaseSchema(BaseSchema):
+    """[ru] Погоня за подвижной добычей: бег на две клетки к цели."""
+    """[en] Chase moving prey: run two cells towards the target."""
+
+    kind = "chase"
+    aliases = ("hunt", "run_to")
+
+    def expand(self, action, body):
+        target = _position(action.target) or _position(action.params.get("target"))
+        cells = int(action.params.get("cells", _run_cells(body)))
+        return [
+            EffectorCommand("locomotion", "move_toward", value=target, params={"cells": cells}),
+        ]
 
 
 class InvestigateSchema(BaseSchema):
@@ -316,13 +393,17 @@ def build_default_registry() -> ActionRegistry:
     for schema in (
         MoveForwardSchema(),
         MoveBackwardSchema(),
+        RunForwardSchema(),
+        RunBackwardSchema(),
         TurnRightSchema(),
         TurnLeftSchema(),
         TurnToSchema(),
         MoveOnSchema(),
         AvoidSchema(),
         FleeSchema(),
+        RetreatSchema(),
         ApproachSchema(),
+        ChaseSchema(),
         InvestigateSchema(),
         GrabSchema(),
         ReleaseSchema(),

@@ -38,7 +38,7 @@ class Appraisal:
 DEFAULT_APPRAISAL_RULES = [
     {
         "emotion": "fear",
-        "keywords": ["хищник", "predator", "угроза", "опасность", "напал", "огонь", "fire", "боль"],
+        "keywords": ["хищник", "predator", "угроза", "опасность", "напал", "боль"],
         "intensity": 0.8,
         "valence": -0.8,
         "arousal": 0.9,

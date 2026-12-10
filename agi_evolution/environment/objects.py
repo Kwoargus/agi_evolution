@@ -18,6 +18,7 @@ DEFAULT_OBJECTS: Dict[str, Dict[str, Any]] = {
     "food": {
         "radius": 0.4,
         "smell": "food_smell",
+        "image": "apple",
         "nutrition": 1.0,
         "behavior": "static",
     },
@@ -25,6 +26,7 @@ DEFAULT_OBJECTS: Dict[str, Dict[str, Any]] = {
         "radius": 1.0,
         "temperature": 800.0,
         "danger_level": 1.0,
+        "image": "campfire",
         "behavior": "fire",
         "metadata": {"fuel": 5.0},
     },
@@ -32,6 +34,7 @@ DEFAULT_OBJECTS: Dict[str, Dict[str, Any]] = {
         "radius": 0.5,
         "smell": "prey_smell",
         "sound": "prey_call",
+        "image": "deer",
         "hp": 20.0,
         "max_hp": 20.0,
         "speed": 1.0,
@@ -40,12 +43,23 @@ DEFAULT_OBJECTS: Dict[str, Dict[str, Any]] = {
     "predator": {
         "radius": 0.5,
         "smell": "predator_smell",
-        "sound": "predator_roar",
+        "sound": "wolf_howl",
+        "image": "wolf",
+        "loudness": 0.6,
         "hp": 50.0,
         "max_hp": 50.0,
         "speed": 1.0,
         "danger_level": 1.0,
         "behavior": "predator",
+    },
+    # [ru] Транзиентный источник звука: громкий хлопок.
+    # [en] Transient sound source: a loud clap.
+    "clap": {
+        "radius": 0.2,
+        "sound": "loud_clap",
+        "image": "clap",
+        "loudness": 1.0,
+        "behavior": "static",
     },
 }
 
@@ -69,6 +83,8 @@ class UniverseObject:
     name: Optional[str] = None
     smell: Optional[str] = None
     sound: Optional[str] = None
+    image: Optional[str] = None
+    loudness: float = 0.0
     temperature: Optional[float] = None
     danger_level: float = 0.0
     nutrition: float = 0.0
@@ -112,6 +128,8 @@ class UniverseObject:
             "name": self.name,
             "smell": self.smell,
             "sound": self.sound,
+            "image": self.image,
+            "loudness": float(self.loudness),
             "temperature": self.temperature,
             "danger_level": float(self.danger_level),
             "nutrition": float(self.nutrition),
@@ -138,6 +156,8 @@ class UniverseObject:
             name=data.get("name"),
             smell=data.get("smell"),
             sound=data.get("sound"),
+            image=data.get("image"),
+            loudness=float(data.get("loudness", 0.0) or 0.0),
             temperature=data.get("temperature"),
             danger_level=float(data.get("danger_level", 0.0) or 0.0),
             nutrition=float(data.get("nutrition", 0.0) or 0.0),

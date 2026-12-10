@@ -47,6 +47,7 @@ class Bot:
     ) -> None:
         self.genome = genome
         self.body = body
+        self._apply_body_traits()
         self.identity = identity or generate_identity(genome_id=genome.genome_id)
         if self.identity.genome_id is None:
             self.identity = replace(self.identity, genome_id=genome.genome_id)
@@ -65,6 +66,38 @@ class Bot:
         self.last_perception = None
         self.last_decision: Optional[Decision] = None
         self.last_result: Optional[ActionResult] = None
+
+    def _apply_body_traits(self) -> None:
+        """[ru] Перенести наследуемые сенсорные поля и походку в тело."""
+        """[en] Copy inherited sensory fields and gait into the body."""
+        body = self.body
+        if body is None:
+            return
+        vision = self.genome.get("vision_range", None)
+        for attr in ("vision_range", "hearing_range", "touch_range", "smell_range"):
+            value = self.genome.get(attr, None)
+            if not isinstance(value, (int, float)) or isinstance(value, bool):
+                continue
+            if hasattr(body, attr):
+                setattr(body, attr, max(0.0, float(value)))
+        # [ru] Совместимость: perception_range следует за полем зрения.
+        # [en] Compatibility: perception_range follows the vision field.
+        if hasattr(body, "vision_range"):
+            if isinstance(vision, (int, float)) and not isinstance(vision, bool):
+                if hasattr(body, "perception_range"):
+                    body.perception_range = max(float(vision), 0.0)
+        run_step = self.genome.get("run_step_size", None)
+        if hasattr(body, "run_step_size"):
+            try:
+                body.run_step_size = max(
+                    float(getattr(body, "step_size", 1.0) or 1.0),
+                    float(run_step if run_step is not None else 2.0),
+                )
+            except (TypeError, ValueError):
+                body.run_step_size = 2.0
+        if hasattr(body, "move_mode"):
+            mode = str(self.genome.get("move_mode", "walk") or "walk").strip().lower()
+            body.move_mode = "run" if mode in ("run", "running", "sprint") else "walk"
 
     # ---------------------------------------------------------------- properties
     @property
@@ -108,6 +141,18 @@ class Bot:
     @property
     def food_reserve(self) -> int:
         return int(getattr(self.body, "food_reserve", 0))
+
+    @property
+    def fruits(self) -> int:
+        return int(getattr(self.body, "fruits", 0))
+
+    @property
+    def meat(self) -> int:
+        return int(getattr(self.body, "meat", 0))
+
+    @property
+    def food_collected(self) -> int:
+        return int(getattr(self.body, "food_collected", 0))
 
     # ---------------------------------------------------------------- sensations
     def receive_sensation(
@@ -199,7 +244,13 @@ class Bot:
             body = GridBody(
                 max_hp=int(genome.get("max_hp", 100)),
                 step_size=float(genome.get("step_size", 1.0)),
-                perception_range=float(genome.get("perception_range", 8.0)),
+                run_step_size=float(genome.get("run_step_size", 2.0) or 2.0),
+                move_mode=str(genome.get("move_mode", "walk") or "walk"),
+                perception_range=float(genome.get("vision_range", genome.get("perception_range", 5.0)) or 5.0),
+                vision_range=float(genome.get("vision_range", 5.0) or 5.0),
+                hearing_range=float(genome.get("hearing_range", 3.0) or 3.0),
+                touch_range=float(genome.get("touch_range", 1.0) or 1.0),
+                smell_range=float(genome.get("smell_range", 1.5) or 1.5),
             )
         bot = cls(genome, body, identity=identity, repository=repository, config=config)
         for spec in data.get("skills") or []:
@@ -233,7 +284,13 @@ class Bot:
             body = GridBody(
                 max_hp=int(child_genome.get("max_hp", 100)),
                 step_size=float(child_genome.get("step_size", 1.0)),
-                perception_range=float(child_genome.get("perception_range", 8.0)),
+                run_step_size=float(child_genome.get("run_step_size", 2.0) or 2.0),
+                move_mode=str(child_genome.get("move_mode", "walk") or "walk"),
+                perception_range=float(child_genome.get("vision_range", child_genome.get("perception_range", 5.0)) or 5.0),
+                vision_range=float(child_genome.get("vision_range", 5.0) or 5.0),
+                hearing_range=float(child_genome.get("hearing_range", 3.0) or 3.0),
+                touch_range=float(child_genome.get("touch_range", 1.0) or 1.0),
+                smell_range=float(child_genome.get("smell_range", 1.5) or 1.5),
             )
         return Bot(
             child_genome,

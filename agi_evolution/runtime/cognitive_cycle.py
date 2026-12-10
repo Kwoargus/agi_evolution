@@ -145,7 +145,7 @@ class Mind:
         threat = perception.signal("threat", 0.0)
         safety = [
             proposal for proposal in proposals
-            if proposal.action.kind in ("flee", "run_away", "avoid", "move_backward")
+            if proposal.action.kind in ("flee", "run_away", "avoid", "retreat", "move_backward")
             and proposal.priority >= self.config.safety_priority
             and threat > 0.0
         ]

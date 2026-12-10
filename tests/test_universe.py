@@ -254,7 +254,159 @@ class UniverseSetupTests(unittest.TestCase):
 
         self.assertNotIn(food, universe.objects)
         self.assertEqual(bot.body.food_collected, 1)
+        self.assertEqual(bot.body.fruits, 1)
+        self.assertEqual(bot.body.meat, 0)
         self.assertGreaterEqual(universe.metrics()["food_collected"], 1)
+
+    def test_prey_adjacent_is_caught_and_adds_meat(self):
+        universe = Universe(
+            UniverseConfig(seed=1, prey_flee_range=0.0, prey_catch_range=2.0)
+        )
+        prey = universe.add_prey(0, 1)
+        bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
+        universe.add_bot(bot)
+
+        self.assertTrue(universe.execute("start")["ok"])
+        universe.execute("step")
+
+        self.assertNotIn(prey, universe.objects)
+        self.assertFalse(prey.active)
+        self.assertEqual(bot.body.meat, 1)
+        self.assertEqual(universe.metrics()["prey_caught"], 1)
+        self.assertGreaterEqual(universe.metrics()["meat"], 1)
+
+        # [ru] Повторный прогон не должен считать прежние поимки.
+        # [en] A restart must not count catches from the previous run.
+        universe.execute("restart")
+        self.assertEqual(universe.metrics()["prey_caught"], 0)
+        universe.execute("step")
+        self.assertLessEqual(universe.metrics()["prey_caught"], 1)
+
+    def test_diagonal_adjacent_prey_is_caught(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                prey_flee_range=0.0,
+                success_criteria={"min_prey_caught": 1},
+            )
+        )
+        prey = universe.add_prey(1, 1)
+        bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
+        universe.add_bot(bot)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertNotIn(prey, universe.objects)
+        self.assertEqual(universe.metrics()["prey_caught"], 1)
+        self.assertEqual(bot.body.meat, 1)
+
+    def test_universe_reports_goal_in_vision_and_bot_approaches(self):
+        universe = Universe(
+            UniverseConfig(seed=1, max_steps=20, goal=(0, 3))
+        )
+        bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
+        universe.add_bot(bot)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertGreaterEqual(bot.last_perception.get("goal_vision", 0.0), 0.3)
+        self.assertEqual(bot.last_decision.action.kind, "approach")
+        self.assertGreater(bot.z, 0.0)
+
+    def test_goal_priority_beats_predator_flee_when_only_goal_left(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=40,
+                goal=(0, 2),
+                success_criteria={"reach_goal": True},
+            )
+        )
+        bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
+        universe.add_bot(bot, x=0, z=0)
+        universe.add_predator(0, -3)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertGreaterEqual(bot.last_perception.get("goal_priority", 0.0), 0.3)
+        self.assertEqual(bot.last_decision.action.kind, "approach")
+        result = universe.execute("step")
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
+
+    def test_bot_steps_into_adjacent_goal_next_to_predator(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=40,
+                goal=(0, 1),
+                success_criteria={"reach_goal": True, "min_food_collected": 5},
+            )
+        )
+        bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
+        universe.add_bot(bot, x=0, z=0)
+        universe.add_predator(0, -3)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        # [ru] Цель в соседней клетке: бот заходит в неё даже рядом с
+        #      хищником, а не убегает мимо.
+        # [en] The goal is adjacent: the bot steps in even next to the
+        #      predator instead of fleeing past it.
+        self.assertEqual(bot.last_decision.action.kind, "approach")
+        self.assertEqual(
+            (universe._bot_x(bot), universe._bot_z(bot)),
+            (0.0, 1.0),
+        )
+
+    def test_all_tasks_and_health_finish_successfully(self):
+        def collect(bot, world):
+            bot.body.food_collected += 1
+            bot.body.fruits += 1
+
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=50,
+                goal=(0, 0),
+                success_criteria={
+                    "min_food_collected": 1,
+                    "min_health": 1.0,
+                    "reach_goal": True,
+                },
+            )
+        )
+        universe.add_bot(DummyBot(x=0, z=0, health=100.0, on_step=collect))
+        universe.execute("start")
+        result = universe.execute("step")
+
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
+
+    def test_collect_all_food_counts_prey(self):
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=5,
+                success_criteria={"collect_all_food": True},
+            )
+        )
+        universe.add_bot(DummyBot())
+        prey = universe.add_prey(0, 4)
+        universe.execute("start")
+        universe.objects.remove(prey)
+        prey.active = False
+
+        result = universe.execute("step")
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
 
 
 class UniverseCommandTests(unittest.TestCase):
@@ -342,6 +494,16 @@ class UniverseCommandTests(unittest.TestCase):
 
 
 class UniverseLogicTests(unittest.TestCase):
+    def test_fire_burns_forever_by_default(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=40))
+        fire = universe.add_fire(5, 5, metadata={"fuel": 1.0})
+        universe.execute("start")
+        for _ in range(30):
+            universe.execute("step")
+        self.assertTrue(fire.active)
+        self.assertEqual(fire.metadata["fuel"], 1.0)
+        self.assertGreater(fire.temperature, 0.0)
+
     def test_fire_decays_damages_and_extinguishes(self):
         universe = Universe(
             UniverseConfig(
@@ -443,6 +605,43 @@ class UniverseLogicTests(unittest.TestCase):
         self.assertEqual(result["state"], "finished")
         self.assertFalse(result["success"])
         self.assertEqual(result["finish_reason"], "all_bots_dead")
+
+    def test_reach_goal_is_latched_after_visit(self):
+        # [ru] Бот заходит в цель раньше, чем выполняет остальные задачи,
+        #      и уходит. Достижение цели должно остаться засчитанным.
+        # [en] The bot enters the goal before completing the other tasks and
+        #      leaves. The goal visit must stay credited.
+        def controller(bot, world):
+            if bot.step_index == 1:
+                bot.x, bot.z = 0.0, 1.0
+            elif bot.step_index == 2:
+                bot.x, bot.z = 0.0, 0.0
+                bot.body.food_collected += 1
+            elif bot.step_index == 3:
+                bot.body.food_collected += 1
+
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=10,
+                goal=(0, 1),
+                success_criteria={
+                    "reach_goal": True,
+                    "min_food_collected": 2,
+                },
+            )
+        )
+        universe.add_bot(DummyBot(on_step=controller), x=0, z=0)
+        universe.execute("start")
+
+        universe.execute("step")  # заходит в цель, еды пока мало
+        self.assertNotEqual(universe.state, "finished")
+        universe.execute("step")  # уходит с цели, еда 1
+        self.assertNotEqual(universe.state, "finished")
+        result = universe.execute("step")  # еда 2 вне цели: защёлка держит
+        self.assertEqual(result["state"], "finished")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["finish_reason"], "criteria_met")
 
     def test_scenario_reach_goal(self):
         universe = Universe(
@@ -670,6 +869,105 @@ class UniverseTaskCriteriaTests(unittest.TestCase):
         self.assertEqual(result["finish_reason"], "criteria_met")
         self.assertTrue(result["success"])
         self.assertGreaterEqual(universe.metrics()["explored_percent"], 30.0)
+
+
+class SensationBroadcastTests(unittest.TestCase):
+    def test_universe_broadcasts_smell_voice_and_image(self):
+        universe = Universe(UniverseConfig(seed=1))
+        universe.set_terrain(0, 1, "grass")
+        universe.set_terrain(0, 2, "grass")
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(bot)
+        food = universe.add_food(0, 1)
+        wolf = universe.add_predator(0, 2)
+
+        self.assertTrue(universe.execute("start")["ok"])
+        perception = bot.body.sense(universe)
+        external = perception["external_signals"]
+
+        self.assertIn("smell", external)
+        self.assertIn("sound", external)
+        self.assertIn("vision", external)
+        self.assertEqual(perception["food_smell"], 1.0)
+        self.assertIn("wolf_howl", perception["voices"])
+        self.assertIn("wolf", perception["images"])
+        self.assertIsInstance(perception["image"], str)
+        self.assertEqual(perception["context"]["sound_position"], (0.0, 2.0))
+        vision_items = external["vision"]["payload"]["items"]
+        self.assertTrue(any(item.get("image") == "wolf" for item in vision_items))
+        self.assertIsNotNone(food)
+        self.assertIsNotNone(wolf)
+
+    def test_clap_makes_bot_flee_opposite_direction(self):
+        universe = Universe(UniverseConfig(seed=1))
+        universe.set_terrain(0, 2, "grass")
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(bot)
+        universe.clap(0, 2, loudness=1.0)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertEqual(bot.last_decision.action.kind, "flee")
+        self.assertLessEqual(bot.z, -2.0)
+        self.assertGreaterEqual(bot.last_perception.get("loud_sound", 0.0), 0.35)
+
+    def test_predator_in_vision_triggers_two_cell_flee(self):
+        universe = Universe(UniverseConfig(seed=1))
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1, health=100))
+        universe.add_bot(bot, x=0, z=0)
+        universe.add_predator(0, 5)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertGreaterEqual(bot.last_perception.get("predator_vision", 0.0), 0.3)
+        self.assertEqual(bot.last_decision.action.kind, "flee")
+        # [ru] Бег уводит на две клетки от хищника.
+        # [en] The run carries the bot two cells away from the predator.
+        self.assertLessEqual(bot.z, -2.0)
+
+    def test_contact_with_predator_triggers_touch_hit_and_retreat(self):
+        universe = Universe(UniverseConfig(seed=1))
+        universe.set_terrain(0, 1, "grass")
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1, health=100))
+        universe.add_bot(bot)
+        universe.add_predator(0, 1)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertLess(bot.health, 100.0)
+        self.assertIn(bot.last_decision.action.kind, ("retreat", "flee"))
+        self.assertLess(bot.z, 0.0)
+
+    def test_contact_with_fire_triggers_touch_heat_and_retreat(self):
+        universe = Universe(UniverseConfig(seed=1))
+        universe.set_terrain(0, 1, "grass")
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1, health=100))
+        universe.add_bot(bot)
+        universe.add_fire(0, 1)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertLess(bot.health, 100.0)
+        self.assertEqual(bot.last_decision.action.kind, "retreat")
+        self.assertGreaterEqual(bot.last_perception.get("touch_heat", 0.0), 0.3)
+        self.assertLess(bot.z, 0.0)
+
+    def test_emit_sound_and_clap_commands_create_audible_objects(self):
+        universe = Universe(UniverseConfig(seed=1))
+        clap = universe.execute("clap", x=1, z=1)
+        self.assertTrue(clap["ok"])
+        self.assertEqual(clap["object"]["kind"], "clap")
+        self.assertEqual(clap["object"]["sound"], "loud_clap")
+        self.assertEqual(clap["object"]["loudness"], 1.0)
+
+        whistle = universe.execute("emit_sound", x=2, z=2, sound="whistle", loudness=0.7)
+        self.assertTrue(whistle["ok"])
+        self.assertEqual(whistle["object"]["sound"], "whistle")
+        self.assertEqual(whistle["object"]["loudness"], 0.7)
 
 
 if __name__ == "__main__":

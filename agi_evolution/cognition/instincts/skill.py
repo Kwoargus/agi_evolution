@@ -70,8 +70,8 @@ class InstinctSkill(Skill):
             if similarity * priority < min_score:
                 continue
             action_kind = str(pattern.get("action", "wait"))
-            if action_kind in ("flee", "run_away", "avoid", "move_backward"):
-                target = context.get("threat_position")
+            if action_kind in ("flee", "run_away", "avoid", "retreat", "move_backward"):
+                target = context.get("threat_position") or context.get("source_position")
             else:
                 target = context.get("food_position") or context.get("nearby_position")
             proposal = Proposal(

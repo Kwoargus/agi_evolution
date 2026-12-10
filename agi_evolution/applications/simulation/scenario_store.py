@@ -130,6 +130,8 @@ def normalize_definition(data: Dict[str, Any]) -> Dict[str, Any]:
                 "name",
                 "smell",
                 "sound",
+                "image",
+                "loudness",
                 "temperature",
                 "danger_level",
                 "nutrition",

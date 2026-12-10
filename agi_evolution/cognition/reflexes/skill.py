@@ -51,7 +51,17 @@ class ReflexSkill(Skill):
                 continue
             sense_type = rule.get("sense_type")
             signal_type = rule.get("signal_type") or rule.get("signal") or sense_type
-            value = perception.get(signal_type, perception.get(sense_type, 0.0))
+            if signal_type in perception:
+                value = perception.get(signal_type, 0.0)
+            elif rule.get("signal_type") or rule.get("signal"):
+                # [ru] Явно заданный сигнал отсутствует: не подменять его
+                #      общим каналом (touch/hearing), иначе рефлекс ложно
+                #      срабатывает на любой контакт.
+                # [en] An explicit signal is absent: do not substitute the
+                #      generic channel, or the reflex fires on any contact.
+                value = 0.0
+            else:
+                value = perception.get(sense_type, 0.0)
 
             if isinstance(value, str):
                 expected = rule.get("expected") or signal_type
@@ -79,12 +89,28 @@ class ReflexSkill(Skill):
                 confidence = min(1.0, 0.5 + 0.5 * (numeric - threshold) / span)
 
             priority = float(rule.get("priority", 1.0)) * float(priorities.get(action_kind, 1.0))
+            context = perception.context if isinstance(perception.context, dict) else {}
+            target_key = rule.get("target_key")
+            if target_key:
+                # [ru] Правило само указывает, откуда брать цель.
+                # [en] The rule names the context key that holds the target.
+                target = context.get(str(target_key))
+            elif action_kind in ("flee", "run_away", "avoid", "retreat", "move_backward"):
+                target = (
+                    context.get("threat_position")
+                    or context.get("source_position")
+                    or context.get("sound_position")
+                    or context.get("touch_position")
+                    or context.get("nearby_position")
+                )
+            else:
+                target = context.get("food_position") or context.get("nearby_position")
             proposal = Proposal(
                 skill_id=self.skill_id,
                 level=self.kind,
                 action=Action(
                     kind=str(action_kind),
-                    target=(perception.context.get("nearby_position") if isinstance(perception.context, dict) else None),
+                    target=target,
                     params=dict(rule.get("params") or {}),
                 ),
                 priority=priority,

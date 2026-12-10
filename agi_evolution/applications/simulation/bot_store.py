@@ -122,11 +122,19 @@ class BotStore:
             z=0.0,
             max_hp=int(genome.get("max_hp", 100) or 100),
             step_size=float(genome.get("step_size", 1.0) or 1.0),
-            perception_range=float(genome.get("perception_range", 8.0) or 8.0),
+            run_step_size=float(genome.get("run_step_size", 2.0) or 2.0),
+            move_mode=str(genome.get("move_mode", "walk") or "walk"),
+            perception_range=float(genome.get("vision_range", genome.get("perception_range", 5.0)) or 5.0),
+            vision_range=float(genome.get("vision_range", 5.0) or 5.0),
+            hearing_range=float(genome.get("hearing_range", 3.0) or 3.0),
+            touch_range=float(genome.get("touch_range", 1.0) or 1.0),
+            smell_range=float(genome.get("smell_range", 1.5) or 1.5),
         )
         body_state = data.get("body") or {}
         body.food_reserve = int(body_state.get("food_reserve", 0) or 0)
         body.food_collected = int(body_state.get("food_collected", 0) or 0)
+        body.fruits = int(body_state.get("fruits", 0) or 0)
+        body.meat = int(body_state.get("meat", 0) or 0)
         bot = Bot(genome, body, identity=identity)
         bot.step_index = int(data.get("step_index", 0) or 0)
         for snapshot in data.get("skills") or []:
@@ -151,6 +159,12 @@ class BotStore:
             z=0.0,
             max_hp=int(genome.get("max_hp", 100) or 100),
             step_size=float(genome.get("step_size", 1.0) or 1.0),
-            perception_range=float(genome.get("perception_range", 8.0) or 8.0),
+            run_step_size=float(genome.get("run_step_size", 2.0) or 2.0),
+            move_mode=str(genome.get("move_mode", "walk") or "walk"),
+            perception_range=float(genome.get("vision_range", genome.get("perception_range", 5.0)) or 5.0),
+            vision_range=float(genome.get("vision_range", 5.0) or 5.0),
+            hearing_range=float(genome.get("hearing_range", 3.0) or 3.0),
+            touch_range=float(genome.get("touch_range", 1.0) or 1.0),
+            smell_range=float(genome.get("smell_range", 1.5) or 1.5),
         )
         return Bot(genome, body, identity=identity)

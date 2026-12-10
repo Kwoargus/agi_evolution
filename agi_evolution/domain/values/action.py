@@ -21,8 +21,10 @@ class Perception(dict):
 
     Skills receive a Perception and read signals through ``get`` / ``[]``.
     Standard keys produced by GridBody:
-      vision, smell, sound, touch,
-      food_smell, predator_smell, fire_temperature,
+      vision, smell, sound, hearing, touch,
+      loud_sound, food_smell, predator_smell, predator_vision,
+      prey_vision, prey_adjacent, goal_vision, goal_adjacent, goal_priority,
+      goal_reached, fire_temperature, touch_heat, images, image, voices,
       health_ratio, threat, novelty, event_description, context,
       external_signals
     """
