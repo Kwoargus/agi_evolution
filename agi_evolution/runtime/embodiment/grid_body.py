@@ -85,6 +85,11 @@ class GridBody:
             else "walk"
         )
         self.last_move_mode = "walk"
+        # [ru] Направление последнего успешного шага: нужно, чтобы не
+        #      разворачиваться назад и не зацикливаться между двумя угрозами.
+        # [en] Direction of the last successful step: used to avoid reversing
+        #      and looping between two threats.
+        self.last_move_dir: Optional[Tuple[int, int]] = None
         # [ru] perception_range оставлен для совместимости: если vision_range
         #      не задан явно, он становится полем зрения.
         # [en] perception_range is kept for compatibility: when vision_range is
@@ -700,7 +705,14 @@ class GridBody:
             next_z = self.z + dz * self.step_size * sign
             if not self._in_bounds(world, next_x, next_z):
                 if moved == 0:
-                    return {"success": False, "reason": "out_of_bounds", "effects": {}}
+                    # [ru] Упёрлись в край карты — меняем направление.
+                    # [en] Hit the map edge — change direction.
+                    heading = self._turn_to_open_side(world)
+                    return {
+                        "success": False,
+                        "reason": "out_of_bounds",
+                        "effects": {"heading": heading, "turned": True},
+                    }
                 break
             obj = self._object_at(world, next_x, next_z)
             if obj is not None:
@@ -709,14 +721,24 @@ class GridBody:
                     self._damage(5.0)
                     damage += 5.0
                     if moved == 0:
+                        heading = self._turn_to_open_side(world)
                         return {
                             "success": False,
                             "reason": f"blocked_by_{kind}",
-                            "effects": {"damage": 5.0},
+                            "effects": {"damage": 5.0, "heading": heading, "turned": True},
                         }
                     break
                 if moved == 0:
-                    return {"success": False, "reason": f"blocked_by_{kind}", "effects": {}}
+                    # [ru] Упёрлись в препятствие — поворачиваем в свободную
+                    #      сторону, а не топчемся на месте.
+                    # [en] Blocked by an obstacle — turn to a free side instead
+                    #      of shuffling in place.
+                    heading = self._turn_to_open_side(world)
+                    return {
+                        "success": False,
+                        "reason": f"blocked_by_{kind}",
+                        "effects": {"heading": heading, "turned": True},
+                    }
                 break
             self.visited_edges.append(((self.x, self.z), (next_x, next_z)))
             edge = tuple(sorted(((self.x, self.z), (next_x, next_z))))
@@ -724,6 +746,8 @@ class GridBody:
             self.x, self.z = next_x, next_z
             self.visited_nodes.append((self.x, self.z))
             moved += 1
+        if moved > 0:
+            self.last_move_dir = (int(dx), int(dz))
         effects: Dict[str, Any] = {
             "distance": self.step_size * moved,
             "cells": moved,
@@ -747,6 +771,26 @@ class GridBody:
                     break
             clear += 1
         return clear
+
+    def _turn_to_open_side(self, world: Any, look: int = 3) -> Tuple[int, int]:
+        """[ru] Повернуть в сторону (влево/вправо), где больше свободного
+        пути. Уперевшись в препятствие, бот меняет направление, а не
+        повторяет «шаг вперёд — шаг назад».
+        """
+        """[en] Turn to the side (left/right) with more free path. Blocked by
+        an obstacle, the bot changes direction instead of repeating
+        "step forward — step back"."""
+        best_index = (self.dir_index + 1) % len(DIRECTIONS)
+        best_clear = -1
+        for offset in (-1, 1):
+            index = (self.dir_index + offset) % len(DIRECTIONS)
+            dx, dz = DIRECTIONS[index]
+            clear = self._clear_cells(world, dx, dz, max(1, int(look)))
+            if clear > best_clear:
+                best_clear = clear
+                best_index = index
+        self.dir_index = best_index
+        return self.heading
 
     def _move_away(self, world: Any, target: Any = None, cells: int = 1) -> Dict[str, Any]:
         """[ru] Отойти от цели по самому свободному направлению.
@@ -780,6 +824,18 @@ class GridBody:
             away_dz = self.z - target_position[1]
 
         best: Optional[Tuple[Tuple[float, int, float], int, int]] = None
+        # [ru] Обратное направление (назад в предыдущую клетку) держим в
+        #      резерве: если между ботом и угрозой есть другой свободный путь,
+        #      бот меняет направление, а не разворачивается и не зацикливается
+        #      «шаг туда — шаг назад» между двумя угрозами или у стены.
+        # [en] The reverse direction (back into the previous cell) is kept in
+        #      reserve: when another path is free the bot changes direction
+        #      instead of reversing and looping "step there — step back"
+        #      between two threats or against a wall.
+        reverse: Optional[Tuple[int, int]] = None
+        if self.last_move_dir is not None:
+            reverse = (-int(self.last_move_dir[0]), -int(self.last_move_dir[1]))
+        reverse_best: Optional[Tuple[Tuple[float, int, float], int, int]] = None
         for index, (dx, dz) in enumerate(DIRECTIONS):
             clear = self._clear_cells(world, dx, dz, limit)
             if clear <= 0:
@@ -802,9 +858,15 @@ class GridBody:
                     clear,
                     float(dx * away_dx + dz * away_dz),
                 )
+            if reverse is not None and (int(dx), int(dz)) == reverse:
+                if reverse_best is None or score > reverse_best[0]:
+                    reverse_best = (score, index, clear)
+                continue
             if best is None or score > best[0]:
                 best = (score, index, clear)
 
+        if best is None:
+            best = reverse_best
         if best is None:
             self.dir_index = (self.dir_index + 2) % len(DIRECTIONS)
             return {
@@ -855,6 +917,18 @@ class GridBody:
             return {"success": True, "reason": "already_at_target", "effects": {"arrived": True}}
 
         best: Optional[Tuple[Tuple[float, int], int, int]] = None
+        # [ru] Обратный шаг (назад в предыдущую клетку) пробуем только если
+        #      другого свободного пути к цели нет: иначе в тупике или у
+        #      препятствия бот зацикливается «шаг туда — шаг назад», а не
+        #      обходит помеху.
+        # [en] The reverse step (back into the previous cell) is tried only when
+        #      no other free path to the target exists; otherwise, in a dead end
+        #      or against an obstacle the bot loops "step there — step back"
+        #      instead of going around.
+        reverse: Optional[Tuple[int, int]] = None
+        if self.last_move_dir is not None:
+            reverse = (-int(self.last_move_dir[0]), -int(self.last_move_dir[1]))
+        reverse_best: Optional[Tuple[Tuple[float, int], int, int]] = None
         for index, (dx, dz) in enumerate(DIRECTIONS):
             clear = self._clear_cells(world, dx, dz, limit)
             if clear <= 0:
@@ -866,9 +940,15 @@ class GridBody:
                 final_z - target_position[1],
             )
             score = (-distance, clear)
+            if reverse is not None and (int(dx), int(dz)) == reverse:
+                if reverse_best is None or score > reverse_best[0]:
+                    reverse_best = (score, index, clear)
+                continue
             if best is None or score > best[0]:
                 best = (score, index, clear)
 
+        if best is None:
+            best = reverse_best
         if best is None:
             self.dir_index = (self.dir_index + 1) % len(DIRECTIONS)
             return {

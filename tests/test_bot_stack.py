@@ -638,6 +638,54 @@ class MovementAndSensoryTests(unittest.TestCase):
         self.assertEqual((body.x, body.z), (0.0, 1.0))
         self.assertEqual(result.effects.get("cells"), 1)
 
+    def test_blocked_move_turns_to_a_free_side(self):
+        # [ru] Уперевшись в препятствие, тело меняет направление, а не
+        #      топчется «шаг вперёд — шаг назад».
+        # [en] Blocked by an obstacle the body changes direction instead of
+        #      shuffling "step forward — step back".
+        world = TestWorld([WorldObject(0, 1, "rock", radius=0.5)])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(Decision(Action("move_forward")), None, body)
+        self.assertFalse(result.success)
+        self.assertEqual((body.x, body.z), (0.0, 0.0))
+        self.assertNotEqual(body.dir_index, 0)
+        self.assertTrue(result.effects.get("turned"))
+
+    def test_flee_does_not_reverse_into_previous_cell(self):
+        # [ru] Вернувшись в предыдущую клетку, бот не разворачивается назад
+        #      (иначе между двумя угрозами зацикливается), а уходит в сторону.
+        # [en] Having entered the previous cell, the bot does not reverse
+        #      (which would loop between two threats); it steps sideways.
+        body = GridBody(0, 0, heading=0)
+        body.sense(TestWorld([]))
+        body.last_move_dir = (1, 0)  # the bot came from the -x side
+        result = Executor().execute(
+            Decision(Action("flee", target=(2, 0))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(body.x, 0.0)  # did not step back into -x
+        self.assertEqual(abs(body.z), 2.0)  # turned sideways instead
+
+    def test_approach_does_not_reverse_into_previous_cell(self):
+        # [ru] Подход к цели тоже не разворачивается назад: у препятствия или
+        #      в тупике бот обходит помеху, а не топчется «туда — обратно».
+        # [en] Approaching the target also avoids reversing: at an obstacle or
+        #      in a dead end the bot goes around instead of shuffling back.
+        body = GridBody(0, 0, heading=0)
+        body.sense(TestWorld([]))
+        body.last_move_dir = (0, 1)  # the bot came from the -z side
+        result = Executor().execute(
+            Decision(Action("approach", target=(0, -2))),
+            None,
+            body,
+        )
+        self.assertTrue(result.success)
+        self.assertEqual(body.z, 0.0)  # did not step back into -z
+        self.assertEqual(abs(body.x), 1.0)  # turned sideways instead
+
     def test_body_exposes_sized_sensory_fields(self):
         body = GridBody(0, 0, seed=1)
         self.assertEqual(body.vision_range, 5.0)
