@@ -10,7 +10,9 @@ Run with:
 from __future__ import annotations
 
 import random
+import tempfile
 import unittest
+from pathlib import Path
 
 from agi_evolution.applications.training import Scenario, run_scenario
 from agi_evolution.cognition import (
@@ -192,7 +194,7 @@ class GenomeTests(unittest.TestCase):
         self.assertEqual(genome.get("speed"), 1.5)
         self.assertEqual(genome.get("max_steps"), 500)
         self.assertEqual(genome.reflex_rules[0]["id"], "r1")
-        self.assertEqual(len(genome.skills), 5)
+        self.assertEqual(len(genome.skills), 6)
         self.assertEqual(genome.validate(), [])
 
 
@@ -1043,6 +1045,111 @@ class InstinctComplexTests(unittest.TestCase):
         )
         self.assertIsNotNone(proposal)
         self.assertEqual(proposal.action.target, (0, -1))
+
+
+class PredictorTests(unittest.TestCase):
+    def test_forward_roundtrip_and_validate(self):
+        from agi_evolution.domain.entities.predictor import Predictor, random_predictor
+
+        predictor = random_predictor(hidden=[6, 4], seed=1)
+        self.assertEqual(predictor.validate(), [])
+        probs = predictor.forward(predictor.feature_vector(Perception({"threat": 1.0})))
+        self.assertAlmostEqual(sum(probs), 1.0, places=6)
+
+        restored = Predictor.from_dict(predictor.to_dict())
+        self.assertEqual(restored.layers, predictor.layers)
+        self.assertEqual(
+            restored.forward(restored.feature_vector(Perception({}))),
+            predictor.forward(predictor.feature_vector(Perception({}))),
+        )
+
+    def test_mutation_and_crossover_stay_valid(self):
+        from agi_evolution.domain.entities.predictor import random_predictor
+
+        rng = random.Random(5)
+        for seed in range(25):
+            predictor = random_predictor(hidden=[5, 4], seed=seed)
+            child = predictor.clone().mutate(rng, 0.6)
+            self.assertEqual(child.validate(), [], f"seed {seed} layers {child.layers}")
+        a = random_predictor(seed=1)
+        b = random_predictor(seed=2)
+        self.assertEqual(a.crossover(b, rng).validate(), [])
+
+    def test_predictor_skill_proposes_when_enabled(self):
+        from agi_evolution.domain.entities.predictor import (
+            DEFAULT_ACTIONS,
+            FEATURE_NAMES,
+            Predictor,
+        )
+
+        layers = [len(FEATURE_NAMES), 3, len(DEFAULT_ACTIONS)]
+        predictor = Predictor(layers, seed=1)
+        # [ru] Форсируем предпочтение действия "explore".
+        # [en] Force a preference for the "explore" action.
+        predictor.biases[-1][DEFAULT_ACTIONS.index("explore")] = 100.0
+
+        genome = BotGenome.default()
+        genome.predictor = predictor.to_dict()
+        self.assertEqual(genome.validate(), [])
+        bot = Bot(genome, GridBody(0, 0, seed=1))
+
+        perception = Perception({"health_ratio": 0.5, "context": {}})
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertEqual(decision.action.kind, "explore")
+
+    def test_disabled_predictor_is_silent(self):
+        bot = Bot(BotGenome.default(), GridBody(0, 0, seed=1))
+        perception = Perception({"health_ratio": 0.5, "context": {}})
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertNotEqual(decision.rule_id, "instinct:predictor")
+
+
+class EvolutionTests(unittest.TestCase):
+    def _scenario(self):
+        from agi_evolution.applications.simulation.scenario_store import default_definition
+
+        scenario = default_definition(width=10, height=10, relief=False)
+        scenario.update(
+            {
+                "name": "goal",
+                "success_criteria": {"reach_goal": True},
+                "max_steps": 20,
+                "goal": [0.0, 3.0],
+                "bot_start": {"x": 0.0, "z": 0.0, "heading": 0},
+                "objects": [],
+            }
+        )
+        return scenario
+
+    def test_ga_keeps_best_non_decreasing_and_saves(self):
+        from agi_evolution.applications.evolution import (
+            EvolveConfig,
+            evolve,
+            make_scenario_fitness,
+            save_best_predictor,
+        )
+
+        fitness = make_scenario_fitness([self._scenario()], [1], max_steps=20)
+        config = EvolveConfig(
+            population_size=6,
+            generations=3,
+            elite=2,
+            tournament=2,
+            mutation_rate=0.2,
+            seed=1,
+        )
+        result = evolve(fitness, config)
+
+        bests = [entry["best"] for entry in result["history"]]
+        self.assertEqual(bests, sorted(bests))  # elitism: never worsens
+        self.assertEqual(result["best"].validate(), [])
+        self.assertTrue(result["best"].enabled)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            saved = save_best_predictor(
+                result["best"], str(Path(tmp) / "best.json"), fitness=result["best_fitness"]
+            )
+            self.assertTrue(Path(saved["path"]).is_file())
 
 
 if __name__ == "__main__":

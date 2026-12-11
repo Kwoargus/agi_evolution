@@ -24,6 +24,8 @@ import random
 import uuid
 from typing import Any, Dict, List, Optional
 
+from agi_evolution.domain.entities.predictor import Predictor
+
 SCHEMA_VERSION = 2
 SKILL_KINDS = ("reflex", "instinct", "emotion", "thinking", "consciousness")
 ACTION_KINDS = (
@@ -73,8 +75,9 @@ DEFAULT_PARAMS: Dict[str, Any] = {
 }
 
 _SPECIAL_KEYS = {
-    "params", "reflex_rules", "instinct_patterns", "skills", "lineage",
-    "schema_version", "genome_id", "identity_ref", "metadata", "content_hash",
+    "params", "reflex_rules", "instinct_patterns", "skills", "predictor",
+    "lineage", "schema_version", "genome_id", "identity_ref", "metadata",
+    "content_hash",
 }
 
 
@@ -313,6 +316,24 @@ def _default_skills(genome_id: str) -> List[Dict[str, Any]]:
                 "origin_bot_id": None,
             }
         )
+    # [ru] Отдельный инстинкт-предиктор (FCFF). Молчит, пока в геноме нет
+    #      включённого предиктора; после GA-тренировки начинает выбирать действия.
+    # [en] A separate instinct predictor (FCFF). It stays silent until the
+    #      genome holds an enabled predictor; after GA training it chooses actions.
+    result.append(
+        {
+            "skill_id": f"sk-predictor-{short}",
+            "kind": "instinct",
+            "version": 1,
+            "enabled": True,
+            "architecture": {"type": "predictor"},
+            "hyperparams": {"predictor_priority": 2.5},
+            "weights_ref": None,
+            "training": {"generation": 0, "fitness": None, "examples": 0},
+            "parent_ids": [],
+            "origin_bot_id": None,
+        }
+    )
     return result
 
 
@@ -352,6 +373,7 @@ class BotGenome:
         instinct_patterns: Optional[List[Dict[str, Any]]] = None,
         skills: Optional[List[Dict[str, Any]]] = None,
         lineage: Optional[Dict[str, Any]] = None,
+        predictor: Optional[Dict[str, Any]] = None,
         schema_version: int = SCHEMA_VERSION,
         genome_id: Optional[str] = None,
         identity_ref: Optional[str] = None,
@@ -390,6 +412,9 @@ class BotGenome:
         self.schema_version = int(schema_version)
         self.identity_ref = identity_ref
         self.metadata: Dict[str, Any] = copy.deepcopy(metadata or {})
+        # [ru] Предиктор инстинктов (FCFF): топология + веса. Пусто — выключен.
+        # [en] Instinct predictor (FCFF): topology + weights. Empty means off.
+        self.predictor: Dict[str, Any] = copy.deepcopy(predictor or {})
         self._ensure_ids()
 
     def _ensure_ids(self) -> None:
@@ -419,14 +444,14 @@ class BotGenome:
     def get(self, key: str, default: Any = None) -> Any:
         if key in self.params:
             return self.params[key]
-        if key in ("reflex_rules", "instinct_patterns", "skills", "lineage",
-                   "schema_version", "genome_id", "identity_ref", "metadata"):
+        if key in ("reflex_rules", "instinct_patterns", "skills", "predictor",
+                   "lineage", "schema_version", "genome_id", "identity_ref", "metadata"):
             return getattr(self, key)
         return default
 
     def set(self, key: str, value: Any) -> None:
-        if key in ("reflex_rules", "instinct_patterns", "skills", "lineage",
-                   "schema_version", "genome_id", "identity_ref", "metadata"):
+        if key in ("reflex_rules", "instinct_patterns", "skills", "predictor",
+                   "lineage", "schema_version", "genome_id", "identity_ref", "metadata"):
             setattr(self, key, copy.deepcopy(value))
         else:
             self.params[key] = copy.deepcopy(value)
@@ -457,6 +482,7 @@ class BotGenome:
             "reflex_rules": copy.deepcopy(self.reflex_rules),
             "instinct_patterns": copy.deepcopy(self.instinct_patterns),
             "skills": copy.deepcopy(self.skills),
+            "predictor": copy.deepcopy(self.predictor),
             "lineage": copy.deepcopy(self.lineage),
             "identity_ref": self.identity_ref,
             "metadata": copy.deepcopy(self.metadata),
@@ -480,6 +506,7 @@ class BotGenome:
             instinct_patterns=data.get("instinct_patterns"),
             skills=skills,
             lineage=data.get("lineage"),
+            predictor=data.get("predictor"),
             schema_version=int(data.get("schema_version", SCHEMA_VERSION)),
             genome_id=data.get("genome_id"),
             identity_ref=data.get("identity_ref"),
@@ -614,6 +641,13 @@ class BotGenome:
                         hyper[key] = max(0, value + rng.choice((-1, 1)))
                     else:
                         hyper[key] = max(0.0, float(value) * rng.uniform(0.85, 1.15))
+        # [ru] Мутация предиктора инстинктов, если он есть.
+        # [en] Mutate the instinct predictor if present.
+        if child.predictor:
+            predictor = Predictor.from_dict(child.predictor)
+            if predictor is not None:
+                predictor.mutate(rng, rate)
+                child.predictor = predictor.to_dict()
         child._ensure_ids()
         return child
 
@@ -647,12 +681,14 @@ class BotGenome:
 
         child_id = str(uuid.uuid4())
         skills = self._crossover_skills(other, child_id, rng)
+        predictor = self._crossover_predictor(other, rng)
         generation = max(int(self.lineage.get("generation", 0)), int(other.lineage.get("generation", 0))) + 1
         return BotGenome(
             params=params,
             reflex_rules=rules,
             instinct_patterns=patterns,
             skills=skills,
+            predictor=predictor,
             lineage={
                 "generation": generation,
                 "parents": [self.genome_id, other.genome_id],
@@ -662,6 +698,21 @@ class BotGenome:
             identity_ref=None,
             metadata={"crossover": True},
         )
+
+    def _crossover_predictor(
+        self,
+        other: "BotGenome",
+        rng: random.Random,
+    ) -> Dict[str, Any]:
+        """[ru] Кроссовер предиктора инстинктов (простой)."""
+        """[en] Crossover of the instinct predictor (simple)."""
+        left = Predictor.from_dict(self.predictor) if self.predictor else None
+        right = Predictor.from_dict(other.predictor) if other.predictor else None
+        if left is None:
+            return copy.deepcopy(other.predictor)
+        if right is None:
+            return copy.deepcopy(self.predictor)
+        return left.crossover(right, rng).to_dict()
 
     @staticmethod
     def _crossover_rules(
@@ -776,6 +827,12 @@ class BotGenome:
         skill_ids = [s.get("skill_id") for s in self.skills]
         if len(skill_ids) != len(set(skill_ids)):
             errors.append("duplicate skill ids")
+        if self.predictor:
+            predictor = Predictor.from_dict(self.predictor)
+            if predictor is None:
+                errors.append("predictor: malformed")
+            else:
+                errors.extend(predictor.validate())
         return errors
 
     def is_valid(self) -> bool:

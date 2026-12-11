@@ -17,6 +17,7 @@ from agi_evolution.cognition.emotions import EmotionSkill
 from agi_evolution.cognition.instincts import InstinctSkill
 from agi_evolution.cognition.reflexes import ReflexSkill
 from agi_evolution.cognition.thinking import ThinkingSkill
+from agi_evolution.cognition.predictor import PredictorSkill
 from agi_evolution.domain.entities.genome import BotGenome
 
 SKILL_CLASSES = {
@@ -50,7 +51,14 @@ def build_skills(genome: BotGenome, **options: Any) -> Dict[str, Skill]:
         if not spec.get("enabled", True):
             continue
         kind = spec.get("kind")
-        cls = SKILL_CLASSES.get(kind)
+        architecture = spec.get("architecture")
+        arch_type = architecture.get("type") if isinstance(architecture, dict) else architecture
+        if arch_type == "predictor":
+            # [ru] Инстинкт-предиктор (FCFF) выбирается по архитектуре спеки.
+            # [en] The instinct predictor (FCFF) is selected by the spec arch.
+            cls = PredictorSkill
+        else:
+            cls = SKILL_CLASSES.get(kind)
         if cls is None:
             continue
         skill = cls(spec, genome, **options)
