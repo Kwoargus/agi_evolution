@@ -1073,5 +1073,77 @@ class SensationBroadcastTests(unittest.TestCase):
         self.assertEqual(whistle["object"]["loudness"], 0.7)
 
 
+class ShelterAndKinTests(unittest.TestCase):
+    def test_shelter_passable_for_player_and_protects_from_predator(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10, predator_damage=10.0))
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(bot, x=0, z=0)
+        universe.add_shelter(0, 1)
+        predator = universe.add_predator(0, 3)
+
+        result = Executor().execute(Decision(Action("move_forward")), None, bot.body)
+
+        self.assertTrue(result.success)
+        self.assertEqual((universe._bot_x(bot), universe._bot_z(bot)), (0.0, 1.0))
+        self.assertTrue(universe._bot_sheltered(bot))
+
+        bot.body.health = 50.0
+        dealt = universe._damage_bot(bot, 10.0, source=predator, cause="predator")
+        self.assertEqual(dealt, 0.0)
+        self.assertEqual(bot.body.health, 50.0)
+
+    def test_predator_cannot_enter_shelter(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(bot, x=5, z=5)
+        shelter = universe.add_shelter(0, 0)
+        predator = universe.add_predator(0, 3)
+        # [ru] Хищник не может занять клетку укрытия.
+        # [en] The predator cannot occupy the shelter cell.
+        moved = universe._move_object_toward(predator, 0, 0)
+        self.assertTrue(moved)
+        self.assertNotEqual((predator.x, predator.z), (0.0, 0.0))
+        self.assertIsNotNone(shelter)
+
+    def test_shelter_heals_without_inventory(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(bot, x=0, z=0)
+        universe.add_shelter(0, 0)
+        bot.body.sense(universe)
+        bot.body.health = 30.0
+        bot.body.food_reserve = 0
+        bot.body.fruits = 0
+
+        self.assertTrue(bot.body._in_shelter())
+        result = Executor().execute(Decision(Action("eat")), None, bot.body)
+
+        self.assertTrue(result.success)
+        self.assertTrue(result.effects.get("in_shelter"))
+        self.assertEqual(bot.body.health, 100.0)
+        self.assertEqual(bot.body.food_reserve, 0)
+
+    def test_kin_is_weaker_and_excluded_from_criteria(self):
+        universe = Universe(
+            UniverseConfig(seed=1, max_steps=10, success_criteria={"min_alive": 1})
+        )
+        player = Bot(BotGenome.default(), GridBody(0, 0, seed=1))
+        universe.add_bot(player, x=0, z=0)
+        kin = universe.add_kin(3, 3)
+
+        self.assertEqual(kin.role, "kin")
+        self.assertEqual(universe._bot_role(kin), "kin")
+        self.assertLess(kin.max_hp, player.max_hp)
+        self.assertEqual(universe.metrics()["players"], 1)
+        self.assertEqual(universe.metrics()["kin"], 1)
+
+        # [ru] Гибель соплеменника не проваливает задачи игрока.
+        # [en] A kinsman's death does not fail the player's tasks.
+        kin.body.health = 0.0
+        kin.body.alive = False
+        self.assertTrue(universe._criteria_met({"min_alive": 1}))
+        self.assertFalse(universe._criteria_met({"min_alive": 2}))
+
+
 if __name__ == "__main__":
     unittest.main()

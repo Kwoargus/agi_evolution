@@ -61,6 +61,16 @@ DEFAULT_OBJECTS: Dict[str, Dict[str, Any]] = {
         "loudness": 1.0,
         "behavior": "static",
     },
+    # [ru] Укрытие/жилище: вход только своим (роли player/kin), защита от
+    #      хищника и огня, внутри запас еды не ограничен (лечение до 100%).
+    # [en] Shelter/home: only own kind (roles player/kin) may enter, it
+    #      protects from the predator and fire, food inside is unlimited.
+    "shelter": {
+        "radius": 0.5,
+        "image": "house",
+        "behavior": "static",
+        "metadata": {"entry_roles": ["player", "kin"], "unlimited_food": True},
+    },
 }
 
 

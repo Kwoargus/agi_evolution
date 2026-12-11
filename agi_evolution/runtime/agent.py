@@ -44,9 +44,11 @@ class Bot:
         config: Optional[BotConfig] = None,
         knowledge: Any = None,
         moral_filter: Any = None,
+        role: str = "player",
     ) -> None:
         self.genome = genome
         self.body = body
+        self.role = str(role or "player")
         self._apply_body_traits()
         self.identity = identity or generate_identity(genome_id=genome.genome_id)
         if self.identity.genome_id is None:
@@ -67,12 +69,46 @@ class Bot:
         self.last_decision: Optional[Decision] = None
         self.last_result: Optional[ActionResult] = None
 
+    @classmethod
+    def spawn(
+        cls,
+        genome: Optional[BotGenome] = None,
+        *,
+        role: str = "player",
+        seed: Optional[Any] = None,
+    ) -> "Bot":
+        """[ru] Создать бота с телом из генома (для соплеменников и т.п.)."""
+        """[en] Build a bot with a body from the genome (for kinsmen etc.)."""
+        genome = genome or BotGenome.default()
+        body = GridBody(
+            max_hp=int(genome.get("max_hp", 100) or 100),
+            step_size=float(genome.get("step_size", 1.0) or 1.0),
+            run_step_size=float(genome.get("run_step_size", 2.0) or 2.0),
+            move_mode=str(genome.get("move_mode", "walk") or "walk"),
+            perception_range=float(
+                genome.get("vision_range", genome.get("perception_range", 5.0)) or 5.0
+            ),
+            vision_range=float(genome.get("vision_range", 5.0) or 5.0),
+            hearing_range=float(genome.get("hearing_range", 3.0) or 3.0),
+            touch_range=float(genome.get("touch_range", 1.0) or 1.0),
+            smell_range=float(genome.get("smell_range", 1.5) or 1.5),
+            seed=seed,
+        )
+        return cls(
+            genome,
+            body,
+            identity=generate_identity(seed=seed, genome_id=genome.genome_id),
+            role=role,
+        )
+
     def _apply_body_traits(self) -> None:
         """[ru] Перенести наследуемые сенсорные поля и походку в тело."""
         """[en] Copy inherited sensory fields and gait into the body."""
         body = self.body
         if body is None:
             return
+        if hasattr(body, "role"):
+            body.role = self.role
         vision = self.genome.get("vision_range", None)
         for attr in ("vision_range", "hearing_range", "touch_range", "smell_range"):
             value = self.genome.get(attr, None)

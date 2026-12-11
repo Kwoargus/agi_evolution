@@ -73,6 +73,7 @@ OBJECT_TOOLS = [
     ("fire", "Костёр"),
     ("prey", "Добыча"),
     ("predator", "Хищник"),
+    ("shelter", "Укрытие"),
 ]
 
 # [ru] Готовые задачи сценария: ключ, название, критерии победы и подсказка.
@@ -1157,10 +1158,16 @@ class UniverseApp:
                 )
             )
         y = 714
+        # [ru] Ряд объектов: ширину подбираем так, чтобы поместились все
+        #      (включая укрытие) и не вылезли за окно.
+        # [en] Object row: pick widths so all tools (incl. shelter) fit the window.
+        obj_gap = 6
+        obj_area = 380
+        obj_width = max(60, (obj_area - obj_gap * (len(OBJECT_TOOLS) - 1)) // len(OBJECT_TOOLS))
         for index, (kind, label) in enumerate(OBJECT_TOOLS):
             buttons.append(
                 Button(
-                    pygame.Rect(start_x + index * (width + gap), y, width, 30),
+                    pygame.Rect(start_x + index * (obj_width + obj_gap), y, obj_width, 30),
                     label,
                     f"tool:object:{kind}",
                     selected=self.editor_tool == f"object:{kind}",

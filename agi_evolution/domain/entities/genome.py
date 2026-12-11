@@ -450,6 +450,24 @@ class BotGenome:
         return cls()
 
     @classmethod
+    def weakened(cls, *, factor: float = 0.75) -> "BotGenome":
+        """[ru] Ослабленный геном для соплеменника/помощника: слабее
+        параметры и отключено мышление (более ранние, хуже обученные
+        предикторы).
+        [en] Weakened genome for a kinsman/helper: weaker parameters and no
+        thinking (earlier, worse-trained predictors)."""
+        genome = cls.default()
+        for key in ("strength", "speed", "intellectual_level"):
+            value = genome.params.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                genome.params[key] = max(0.1, float(value) * factor)
+        genome.params["max_hp"] = max(1, int(genome.params.get("max_hp", 100) * factor))
+        for spec in genome.skills:
+            if spec.get("kind") == "thinking":
+                spec["enabled"] = False
+        return genome
+
+    @classmethod
     def from_legacy(cls, legacy: Any) -> "BotGenome":
         """[ru] Конвертировать старый Genome/словарь в новый формат."""
         if hasattr(legacy, "to_dict"):

@@ -328,6 +328,54 @@ class Universe:
     def add_predator(self, x: float, z: float, **kwargs: Any) -> UniverseObject:
         return self.add_object(kind="predator", x=x, z=z, **kwargs)
 
+    def add_shelter(
+        self,
+        x: float,
+        z: float,
+        *,
+        entry_roles: Optional[List[str]] = None,
+        unlimited_food: bool = True,
+        **kwargs: Any,
+    ) -> UniverseObject:
+        """[ru] Поставить укрытие/жилище: вход только для указанных ролей,
+        защита от хищника и огня, неограниченный запас еды внутри.
+        [en] Place a shelter/home: only the given roles may enter, it protects
+        from the predator and fire and holds unlimited food."""
+        metadata = dict(kwargs.pop("metadata", {}) or {})
+        metadata.setdefault("entry_roles", list(entry_roles or ["player", "kin"]))
+        metadata.setdefault("unlimited_food", bool(unlimited_food))
+        return self.add_object(kind="shelter", x=x, z=z, metadata=metadata, **kwargs)
+
+    def add_kin(
+        self,
+        x: float,
+        z: float,
+        *,
+        genome: Any = None,
+        heading: Optional[int] = None,
+        bot: Any = None,
+        **kwargs: Any,
+    ) -> Any:
+        """[ru] Добавить соплеменника: полноценный бот с ослабленным геномом
+        и ролью "kin".
+        [en] Add a kinsman: a full bot with a weakened genome and role "kin"."""
+        if bot is None:
+            from agi_evolution.domain.entities.genome import BotGenome
+            from agi_evolution.runtime.agent import Bot
+
+            genome = genome or BotGenome.default().weakened()
+            bot = Bot.spawn(genome, role="kin")
+        else:
+            try:
+                setattr(bot, "role", "kin")
+                body = getattr(bot, "body", None)
+                if body is not None:
+                    setattr(body, "role", "kin")
+            except Exception:  # pragma: no cover - defensive
+                pass
+        self.add_bot(bot, x=x, z=z, heading=heading, **kwargs)
+        return bot
+
     def emit_sound(
         self,
         x: float,
@@ -483,6 +531,29 @@ class Universe:
         if body is not None and hasattr(body, "food_collected"):
             return int(getattr(body, "food_collected", 0) or 0)
         return int(getattr(bot, "food_collected", 0) or 0)
+
+    @staticmethod
+    def _bot_role(bot: Any) -> str:
+        """[ru] Роль бота: игрок или соплеменник/помощник."""
+        """[en] Bot role: player or kinsman/helper."""
+        role = getattr(bot, "role", None)
+        if role is None:
+            role = getattr(getattr(bot, "body", None), "role", None)
+        return str(role or "player")
+
+    def _player_bots(self) -> List[Any]:
+        """[ru] Боты-игроки: без соплеменников (role='kin')."""
+        """[en] Player bots only: kinsmen (role='kin') are excluded."""
+        return [bot for bot in self.bots if self._bot_role(bot) != "kin"]
+
+    def _bot_sheltered(self, bot: Any) -> bool:
+        """[ru] Стоит ли бот в укрытии, доступном его роли.
+        [en] Whether the bot stands inside a shelter allowed for its role."""
+        obj = self.get_object_at(self._bot_x(bot), self._bot_z(bot))
+        if obj is None or getattr(obj, "kind", None) != "shelter":
+            return False
+        allowed = obj.metadata.get("entry_roles") or ["player", "kin"]
+        return self._bot_role(bot) in allowed
 
     # -------------------------------------------------------------- sensations
     def notify_bot(
@@ -979,6 +1050,10 @@ class Universe:
         for bot in self.bots:
             if not self._bot_alive(bot):
                 continue
+            if self._bot_sheltered(bot):
+                # [ru] В укрытии бот защищён от огня.
+                # [en] Inside a shelter the bot is protected from fire.
+                continue
             if distance(bot, obj) <= float(obj.radius) + 0.5:
                 amount = self.config.fire_damage * max(0.25, ratio)
                 dealt = self._damage_bot(bot, amount, source=obj, cause="fire")
@@ -991,13 +1066,15 @@ class Universe:
                 )
 
     def _update_predator(self, obj: UniverseObject) -> None:
-        bot = self._nearest_bot(obj)
+        # [ru] Хищник не видит ботов, укрывшихся в жилище.
+        # [en] The predator does not see bots hidden in a shelter.
+        bot = self._nearest_bot(obj, exclude_sheltered=True)
         if bot is None:
             if self.rng.random() < 0.25:
                 self._wander(obj)
             return
         gap = distance(bot, obj)
-        if gap <= 1.05:
+        if gap <= 1.05 and not self._bot_sheltered(bot):
             amount = self._damage_bot(bot, self.config.predator_damage, source=obj, cause="predator")
             self.log(
                 "object",
@@ -1051,12 +1128,12 @@ class Universe:
                     continue
                 if distance(obj, bot) <= self.config.prey_catch_range:
                     self._catch_prey(bot, obj)
-        # [ru] Засчитываем заход в клетку цели один раз за прогон.
-        # [en] Latch the goal visit once per run.
+        # [ru] Засчитываем заход в клетку цели один раз за прогон (по игрокам).
+        # [en] Latch the goal visit once per run (players only).
         if self.goal is not None and not self._goal_reached:
             goal_x = float(self.goal[0])
             goal_z = float(self.goal[1])
-            for bot in self.bots:
+            for bot in self._player_bots():
                 if not self._bot_alive(bot):
                     continue
                 if math.hypot(
@@ -1080,7 +1157,7 @@ class Universe:
             for obj in self.objects:
                 if not obj.active or obj.kind != "predator":
                     continue
-                for bot in self.bots:
+                for bot in self._player_bots():
                     if not self._bot_alive(bot):
                         continue
                     if distance(obj, bot) <= self.config.predator_adjacent_distance:
@@ -1131,8 +1208,12 @@ class Universe:
             return 0.0
         return 100.0 * len(self._visited_cells) / float(self._passable_cells)
 
-    def _nearest_bot(self, obj: UniverseObject) -> Optional[Any]:
+    def _nearest_bot(self, obj: UniverseObject, *, exclude_sheltered: bool = False) -> Optional[Any]:
         alive = [bot for bot in self.bots if self._bot_alive(bot)]
+        if exclude_sheltered:
+            # [ru] Хищник не видит и не выбирает ботов, укрывшихся в жилище.
+            # [en] The predator neither sees nor targets bots hidden in a shelter.
+            alive = [bot for bot in alive if not self._bot_sheltered(bot)]
         if not alive:
             return None
         return min(alive, key=lambda bot: distance(bot, obj))
@@ -1225,6 +1306,10 @@ class Universe:
     ) -> float:
         if amount <= 0 or not self._bot_alive(bot):
             return 0.0
+        # [ru] В укрытии бот защищён от хищника и огня.
+        # [en] Inside a shelter the bot is protected from the predator and fire.
+        if cause in ("predator", "fire") and self._bot_sheltered(bot):
+            return 0.0
         if cause == "predator":
             self._predator_struck = True
         before = self._bot_health(bot)
@@ -1276,7 +1361,9 @@ class Universe:
         if not self.bots:
             return
         criteria = dict(self.config.success_criteria or {})
-        alive = sum(1 for bot in self.bots if self._bot_alive(bot))
+        # [ru] Смерть/жизнь считаем по игрокам: соплеменники не решают исход.
+        # [en] Life/death is judged on players: kinsmen do not decide the outcome.
+        alive = sum(1 for bot in self._player_bots() if self._bot_alive(bot))
         if criteria.get("all_dead") and alive == 0:
             self._finish(False, "all_dead")
             return
@@ -1317,7 +1404,12 @@ class Universe:
 
     def _criteria_met(self, criteria: Dict[str, Any]) -> bool:
         checks: List[bool] = []
-        total_food = sum(self._bot_food_collected(bot) for bot in self.bots)
+        # [ru] Критерии считаются по ботам-игрокам; соплеменники (role='kin')
+        #      не засчитываются как «живые»/«здоровые» и не портят задачи.
+        # [en] Criteria count player bots only; kinsmen (role='kin') are not
+        #      counted as alive/healthy and do not spoil the tasks.
+        players = self._player_bots()
+        total_food = sum(self._bot_food_collected(bot) for bot in players)
         if "min_food_collected" in criteria:
             checks.append(total_food >= int(criteria["min_food_collected"]))
         if criteria.get("collect_all_food"):
@@ -1340,12 +1432,12 @@ class Universe:
             )
         if "min_alive" in criteria:
             checks.append(
-                sum(1 for bot in self.bots if self._bot_alive(bot))
+                sum(1 for bot in players if self._bot_alive(bot))
                 >= int(criteria["min_alive"])
             )
         if "min_health" in criteria:
             threshold = float(criteria["min_health"])
-            alive_bots = [bot for bot in self.bots if self._bot_alive(bot)]
+            alive_bots = [bot for bot in players if self._bot_alive(bot)]
             checks.append(
                 bool(alive_bots)
                 and all(self._bot_health(bot) >= threshold for bot in alive_bots)
@@ -1353,7 +1445,7 @@ class Universe:
         if "survive_steps" in criteria:
             checks.append(
                 self.step_index >= int(criteria["survive_steps"])
-                and any(self._bot_alive(bot) for bot in self.bots)
+                and any(self._bot_alive(bot) for bot in players)
             )
         if criteria.get("escape_predator"):
             # [ru] Задача выполнена, если на карте были хищники, бот жив и
@@ -1363,7 +1455,7 @@ class Universe:
             checks.append(
                 self._initial_counts.get("predator", 0) > 0
                 and not self._predator_adjacent
-                and any(self._bot_alive(bot) for bot in self.bots)
+                and any(self._bot_alive(bot) for bot in players)
             )
         if "min_explored_percent" in criteria:
             checks.append(
@@ -1615,6 +1707,7 @@ class Universe:
             "predators": by_kind.get("predator", 0),
             "prey": by_kind.get("prey", 0),
             "fires": by_kind.get("fire", 0),
+            "shelters": by_kind.get("shelter", 0),
             "food": by_kind.get("food", 0),
             "initial_food": self._initial_counts.get("food", 0),
             "initial_prey": self._initial_counts.get("prey", 0),
@@ -1627,6 +1720,9 @@ class Universe:
             "goal": list(self.goal) if self.goal is not None else None,
             "goal_distance": goal_distance,
             "goal_reached": self._goal_reached,
+            "kin": sum(1 for bot in self.bots if self._bot_role(bot) == "kin"),
+            "players": len(self._player_bots()),
+            "sheltered": sum(1 for bot in self._player_bots() if self._bot_sheltered(bot)),
             "logs": len(self.logs),
         }
 

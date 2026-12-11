@@ -90,6 +90,9 @@ class GridBody:
         # [en] Direction of the last successful step: used to avoid reversing
         #      and looping between two threats.
         self.last_move_dir: Optional[Tuple[int, int]] = None
+        # [ru] Роль тела: player или kin. Влияет на доступ в укрытие.
+        # [en] Body role: player or kin. Affects shelter access.
+        self.role: str = "player"
         # [ru] perception_range оставлен для совместимости: если vision_range
         #      не задан явно, он становится полем зрения.
         # [en] perception_range is kept for compatibility: when vision_range is
@@ -153,7 +156,8 @@ class GridBody:
     def _object_at(self, world: Any, x: float, z: float) -> Any:
         getter = getattr(world, "get_object_at", None)
         if callable(getter):
-            return getter(x, z)
+            obj = getter(x, z)
+            return None if self._passable_object(obj) else obj
         for obj in getattr(world, "objects", []) or []:
             if not _active(obj):
                 continue
@@ -163,8 +167,18 @@ class GridBody:
             ox, oz = position
             half = float(getattr(obj, "radius", getattr(obj, "size", 0.5)) or 0.5)
             if abs(x - ox) < half and abs(z - oz) < half:
-                return obj
+                return None if self._passable_object(obj) else obj
         return None
+
+    def _passable_object(self, obj: Any) -> bool:
+        """[ru] Укрытие проходимо только для разрешённых ролей (своих).
+        [en] A shelter is passable only for allowed roles (own kin)."""
+        if obj is None or _kind(obj) != "shelter":
+            return False
+        metadata = getattr(obj, "metadata", None) or {}
+        allowed = metadata.get("entry_roles") or ["player", "kin"]
+        return str(getattr(self, "role", "player")) in allowed
+
 
     def _remove_object(self, world: Any, obj: Any) -> None:
         remover = getattr(world, "remove_object", None)
@@ -413,6 +427,11 @@ class GridBody:
             if edible_food > 0 and self.health < self.max_hp
             else 0.0
         )
+        # [ru] Признак укрытия: бот внутри жилища, недоступен хищнику/огню,
+        #      запас еды там неограничен.
+        # [en] Shelter flag: the bot is inside a home, safe from the predator
+        #      and fire, with unlimited food.
+        in_shelter = 1.0 if self._in_shelter() else 0.0
         # [ru] Огонь — контактная опасность: он не блокирует поведение на
         #      расстоянии, пока Universe не передаст ожог (touch_heat).
         # [en] Fire is a contact hazard: it does not stall distant behaviour
@@ -482,6 +501,7 @@ class GridBody:
             "health_ratio": health_ratio,
             "hunger": hunger,
             "food_inventory": float(edible_food),
+            "in_shelter": in_shelter,
             "threat": threat,
             "novelty": novelty,
             "event_description": event,
@@ -520,6 +540,7 @@ class GridBody:
                 "health_ratio": health_ratio,
                 "hunger": hunger,
                 "food_inventory": float(edible_food),
+                "in_shelter": in_shelter,
                 "max_hp": self.max_hp,
                 "food_reserve": self.food_reserve,
                 "food_collected": self.food_collected,
@@ -1103,12 +1124,39 @@ class GridBody:
             remaining -= take_meat
         return True
 
+    def _in_shelter(self) -> bool:
+        """[ru] Стоит ли тело в укрытии, доступном его роли."""
+        """[en] Whether the body stands in a shelter allowed for its role."""
+        world = self._world
+        if world is None:
+            return False
+        getter = getattr(world, "get_object_at", None)
+        if not callable(getter):
+            return False
+        obj = getter(self.x, self.z)
+        if obj is None or _kind(obj) != "shelter":
+            return False
+        metadata = getattr(obj, "metadata", None) or {}
+        allowed = metadata.get("entry_roles") or ["player", "kin"]
+        return self.role in allowed
+
     def _eat(self, amount: int = 1) -> Dict[str, Any]:
-        """[ru] Съесть собранную пищу из инвентаря: каждая единица
-        восстанавливает 10% максимального здоровья."""
-        """[en] Eat collected food from the inventory: each unit restores 10%
-        of max health."""
+        """[ru] Съесть пищу: в укрытии запас неограничен (лечение до 100% без
+        расхода инвентаря), иначе каждая единица из инвентаря даёт 10% здоровья."""
+        """[en] Eat food: inside a shelter the stock is unlimited (heal to 100%
+        without spending inventory), otherwise each inventory unit gives 10%."""
         amount = max(1, int(amount))
+        if self._in_shelter():
+            if self.health >= float(self.max_hp):
+                return {"success": False, "reason": "not_hungry", "effects": {}}
+            before = self.health
+            self.health = float(self.max_hp)
+            self.alive = True
+            return {
+                "success": True,
+                "reason": "shelter_healed",
+                "effects": {"health": round(self.health - before, 6), "in_shelter": True},
+            }
         if self._edible_food() <= 0:
             return {"success": False, "reason": "no_food_inventory", "effects": {}}
         if self.health >= float(self.max_hp):
