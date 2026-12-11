@@ -301,9 +301,16 @@ class UniverseSetupTests(unittest.TestCase):
         self.assertEqual(universe.metrics()["prey_caught"], 1)
         self.assertEqual(bot.body.meat, 1)
 
-    def test_universe_reports_goal_in_vision_and_bot_approaches(self):
+    def test_goal_pursued_only_when_other_tasks_done(self):
+        # [ru] Осталась только цель — бот идёт к ней.
+        # [en] Only the goal remains — the bot heads for it.
         universe = Universe(
-            UniverseConfig(seed=1, max_steps=20, goal=(0, 3))
+            UniverseConfig(
+                seed=1,
+                max_steps=20,
+                goal=(0, 3),
+                success_criteria={"reach_goal": True},
+            )
         )
         bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
         universe.add_bot(bot)
@@ -311,11 +318,38 @@ class UniverseSetupTests(unittest.TestCase):
         universe.execute("start")
         universe.execute("step")
 
-        self.assertGreaterEqual(bot.last_perception.get("goal_vision", 0.0), 0.3)
+        self.assertGreaterEqual(bot.last_perception.get("goal_priority", 0.0), 0.3)
         self.assertEqual(bot.last_decision.action.kind, "approach")
         self.assertGreater(bot.z, 0.0)
 
-    def test_goal_priority_beats_predator_flee_when_only_goal_left(self):
+    def test_goal_not_pursued_while_other_tasks_remain(self):
+        # [ru] Пока есть незакрытые задачи, цель не притягивает бота и он не
+        #      застревает на ней.
+        # [en] While other tasks remain the goal does not attract the bot and
+        #      it does not get stuck on it.
+        universe = Universe(
+            UniverseConfig(
+                seed=1,
+                max_steps=20,
+                goal=(0, 2),
+                success_criteria={"reach_goal": True, "min_food_collected": 5},
+            )
+        )
+        bot = Bot(BotGenome.default(), GridBody(x=0, z=1, seed=1))
+        universe.add_bot(bot, x=0, z=1)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertEqual(bot.last_perception.get("goal_priority", 0.0), 0.0)
+        self.assertNotEqual(bot.last_decision.action.kind, "approach")
+        self.assertNotEqual(bot.last_decision.rule_id, "rf-goal-approach")
+
+    def test_goal_seeker_flees_from_predator_instead_of_approaching(self):
+        # [ru] Осталась только цель, но рядом хищник: бот убегает, а не идёт к
+        #      цели напролом.
+        # [en] Only the goal remains but a predator is near: the bot flees
+        #      instead of walking straight to the goal.
         universe = Universe(
             UniverseConfig(
                 seed=1,
@@ -332,37 +366,45 @@ class UniverseSetupTests(unittest.TestCase):
         universe.execute("step")
 
         self.assertGreaterEqual(bot.last_perception.get("goal_priority", 0.0), 0.3)
-        self.assertEqual(bot.last_decision.action.kind, "approach")
-        result = universe.execute("step")
-        self.assertEqual(result["state"], "finished")
-        self.assertTrue(result["success"])
-        self.assertEqual(result["finish_reason"], "criteria_met")
+        self.assertGreaterEqual(bot.last_perception.get("predator_vision", 0.0), 0.3)
+        self.assertEqual(bot.last_decision.action.kind, "flee")
 
-    def test_bot_steps_into_adjacent_goal_next_to_predator(self):
+    def test_goal_holder_flees_predator_then_returns(self):
+        # [ru] Бот удерживает цель, ожидая «выжить N шагов»; при появлении
+        #      хищника убегает, а после его исчезновения возвращается.
+        # [en] The bot holds the goal while waiting for survive-N-steps; when a
+        #      predator appears it flees, and returns once the predator is gone.
         universe = Universe(
             UniverseConfig(
                 seed=1,
                 max_steps=40,
-                goal=(0, 1),
-                success_criteria={"reach_goal": True, "min_food_collected": 5},
+                goal=(0, 0),
+                success_criteria={"reach_goal": True, "survive_steps": 10},
             )
         )
         bot = Bot(BotGenome.default(), GridBody(x=0, z=0, seed=1))
         universe.add_bot(bot, x=0, z=0)
-        universe.add_predator(0, -3)
-
         universe.execute("start")
         universe.execute("step")
 
-        # [ru] Цель в соседней клетке: бот заходит в неё даже рядом с
-        #      хищником, а не убегает мимо.
-        # [en] The goal is adjacent: the bot steps in even next to the
-        #      predator instead of fleeing past it.
+        self.assertTrue(universe._goal_reached)
         self.assertEqual(bot.last_decision.action.kind, "approach")
-        self.assertEqual(
-            (universe._bot_x(bot), universe._bot_z(bot)),
-            (0.0, 1.0),
-        )
+        self.assertEqual((universe._bot_x(bot), universe._bot_z(bot)), (0.0, 0.0))
+
+        predator = universe.add_predator(0, -3)
+        universe.execute("step")
+        self.assertEqual(bot.last_decision.action.kind, "flee")
+        self.assertNotEqual((universe._bot_x(bot), universe._bot_z(bot)), (0.0, 0.0))
+
+        universe.objects.remove(predator)
+        predator.active = False
+        # [ru] Сигналы органов чувств обновляются после хода, поэтому один шаг
+        #      бот ещё может видеть хищника по инерции; затем возвращается.
+        # [en] Senses are refreshed after a step, so the bot may still "see" the
+        #      predator for one more step; then it returns to the goal.
+        universe.execute("step")
+        universe.execute("step")
+        self.assertEqual(bot.last_decision.action.kind, "approach")
 
     def test_all_tasks_and_health_finish_successfully(self):
         def collect(bot, world):

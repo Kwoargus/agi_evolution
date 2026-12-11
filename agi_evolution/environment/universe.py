@@ -669,27 +669,35 @@ class Universe:
                     log_sensation=False,
                 )
             if self.goal is not None:
-                # [ru] Как только цель попадает в поле зрения бота, Universe
-                #      сообщает ему о приближении к цели. Если все прочие
-                #      задачи уже выполнены, добавляется сигнал приоритета:
-                #      бот идёт к цели, не отвлекаясь на бегство.
-                # [en] As soon as the goal enters the bot's vision field, the
-                #      Universe reports the goal proximity. When every other
-                #      task is already done, a priority signal is added: the
-                #      bot heads for the goal without fleeing.
+                # [ru] Пока в поле зрения бот получает сигнал о приближении к
+                #      цели. Но преследовать её он начинает только когда все
+                #      прочие задачи (кроме пассивного «выжить N шагов») уже
+                #      выполнены — тогда Universe сообщает и приоритет, и
+                #      координату цели, чтобы бот мог дойти и удержать её,
+                #      убегая от хищника и возвращаясь.
+                # [en] While the goal is in sight the bot gets a proximity
+                #      signal. It only starts pursuing the goal once every
+                #      other task (except the passive survive-N-steps) is done;
+                #      then the Universe also reports the priority and the goal
+                #      position so the bot can reach and hold it, fleeing from
+                #      a predator and coming back.
                 goal_x = float(self.goal[0])
                 goal_z = float(self.goal[1])
                 goal_distance = math.hypot(goal_x - bx, goal_z - bz)
-                if goal_distance <= ranges["vision"]:
-                    signals = {"goal_vision": 1.0}
-                    if self._only_goal_remaining():
+                in_vision = goal_distance <= ranges["vision"]
+                pursuing = self._only_goal_remaining()
+                if in_vision or pursuing:
+                    signals = {}
+                    if in_vision:
+                        signals["goal_vision"] = 1.0
+                    if pursuing:
                         signals["goal_priority"] = 1.0
                     self.notify_bot(
                         bot,
                         "goal",
                         {
                             "value": 1.0,
-                            "signal": "goal_vision",
+                            "signal": "goal_vision" if in_vision else "goal_priority",
                             "signals": signals,
                             "position": [goal_x, goal_z],
                             "distance": goal_distance,
@@ -1282,15 +1290,28 @@ class Universe:
             self._finish(True, "criteria_met")
 
     def _only_goal_remaining(self) -> bool:
-        """[ru] Выполнены ли все критерии, кроме «достичь цели»."""
-        """[en] Whether every criterion except reach-goal is already met."""
+        """[ru] Выполнены ли все задачи, кроме «достичь цели» и пассивного
+        «выжить N шагов». Пока это не так, бот не идёт к цели и не
+        застревает на ней, а продолжает работу над остальными задачами.
+        """
+        """[en] Whether every task except reach-goal and the passive
+        survive-N-steps is already met. Until then the bot neither heads for
+        the goal nor gets stuck on it; it keeps working on the other tasks."""
         criteria = dict(self.config.success_criteria or {})
         if not criteria.get("reach_goal") or self.goal is None:
             return False
-        others = {key: value for key, value in criteria.items() if key != "reach_goal"}
+        # [ru] «Выжить N шагов» — пассивная задача: она просто ждёт времени
+        #      и не должна мешать боту дойти до цели и удерживать её.
+        # [en] Survive-N-steps is passive: it just waits for time and must not
+        #      stop the bot from reaching and holding the goal.
+        others = {
+            key: value
+            for key, value in criteria.items()
+            if key not in ("reach_goal", "survive_steps")
+        }
         if not others:
-            # [ru] Единственная задача — дойти до цели.
-            # [en] Reaching the goal is the only task.
+            # [ru] Кроме цели осталась только пассивная задача (или ничего).
+            # [en] Only the goal and a passive task (or nothing) remain.
             return True
         return self._criteria_met(others)
 

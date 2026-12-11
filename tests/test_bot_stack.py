@@ -778,7 +778,7 @@ class MovementAndSensoryTests(unittest.TestCase):
         self.assertEqual(decision.action.kind, "grab")
         self.assertEqual(decision.rule_id, "rf-prey-grab")
 
-    def test_goal_in_vision_triggers_approach_reflex(self):
+    def test_goal_approach_requires_all_other_tasks_done(self):
         world = TestWorld([], task=None)
         world.goal = (0, 3)
         bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
@@ -786,6 +786,17 @@ class MovementAndSensoryTests(unittest.TestCase):
         self.assertGreaterEqual(perception["goal_vision"], 0.3)
         self.assertEqual(perception["context"]["goal_position"], (0.0, 3.0))
 
+        # [ru] Видеть цель недостаточно: пока не выполнены остальные задачи,
+        #      бот не идёт к ней и не застревает на ней.
+        # [en] Seeing the goal is not enough: until the other tasks are done the
+        #      bot neither heads for the goal nor gets stuck on it.
+        decision = bot.mind.decide(perception, bot=bot)
+        self.assertNotEqual(decision.action.kind, "approach")
+        self.assertNotEqual(decision.rule_id, "rf-goal-approach")
+
+        # [ru] Когда Universe сообщает приоритет цели — бот идёт к ней.
+        # [en] Once the Universe reports the goal priority, the bot heads for it.
+        perception["goal_priority"] = 1.0
         decision = bot.mind.decide(perception, bot=bot)
         self.assertEqual(decision.action.kind, "approach")
         self.assertEqual(decision.rule_id, "rf-goal-approach")

@@ -121,45 +121,21 @@ def _default_reflex_rules() -> List[Dict[str, Any]]:
             "target_key": "prey_position",
         },
         {
-            # [ru] Цель в поле зрения: идти к ней.
-            # [en] Goal in sight: walk towards it.
+            # [ru] Все задачи, кроме «достичь цели» и пассивного «выжить N
+            #      шагов», выполнены: идти к цели и держаться в ней. Приоритет
+            #      ниже бегства от хищника, поэтому при появлении волка бот
+            #      сначала убегает, а затем возвращается к цели.
+            # [en] Every task except reach-goal and the passive survive-N-steps
+            #      is done: head for the goal and hold it. The priority is below
+            #      fleeing, so when a predator appears the bot runs away first
+            #      and then returns to the goal.
             "id": "rf-goal-approach",
-            "sense_type": "vision",
-            "signal_type": "goal_vision",
-            "signal_threshold": 0.3,
-            "threshold": 0.3,
-            "action": "approach",
-            "priority": 0.95,
-            "params": {},
-            "target_key": "goal_position",
-        },
-        {
-            # [ru] Цель в соседней клетке: зайти в неё при первой
-            #      возможности даже рядом с хищником.
-            # [en] Goal in the adjacent cell: step in at the first
-            #      opportunity even next to a predator.
-            "id": "rf-goal-adjacent",
-            "sense_type": "vision",
-            "signal_type": "goal_adjacent",
-            "signal_threshold": 0.3,
-            "threshold": 0.3,
-            "action": "approach",
-            "priority": 2.5,
-            "params": {},
-            "target_key": "goal_position",
-        },
-        {
-            # [ru] Осталась только задача «достичь цели»: идти к ней,
-            #      не отвлекаясь на бегство от хищника.
-            # [en] Only the reach-goal task remains: head for it without
-            #      being distracted by fleeing the predator.
-            "id": "rf-goal-final",
             "sense_type": "vision",
             "signal_type": "goal_priority",
             "signal_threshold": 0.3,
             "threshold": 0.3,
             "action": "approach",
-            "priority": 3.0,
+            "priority": 1.9,
             "params": {},
             "target_key": "goal_position",
         },
