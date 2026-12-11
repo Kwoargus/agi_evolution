@@ -436,6 +436,9 @@ class GridBody:
         # [en] Shelter flag: the bot is inside a home, safe from the predator
         #      and fire, with unlimited food.
         in_shelter = 1.0 if self._in_shelter() else 0.0
+        # [ru] Рядом другой бот/соплеменник (в поле зрения).
+        # [en] Another bot/kinsman is nearby (within vision).
+        kin_nearby = 1.0 if other_bots else 0.0
         # [ru] Огонь — контактная опасность: он не блокирует поведение на
         #      расстоянии, пока Universe не передаст ожог (touch_heat).
         # [en] Fire is a contact hazard: it does not stall distant behaviour
@@ -506,6 +509,7 @@ class GridBody:
             "hunger": hunger,
             "food_inventory": float(edible_food),
             "in_shelter": in_shelter,
+            "kin_nearby": kin_nearby,
             "threat": threat,
             "novelty": novelty,
             "event_description": event,
@@ -647,6 +651,17 @@ class GridBody:
                 perception["event_description"] = value
                 context["event_description"] = value
             context[f"external_{name}"] = value if value is not None else payload
+            if name == "greeting":
+                # [ru] Приветствие соплеменника: фиксируем пиктограмму вида и
+                #      НЕ трактуем как угрозу/объект.
+                # [en] Kinsman greeting: record the appearance pictogram and do
+                #      NOT treat it as a threat/object.
+                greeting = payload if isinstance(payload, dict) else {}
+                perception["greeting"] = 1.0
+                context["greeting_appearance"] = greeting.get("appearance")
+                context["greeting_bot_id"] = greeting.get("bot_id")
+                context["greeting_role"] = greeting.get("role")
+                continue
             if not isinstance(payload, dict):
                 continue
 
@@ -1285,6 +1300,22 @@ class GridBody:
             result = self._share_food(target, amount)
             self.last_command = command.to_dict()
             return result
+        if op == "greet":
+            # [ru] Намерение поприветствовать: Universe доставит обмен
+            #      пиктограммами вида ближайшему соплеменнику.
+            # [en] Greeting intent: the Universe delivers the appearance
+            #      exchange to the nearest kinsman.
+            self.last_sound = {"value": "greet", "params": {}, "position": (self.x, self.z)}
+            self.last_command = command.to_dict()
+            return {"success": True, "reason": "greeted", "effects": {"greet": 1}}
+        if op == "share_knowledge":
+            target = command.value if command.value is not None else command.params.get("target")
+            self.last_command = command.to_dict()
+            return {
+                "success": True,
+                "reason": "knowledge_shared",
+                "effects": {"share_knowledge": 1, "target": target},
+            }
         if op == "eat":
             amount = command.value if command.value is not None else command.params.get("amount", 1)
             result = self._eat(int(amount or 1))

@@ -12,6 +12,7 @@ from __future__ import annotations
 import unittest
 
 from agi_evolution.domain.entities.genome import BotGenome
+from agi_evolution.cognition.memory import MapMemory
 from agi_evolution.domain.values.action import Action, ActionResult, Decision
 from agi_evolution.environment import (
     Landscape,
@@ -1159,6 +1160,53 @@ class MapMemoryTests(unittest.TestCase):
         self.assertGreaterEqual(bot.last_perception.get("known_cells", 0.0), 2.0)
         self.assertEqual(bot.body.map_memory.nearest("food", 0, 0)[:2], (0, 2))
         self.assertEqual(len(bot.body.map_memory.known_predators()), 1)
+
+
+class CommunicationTests(unittest.TestCase):
+    def test_bots_greet_when_they_come_close(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        player = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(player, x=0, z=0)
+        kin = universe.add_kin(Bot.spawn_kin(), x=2, z=0)
+
+        universe.execute("start")
+        universe.execute("step")
+        self.assertGreaterEqual(universe.metrics()["greetings"], 1)
+
+        universe.execute("step")
+        self.assertEqual(kin.last_perception.get("greeting"), 1.0)
+        self.assertIsNotNone(kin.last_perception["context"].get("greeting_appearance"))
+
+    def test_share_food_moves_inventory_between_bots(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        donor = Bot(BotGenome.default(), GridBody(0, 0, seed=1))
+        universe.add_bot(donor, x=0, z=0)
+        recipient = universe.add_kin(Bot.spawn_kin(), x=1, z=0)
+        donor.body.food_reserve = 2
+        donor.body.fruits = 2
+        recipient.body.food_reserve = 0
+        recipient.body.fruits = 0
+
+        universe._apply_social_action(donor, "share_food")
+
+        self.assertEqual(donor.body.food_reserve, 1)
+        self.assertEqual(recipient.body.food_reserve, 1)
+        self.assertGreaterEqual(universe.metrics()["food_shared"], 1)
+
+    def test_share_knowledge_merges_map_memory(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=10))
+        donor = Bot(BotGenome.default(), GridBody(0, 0, seed=1))
+        universe.add_bot(donor, x=0, z=0)
+        recipient = universe.add_kin(Bot.spawn_kin(), x=1, z=0)
+        donor.body.map_memory.record_object(0, 2, "food", 1)
+        donor.body.map_memory.set_terrain(0, 2, "forest", 1)
+        recipient.body.map_memory = MapMemory()
+
+        universe._apply_social_action(donor, "share_knowledge")
+
+        self.assertEqual(recipient.body.map_memory.nearest("food", 0, 0)[:2], (0, 2))
+        self.assertEqual(recipient.body.map_memory.cells[(0, 2)].terrain, "forest")
+        self.assertGreaterEqual(universe.metrics()["knowledge_shared"], 1)
 
 
 if __name__ == "__main__":

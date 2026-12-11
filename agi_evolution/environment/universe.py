@@ -70,6 +70,9 @@ class UniverseConfig:
     # [en] The predator counts as "in an adjacent cell" with the bot when the
     #      distance is within this value (accounts for the diagonal √2 ≈ 1.41).
     predator_adjacent_distance: float = 1.5
+    # [ru] Дистанция обмена пищей/знаниями с соплеменником (соседняя клетка).
+    # [en] Distance for exchanging food/knowledge with a kinsman (adjacent cell).
+    share_range: float = 1.5
     # [ru] Оставлено для совместимости со старыми сценариями/тестами; критерий
     #      «убежать от хищника» больше не требует дистанции, а следит, чтобы
     #      хищник не оказался в соседней клетке.
@@ -92,6 +95,7 @@ class UniverseConfig:
         self.prey_flee_range = max(0.0, float(self.prey_flee_range))
         self.prey_catch_range = max(0.0, float(self.prey_catch_range))
         self.predator_adjacent_distance = max(0.0, float(self.predator_adjacent_distance))
+        self.share_range = max(0.0, float(self.share_range))
         self.predator_escape_distance = max(0.0, float(self.predator_escape_distance))
         self.log_limit = max(1, int(self.log_limit))
         if self.mode not in VALID_MODES:
@@ -177,6 +181,12 @@ class Universe:
         # [en] "Escape the predator": latched when a predator ever ends up in a
         #      cell adjacent to the bot (which is forbidden).
         self._predator_adjacent = False
+        # [ru] Социальные счётчики и уже приветствованные пары.
+        # [en] Social counters and already greeted pairs.
+        self._greetings = 0
+        self._food_shared = 0
+        self._knowledge_shared = 0
+        self._greeted: set = set()
         # [ru] Достижение цели засчитывается один раз: если бот уже заходил
         #      в клетку цели, задача остаётся выполненной и после ухода.
         # [en] Reaching the goal is latched: once the bot has stepped into the
@@ -549,6 +559,98 @@ class Universe:
         allowed = obj.metadata.get("entry_roles") or ["player", "kin"]
         return self._bot_role(bot) in allowed
 
+    # ------------------------------------------------------------- social layer
+    def _nearest_other_bot(self, bot: Any, distance_limit: float) -> Optional[Any]:
+        best: Optional[Any] = None
+        best_dist = float(distance_limit)
+        for other in self.bots:
+            if other is bot or not self._bot_alive(other):
+                continue
+            gap = distance(bot, other)
+            if gap <= best_dist:
+                best = other
+                best_dist = gap
+        return best
+
+    def _transfer_food(self, donor: Any, recipient: Any, amount: int = 1) -> bool:
+        donor_body = getattr(donor, "body", donor)
+        recipient_body = getattr(recipient, "body", recipient)
+        giver = getattr(donor_body, "_share_food", None)
+        if callable(giver):
+            result = giver(recipient_body, amount)
+            if isinstance(result, dict) and result.get("success"):
+                self._food_shared += int(amount)
+                self.log(
+                    "world",
+                    "universe",
+                    "food_shared",
+                    donor=self._bot_id(donor),
+                    recipient=self._bot_id(recipient),
+                    amount=int(amount),
+                )
+                return True
+        return False
+
+    def _transfer_knowledge(self, donor: Any, recipient: Any) -> int:
+        donor_mem = getattr(getattr(donor, "body", donor), "map_memory", None)
+        recipient_mem = getattr(getattr(recipient, "body", recipient), "map_memory", None)
+        if donor_mem is None or recipient_mem is None:
+            return 0
+        added = int(recipient_mem.merge(donor_mem.diff(recipient_mem)))
+        if added:
+            self._knowledge_shared += added
+            self.log(
+                "world",
+                "universe",
+                "knowledge_shared",
+                donor=self._bot_id(donor),
+                recipient=self._bot_id(recipient),
+                cells=added,
+            )
+        return added
+
+    def _deliver_greeting(self, a: Any, b: Any) -> None:
+        """[ru] Обоюдная передача пиктограмм внешнего вида."""
+        """[en] Mutual exchange of appearance pictograms."""
+        for bot, other in ((a, b), (b, a)):
+            self.notify_bot(
+                bot,
+                "greeting",
+                {
+                    "value": 1.0,
+                    "appearance": getattr(other, "appearance", self._bot_role(other)),
+                    "bot_id": self._bot_id(other),
+                    "role": self._bot_role(other),
+                    "position": (self._bot_x(other), self._bot_z(other)),
+                },
+                source=self._bot_id(other),
+                log_sensation=False,
+            )
+        self._greetings += 1
+        self.log("world", "universe", "greeted")
+
+    def _apply_social_action(self, bot: Any, kind: str) -> None:
+        """[ru] Выполнить социальное намерение бота, адресовав его соседу.
+        [en] Carry out a bot's social intent against a nearby neighbour."""
+        if kind not in ("greet", "share_food", "share_knowledge"):
+            return
+        if kind == "greet":
+            reach = float(getattr(getattr(bot, "body", bot), "vision_range", 5.0) or 5.0)
+        else:
+            reach = float(self.config.share_range)
+        target = self._nearest_other_bot(bot, reach)
+        if target is None:
+            return
+        if kind == "greet":
+            key = tuple(sorted((self._bot_id(bot), self._bot_id(target))))
+            if key not in self._greeted:
+                self._greeted.add(key)
+                self._deliver_greeting(bot, target)
+        elif kind == "share_food":
+            self._transfer_food(bot, target)
+        elif kind == "share_knowledge":
+            self._transfer_knowledge(bot, target)
+
     # -------------------------------------------------------------- sensations
     def notify_bot(
         self,
@@ -895,6 +997,10 @@ class Universe:
         self._predator_struck = False
         self._predator_adjacent = False
         self._goal_reached = False
+        self._greetings = 0
+        self._food_shared = 0
+        self._knowledge_shared = 0
+        self._greeted.clear()
 
     def _bot_state(self, bot: Any) -> Dict[str, Any]:
         body = getattr(bot, "body", None)
@@ -1014,6 +1120,12 @@ class Universe:
                 reason=getattr(result, "reason", None),
                 reward=float(getattr(result, "reward", 0.0) or 0.0),
             )
+            if action_kind:
+                # [ru] Социальные намерения (приветствие, обмен пищей/знаниями)
+                #      исполняет Universe, адресуя их соседу.
+                # [en] Social intents (greeting, food/knowledge exchange) are
+                #      carried out by the Universe against a neighbour.
+                self._apply_social_action(bot, str(action_kind))
             if was_alive and not self._bot_alive(bot):
                 self.log("bot", self._bot_id(bot), "died", step=self.step_index)
 
@@ -1167,6 +1279,23 @@ class Universe:
                         break
                 if self._predator_adjacent:
                     break
+        # [ru] Приветствие при сближении: как только расстояние между ботами
+        #      становится меньше радиуса видимости, они обмениваются
+        #      пиктограммами внешнего вида (один раз за прогон на пару).
+        # [en] Greeting on approach: once the distance between two bots drops
+        #      below the vision radius they exchange appearance pictograms
+        #      (once per run per pair).
+        bots = [bot for bot in self.bots if self._bot_alive(bot)]
+        for index, first in enumerate(bots):
+            vision = float(getattr(getattr(first, "body", first), "vision_range", 5.0) or 5.0)
+            for second in bots[index + 1:]:
+                if distance(first, second) > vision:
+                    continue
+                key = tuple(sorted((self._bot_id(first), self._bot_id(second))))
+                if key in self._greeted:
+                    continue
+                self._greeted.add(key)
+                self._deliver_greeting(first, second)
 
     def _catch_prey(self, bot: Any, obj: UniverseObject) -> None:
         """[ru] Поймать добычу: убрать с карты и положить мясо в инвентарь."""
@@ -1717,6 +1846,9 @@ class Universe:
             "kin": sum(1 for bot in self.bots if self._bot_role(bot) == "kin"),
             "players": len(self._player_bots()),
             "sheltered": sum(1 for bot in self._player_bots() if self._bot_sheltered(bot)),
+            "greetings": self._greetings,
+            "food_shared": self._food_shared,
+            "knowledge_shared": self._knowledge_shared,
             "logs": len(self.logs),
         }
 

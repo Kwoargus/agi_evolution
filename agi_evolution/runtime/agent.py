@@ -45,10 +45,14 @@ class Bot:
         knowledge: Any = None,
         moral_filter: Any = None,
         role: str = "player",
+        appearance: Optional[str] = None,
     ) -> None:
         self.genome = genome
         self.body = body
         self.role = str(role or "player")
+        # [ru] Пиктограмма внешнего вида: чем бот «представляется» сородичам.
+        # [en] Appearance pictogram: how the bot "introduces" itself to kin.
+        self.appearance = str(appearance or self.role)
         self._apply_body_traits()
         self.identity = identity or generate_identity(genome_id=genome.genome_id)
         if self.identity.genome_id is None:

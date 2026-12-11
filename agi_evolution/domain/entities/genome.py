@@ -30,7 +30,8 @@ ACTION_KINDS = (
     "move_forward", "move_backward", "run_forward", "run_backward",
     "move_on", "turn_right", "turn_left",
     "turn_to", "avoid", "retreat", "grab", "eat", "release", "wait", "flee", "run_away",
-    "approach", "investigate", "explore", "vocalize", "share_food", "think",
+    "approach", "investigate", "explore", "vocalize", "share_food", "greet",
+    "share_knowledge", "think",
     "attack", "harm", "kill", "steal",
 )
 

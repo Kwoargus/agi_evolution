@@ -300,6 +300,30 @@ class VocalizeSchema(BaseSchema):
         return [EffectorCommand("voice", "emit_sound", value=action.params.get("emotion", "sound"), params=dict(action.params))]
 
 
+class GreetSchema(BaseSchema):
+    """[ru] Поприветствовать соплеменника (обмен пиктограммой вида)."""
+    """[en] Greet a kinsman (exchange of the appearance pictogram)."""
+
+    kind = "greet"
+    aliases = ("hello", "salute")
+
+    def expand(self, action, body):
+        target = action.target or action.params.get("target")
+        return [EffectorCommand("voice", "greet", value=target, params=dict(action.params))]
+
+
+class ShareKnowledgeSchema(BaseSchema):
+    """[ru] Поделиться знаниями о карте с соплеменником рядом."""
+    """[en] Share map knowledge with a nearby kinsman."""
+
+    kind = "share_knowledge"
+    aliases = ("teach", "tell")
+
+    def expand(self, action, body):
+        target = action.target or action.params.get("target")
+        return [EffectorCommand("manipulator", "share_knowledge", value=target)]
+
+
 class WaitSchema(BaseSchema):
     kind = "wait"
     aliases = ("idle",)
@@ -424,6 +448,8 @@ def build_default_registry() -> ActionRegistry:
         EatSchema(),
         ReleaseSchema(),
         ShareFoodSchema(),
+        GreetSchema(),
+        ShareKnowledgeSchema(),
         VocalizeSchema(),
         WaitSchema(),
         ThinkSchema(),
