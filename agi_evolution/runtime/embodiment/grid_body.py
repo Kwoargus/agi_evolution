@@ -382,7 +382,9 @@ class GridBody:
         fires = [item for item in summaries if item["kind"] in ("fire", "explosion")]
         other_bots: List[Dict[str, Any]] = []
         for other in getattr(world, "bots", []) or []:
-            if other is self:
+            # [ru] Пропускаем собственного бота (world.bots хранит Bot, а не тело).
+            # [en] Skip our own bot (world.bots holds Bots, not the body).
+            if other is self or getattr(other, "body", None) is self:
                 continue
             position = _position(other)
             if position is None:
