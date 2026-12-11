@@ -230,6 +230,46 @@ def _default_instinct_patterns() -> List[Dict[str, Any]]:
             "action": "approach",
             "priority": 0.8,
         },
+        {
+            # [ru] Комплекс «пожар»: запах гари + треск → отойти в сторону.
+            # [en] Fire complex: smell of burning + crackling -> retreat.
+            "id": "in-fire-avoid",
+            "conditions": [
+                {"signal": "burn_smell", "op": ">", "value": 0.3, "weight": 1.0},
+                {"signal": "crackling", "op": ">", "value": 0.3, "weight": 1.0},
+            ],
+            "min_score": 1.0,
+            "action": "retreat",
+            "priority": 1.8,
+        },
+        {
+            # [ru] Комплекс «укрытие»: низкое здоровье → идти в известное
+            #      жилище (там лечение до 100% без расхода еды).
+            # [en] Shelter complex: low health -> head to a known home (heal to
+            #      100% inside without spending food).
+            "id": "in-shelter-when-hurt",
+            "conditions": [
+                {"signal": "health_ratio", "op": "<", "value": 0.5, "weight": 1.0},
+            ],
+            "min_score": 1.0,
+            "action": "approach",
+            "priority": 1.5,
+            "target_key": "nearest_known_shelter",
+        },
+        {
+            # [ru] Комплекс «исследование»: здоровье в норме и голода нет →
+            #      продолжать обход карты с запоминанием клеток.
+            # [en] Exploration complex: health is fine and not hungry -> keep
+            #      mapping the world, remembering cells.
+            "id": "in-explore",
+            "conditions": [
+                {"signal": "health_ratio", "op": ">", "value": 0.6, "weight": 1.0},
+                {"signal": "hunger", "op": "<", "value": 0.3, "weight": 1.0},
+            ],
+            "min_score": 1.0,
+            "action": "explore",
+            "priority": 0.6,
+        },
     ]
 
 

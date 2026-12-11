@@ -780,6 +780,11 @@ class Universe:
                         "sound": obj.sound,
                         "text": obj.sound,
                         "loudness": loudness,
+                        # [ru] Разложенный сигнал: и общий loud_sound, и имя
+                        #      звука (crackling/wolf_howl/prey_call).
+                        # [en] Per-item signals: generic loud_sound plus the
+                        #      sound name (crackling/wolf_howl/prey_call).
+                        "signals": {"loud_sound": loudness, str(obj.sound): loudness},
                     })
                 if obj.image and dist <= ranges["vision"]:
                     vision_items.append({
@@ -823,6 +828,19 @@ class Universe:
                         float(signals.get(signal, 0.0)),
                         float(item.get("value", 0.0)),
                     )
+                    # [ru] Для звуков добавляем индивидуальный сигнал по имени
+                    #      звука (crackling, wolf_howl, prey_call), чтобы
+                    #      инстинкты могли различать источники по комплексу.
+                    # [en] For sounds also add a per-name signal (crackling,
+                    #      wolf_howl, prey_call) so instincts can tell sources
+                    #      apart within a complex.
+                    specific = item.get("sound")
+                    if channel == "sound" and specific:
+                        name = str(specific)
+                        signals[name] = max(
+                            float(signals.get(name, 0.0)),
+                            float(item.get("value", 0.0)),
+                        )
                 payload = {
                     "value": max(float(item.get("value", 0.0)) for item in items),
                     "items": items,

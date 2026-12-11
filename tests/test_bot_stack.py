@@ -976,5 +976,74 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(action.target, (0.0, 2.0))
 
 
+class InstinctComplexTests(unittest.TestCase):
+    def _skill(self, patterns):
+        return InstinctSkill({"patterns": patterns}, BotGenome.default())
+
+    def test_fire_complex_needs_smell_and_crackling(self):
+        patterns = [
+            p
+            for p in BotGenome.default().instinct_patterns
+            if p.get("id") == "in-fire-avoid"
+        ]
+        skill = self._skill(patterns)
+
+        both = Perception(
+            {"burn_smell": 1.0, "crackling": 0.5, "context": {"threat_position": (3, 0)}}
+        )
+        proposal = skill.propose(both, None)
+        self.assertIsNotNone(proposal)
+        self.assertEqual(proposal.action.kind, "retreat")
+        self.assertEqual(proposal.rule_id, "in-fire-avoid")
+
+        only_smell = Perception({"burn_smell": 1.0, "context": {"threat_position": (3, 0)}})
+        self.assertIsNone(skill.propose(only_smell, None))
+
+    def test_complex_requires_consecutive_steps(self):
+        skill = self._skill(
+            [
+                {
+                    "id": "tmp",
+                    "conditions": [{"signal": "threat", "op": ">", "value": 0.5}],
+                    "min_score": 1.0,
+                    "repeat": 2,
+                    "action": "retreat",
+                    "priority": 1.0,
+                }
+            ]
+        )
+        held = Perception({"threat": 1.0, "context": {"threat_position": (1, 0)}})
+
+        self.assertIsNone(skill.propose(held, None))  # 1st step: not enough
+        self.assertIsNotNone(skill.propose(held, None))  # 2nd step: fires
+
+        skill.propose(Perception({"threat": 0.0, "context": {}}), None)  # break
+        self.assertIsNone(skill.propose(held, None))  # streak reset
+
+    def test_shelter_instinct_targets_known_shelter(self):
+        skill = self._skill(
+            [
+                {
+                    "id": "sh",
+                    "conditions": [{"signal": "health_ratio", "op": "<", "value": 0.5}],
+                    "min_score": 1.0,
+                    "action": "approach",
+                    "priority": 1.5,
+                    "target_key": "nearest_known_shelter",
+                }
+            ]
+        )
+        # [ru] Без известного укрытия инстинкт молчит.
+        # [en] Without a known shelter the instinct stays silent.
+        self.assertIsNone(skill.propose(Perception({"health_ratio": 0.3, "context": {}}), None))
+
+        proposal = skill.propose(
+            Perception({"health_ratio": 0.3, "context": {"nearest_known_shelter": (0, -1)}}),
+            None,
+        )
+        self.assertIsNotNone(proposal)
+        self.assertEqual(proposal.action.target, (0, -1))
+
+
 if __name__ == "__main__":
     unittest.main()

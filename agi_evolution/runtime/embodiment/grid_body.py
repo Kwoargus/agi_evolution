@@ -584,9 +584,16 @@ class GridBody:
             perception["known_predator_cells"] = float(summary["known_predator_cells"])
             context = perception.get("context")
             if isinstance(context, dict):
-                context["nearest_known_food"] = self.map_memory.nearest("food", self.x, self.z)
-                context["nearest_known_shelter"] = self.map_memory.nearest(
-                    "shelter", self.x, self.z
+                food_near = self.map_memory.nearest("food", self.x, self.z)
+                shelter_near = self.map_memory.nearest("shelter", self.x, self.z)
+                context["nearest_known_food"] = (
+                    (food_near[0], food_near[1]) if food_near else None
+                )
+                context["nearest_known_shelter"] = (
+                    (shelter_near[0], shelter_near[1]) if shelter_near else None
+                )
+                context["nearest_known_food_distance"] = (
+                    food_near[2] if food_near else None
                 )
         self._merge_external_signals(perception)
         return perception

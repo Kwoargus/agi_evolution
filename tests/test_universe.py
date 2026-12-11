@@ -1209,5 +1209,19 @@ class CommunicationTests(unittest.TestCase):
         self.assertGreaterEqual(universe.metrics()["knowledge_shared"], 1)
 
 
+class InstinctSignalTests(unittest.TestCase):
+    def test_fire_broadcasts_burn_smell_and_crackling(self):
+        universe = Universe(UniverseConfig(seed=1, max_steps=5))
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(bot, x=0, z=0)
+        universe.add_fire(0, 1)
+
+        universe._broadcast_sensations()
+        perception = bot.body.sense(universe)
+
+        self.assertGreaterEqual(perception.get("burn_smell", 0.0), 0.3)
+        self.assertGreaterEqual(perception.get("crackling", 0.0), 0.3)
+
+
 if __name__ == "__main__":
     unittest.main()
