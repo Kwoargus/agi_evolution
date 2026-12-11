@@ -811,6 +811,13 @@ class UniverseApp:
             "world": LogWindow("world", "Лог мира", pygame.Rect(20, 110, 430, 330)),
             "bot": LogWindow("bot", "Лог бота", pygame.Rect(468, 110, 430, 330)),
             "object": LogWindow("object", "Лог объекта", pygame.Rect(916, 110, 420, 330)),
+            # [ru] Нижнее окно решений: кто (рефлекс/инстинкт/…) выбрал действие.
+            # [en] Bottom decision window: which level (reflex/instinct/…) chose.
+            "decision": LogWindow(
+                "decision",
+                "Решения: рефлексы / инстинкты",
+                pygame.Rect(20, 690, 1320, 158),
+            ),
         }
         self._fill_menu_inputs()
         self._fill_constructor_inputs()
@@ -1229,9 +1236,10 @@ class UniverseApp:
             Button(pygame.Rect(654, 12, 72, 34), "Мир", "sim:log_world", selected=self.log_windows["world"].visible),
             Button(pygame.Rect(732, 12, 72, 34), "Бот", "sim:log_bot", selected=self.log_windows["bot"].visible),
             Button(pygame.Rect(810, 12, 82, 34), "Объект", "sim:log_object", selected=self.log_windows["object"].visible),
-            Button(pygame.Rect(904, 12, 36, 34), "−", "sim:speed_down"),
-            Button(pygame.Rect(944, 12, 36, 34), "+", "sim:speed_up"),
-            Button(pygame.Rect(990, 12, 156, 34), "Сохранить бота", "sim:save_bot"),
+            Button(pygame.Rect(904, 12, 100, 34), "Решения", "sim:log_decision", selected=self.log_windows["decision"].visible),
+            Button(pygame.Rect(1012, 12, 36, 34), "−", "sim:speed_down"),
+            Button(pygame.Rect(1052, 12, 36, 34), "+", "sim:speed_up"),
+            Button(pygame.Rect(1098, 12, 156, 34), "Сохранить бота", "sim:save_bot"),
         ]
 
     def _current_buttons(self) -> List[Button]:
@@ -1914,8 +1922,10 @@ class UniverseApp:
         self.screen = "simulation"
         self.focus_input = None
         self.modal.close()
-        for window in self.log_windows.values():
-            window.visible = False
+        for key, window in self.log_windows.items():
+            # [ru] Окно решений показываем сразу внизу; прочие — скрыты.
+            # [en] The decision window is shown at the bottom by default.
+            window.visible = key == "decision"
             window.scroll = 0
         self._notify("Симуляция запущена")
 
@@ -1948,6 +1958,8 @@ class UniverseApp:
                 self._sim_action("sim:log_bot")
             elif event.key == pygame.K_3:
                 self._sim_action("sim:log_object")
+            elif event.key == pygame.K_4:
+                self._sim_action("sim:log_decision")
             return
         if event.type == pygame.MOUSEWHEEL:
             if self._canvas_rect().collidepoint(self.mouse_logical):
@@ -2056,6 +2068,9 @@ class UniverseApp:
             return
         if action == "sim:log_object":
             self.log_windows["object"].visible = not self.log_windows["object"].visible
+            return
+        if action == "sim:log_decision":
+            self.log_windows["decision"].visible = not self.log_windows["decision"].visible
             return
 
     def _leave_simulation(self) -> None:
@@ -2361,6 +2376,8 @@ class UniverseApp:
             return []
         if key == "world":
             return self.universe.logs_view(scope="world", limit=200)
+        if key == "decision":
+            return self.universe.logs_view(scope="decision", limit=200)
         if key == "bot":
             bot_id = self.sim_bot.bot_id if self.sim_bot is not None else ""
             return self.universe.bot_logs(bot_id, limit=200)

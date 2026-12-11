@@ -1144,6 +1144,20 @@ class Universe:
                 # [en] Social intents (greeting, food/knowledge exchange) are
                 #      carried out by the Universe against a neighbour.
                 self._apply_social_action(bot, str(action_kind))
+            decision = getattr(bot, "last_decision", None)
+            if decision is not None:
+                # [ru] Отдельный лог решений: чем (рефлекс/инстинкт/…) и по
+                #      какому правилу выбран действие.
+                # [en] A dedicated decision log: which level (reflex/instinct/…)
+                #      and rule picked the action.
+                self.log(
+                    "decision",
+                    self._bot_id(bot),
+                    "decide",
+                    action=action_kind,
+                    level=getattr(decision, "source_level", None),
+                    rule=getattr(decision, "rule_id", None),
+                )
             if was_alive and not self._bot_alive(bot):
                 self.log("bot", self._bot_id(bot), "died", step=self.step_index)
 
