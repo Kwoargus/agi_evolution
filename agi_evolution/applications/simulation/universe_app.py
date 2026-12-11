@@ -2442,10 +2442,16 @@ class UniverseApp:
                 (f"здоровье ≥ {threshold:g}: {lowest:.0f}", bool(healths) and lowest >= threshold)
             )
         if criteria.get("escape_predator"):
-            struck = bool(metrics.get("predator_struck"))
+            adjacent = bool(metrics.get("predator_adjacent"))
             alive = int(metrics.get("alive", 0))
-            status = "получен удар" if struck else ("цел" if alive else "гибель")
-            lines.append((f"от хищника: {status}", not struck and alive > 0))
+            gap = metrics.get("predator_distance")
+            if adjacent:
+                text = "от хищника: подпустил в соседнюю клетку"
+            elif gap is None:
+                text = "от хищника: нет"
+            else:
+                text = f"от хищника: {gap:.0f} кл."
+            lines.append((text, not adjacent and alive > 0))
         if criteria.get("min_explored_percent"):
             need = float(criteria["min_explored_percent"])
             got = float(metrics.get("explored_percent", 0.0))

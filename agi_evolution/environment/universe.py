@@ -56,11 +56,26 @@ class UniverseConfig:
     fire_decay: float = 0.0
     fire_damage: float = 8.0
     predator_damage: float = 10.0
-    predator_range: float = 12.0
+    # [ru] Дальность «зрения» хищника: он замечает бота только ближе этого
+    #      расстояния и теряет его из вида, когда бот дальше.
+    # [en] The predator's "sight" range: it notices the bot only within this
+    #      distance and loses it from sight when the bot is farther away.
+    predator_range: float = 5.0
     prey_flee_range: float = 3.0
     # [ru] Ловля добычи учитывает и диагональную соседнюю клетку (√2 ≈ 1.41).
     # [en] Prey catching also accepts the diagonal neighbour cell (√2 ≈ 1.41).
     prey_catch_range: float = 1.5
+    # [ru] Хищник считается «в соседней клетке» с ботом, если расстояние
+    #      не больше этого значения (учитывает диагональ √2 ≈ 1.41).
+    # [en] The predator counts as "in an adjacent cell" with the bot when the
+    #      distance is within this value (accounts for the diagonal √2 ≈ 1.41).
+    predator_adjacent_distance: float = 1.5
+    # [ru] Оставлено для совместимости со старыми сценариями/тестами; критерий
+    #      «убежать от хищника» больше не требует дистанции, а следит, чтобы
+    #      хищник не оказался в соседней клетке.
+    # [en] Kept for compatibility with old scenarios/tests; the "escape the
+    #      predator" criterion no longer needs distance, it watches that the
+    #      predator never reaches an adjacent cell.
     predator_escape_distance: float = 8.0
     log_limit: int = 2000
     log_steps: bool = False
@@ -76,6 +91,7 @@ class UniverseConfig:
         self.predator_range = max(0.0, float(self.predator_range))
         self.prey_flee_range = max(0.0, float(self.prey_flee_range))
         self.prey_catch_range = max(0.0, float(self.prey_catch_range))
+        self.predator_adjacent_distance = max(0.0, float(self.predator_adjacent_distance))
         self.predator_escape_distance = max(0.0, float(self.predator_escape_distance))
         self.log_limit = max(1, int(self.log_limit))
         if self.mode not in VALID_MODES:
@@ -156,6 +172,11 @@ class Universe:
         self._caught_prey_ids: set = set()
         self._visited_cells: set = set()
         self._predator_struck = False
+        # [ru] «Убежать от хищника»: защёлка взводится, если хищник хотя бы раз
+        #      оказался в соседней клетке с ботом (недопустимо).
+        # [en] "Escape the predator": latched when a predator ever ends up in a
+        #      cell adjacent to the bot (which is forbidden).
+        self._predator_adjacent = False
         # [ru] Достижение цели засчитывается один раз: если бот уже заходил
         #      в клетку цели, задача остаётся выполненной и после ухода.
         # [en] Reaching the goal is latched: once the bot has stepped into the
@@ -799,6 +820,7 @@ class Universe:
         self._caught_prey_ids.clear()
         self._visited_cells.clear()
         self._predator_struck = False
+        self._predator_adjacent = False
         self._goal_reached = False
 
     def _bot_state(self, bot: Any) -> Dict[str, Any]:
@@ -977,8 +999,17 @@ class Universe:
                 damage=amount,
             )
             return
+        # [ru] Хищник «видит» бота только ближе predator_range (по умолчанию
+        #      5 клеток) и преследует его. Дальше — «теряет из вида» и просто
+        #      бродит, не зная, куда ушёл бот.
+        # [en] The predator "sees" the bot only within predator_range (5 cells
+        #      by default) and chases it. Beyond that it "loses sight" and just
+        #      wanders without knowing where the bot went.
         if gap <= self.config.predator_range:
             self._move_object_toward(obj, self._bot_x(bot), self._bot_z(bot))
+            return
+        if self.rng.random() < 0.25:
+            self._wander(obj)
 
     def _update_prey(self, obj: UniverseObject) -> None:
         bot = self._nearest_bot(obj)
@@ -1032,6 +1063,30 @@ class Universe:
                         bot_id=self._bot_id(bot),
                         step=self.step_index,
                     )
+                    break
+        # [ru] «Убежать от хищника»: недопустимо, чтобы хищник оказался в
+        #      соседней клетке с ботом. Защёлкиваем нарушение один раз.
+        # [en] "Escape the predator": a predator must never end up in a cell
+        #      adjacent to the bot. Latch the violation once.
+        if not self._predator_adjacent:
+            for obj in self.objects:
+                if not obj.active or obj.kind != "predator":
+                    continue
+                for bot in self.bots:
+                    if not self._bot_alive(bot):
+                        continue
+                    if distance(obj, bot) <= self.config.predator_adjacent_distance:
+                        self._predator_adjacent = True
+                        self.log(
+                            "world",
+                            "universe",
+                            "predator_adjacent",
+                            bot_id=self._bot_id(bot),
+                            predator_id=obj.object_id,
+                            step=self.step_index,
+                        )
+                        break
+                if self._predator_adjacent:
                     break
 
     def _catch_prey(self, bot: Any, obj: UniverseObject) -> None:
@@ -1280,18 +1335,14 @@ class Universe:
                 and any(self._bot_alive(bot) for bot in self.bots)
             )
         if criteria.get("escape_predator"):
-            predators = [obj for obj in self.objects if obj.active and obj.kind == "predator"]
-            safe = all(
-                distance(bot, obj) >= self.config.predator_escape_distance
-                for bot in self.bots
-                if self._bot_alive(bot)
-                for obj in predators
-            )
+            # [ru] Задача выполнена, если на карте были хищники, бот жив и
+            #      хищник ни разу не оказался в соседней клетке с ботом.
+            # [en] The task is done when the map had predators, the bot is
+            #      alive and no predator ever came into a cell adjacent to it.
             checks.append(
                 self._initial_counts.get("predator", 0) > 0
-                and not self._predator_struck
+                and not self._predator_adjacent
                 and any(self._bot_alive(bot) for bot in self.bots)
-                and safe
             )
         if "min_explored_percent" in criteria:
             checks.append(
@@ -1510,6 +1561,12 @@ class Universe:
                 )
                 for bot in alive
             )
+        predators = [obj for obj in active_objects if obj.kind == "predator"]
+        predator_distance = None
+        if predators and alive:
+            predator_distance = min(
+                distance(bot, obj) for bot in alive for obj in predators
+            )
         return {
             "scenario": self.config.scenario,
             "mode": self.config.mode,
@@ -1544,6 +1601,8 @@ class Universe:
             "prey_caught": len(self._caught_prey_ids),
             "explored_percent": round(self._explored_percent(), 1),
             "predator_struck": self._predator_struck,
+            "predator_adjacent": self._predator_adjacent,
+            "predator_distance": predator_distance,
             "goal": list(self.goal) if self.goal is not None else None,
             "goal_distance": goal_distance,
             "goal_reached": self._goal_reached,

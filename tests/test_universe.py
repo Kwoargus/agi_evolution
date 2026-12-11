@@ -811,12 +811,15 @@ class UniverseTaskCriteriaTests(unittest.TestCase):
         self.assertLess(bot.health, 80.0)
 
     def test_escape_predator_criterion(self):
+        # [ru] Хищник далеко (вне 5 клеток) и не подходит вплотную — задача
+        #      «убежать от хищника» выполнена.
+        # [en] The predator is far (beyond 5 cells) and never gets adjacent —
+        #      the "escape the predator" task is done.
         universe = Universe(
             UniverseConfig(
                 seed=1,
                 max_steps=6,
                 predator_damage=10.0,
-                predator_escape_distance=3.0,
                 success_criteria={"escape_predator": True, "survive_steps": 3},
             )
         )
@@ -827,9 +830,13 @@ class UniverseTaskCriteriaTests(unittest.TestCase):
         result = universe.execute("run", steps=6)
         self.assertEqual(result["finish_reason"], "criteria_met")
         self.assertTrue(result["success"])
-        self.assertFalse(universe.metrics()["predator_struck"])
+        self.assertFalse(universe.metrics()["predator_adjacent"])
         self.assertEqual(universe.metrics()["initial_predators"], 1)
 
+        # [ru] Хищник успел встать в соседнюю клетку — задача провалена
+        #      (нарушение защёлкивается на весь прогон).
+        # [en] The predator managed to reach an adjacent cell — the task fails
+        #      (the violation is latched for the whole run).
         close = Universe(
             UniverseConfig(
                 seed=1,
@@ -840,10 +847,45 @@ class UniverseTaskCriteriaTests(unittest.TestCase):
         )
         bot = DummyBot(health=100.0)
         close.add_bot(bot, x=0, z=0)
-        close.add_predator(0, 5)
+        close.add_predator(0, 2)
         close.execute("start")
         result = close.execute("run", steps=6)
         self.assertFalse(result["success"])
+        self.assertTrue(close.metrics()["predator_adjacent"])
+
+    def test_predator_detects_bot_only_within_sight_range(self):
+        class _NoWanderRng:
+            """[ru] Отключает случайное блуждание: random() всегда велик."""
+            """[en] Disables random wandering: random() is always large."""
+
+            def random(self) -> float:
+                return 0.99
+
+            def shuffle(self, seq) -> None:
+                return None
+
+            def choice(self, seq):
+                return seq[0]
+
+        # [ru] В пределах 5 клеток хищник идёт к боту.
+        # [en] Within 5 cells the predator moves towards the bot.
+        near = Universe(UniverseConfig(seed=1, max_steps=10))
+        near.rng = _NoWanderRng()
+        near.add_bot(DummyBot(health=100.0), x=0, z=0)
+        p_near = near.add_predator(0, 4)
+        near.execute("start")
+        near.execute("step")
+        self.assertEqual((p_near.x, p_near.z), (0.0, 3.0))
+
+        # [ru] Дальше 5 клеток хищник «не видит» бота и не преследует его.
+        # [en] Beyond 5 cells the predator "sees" nothing and does not chase.
+        far = Universe(UniverseConfig(seed=1, max_steps=10))
+        far.rng = _NoWanderRng()
+        far.add_bot(DummyBot(health=100.0), x=0, z=0)
+        p_far = far.add_predator(0, 6)
+        far.execute("start")
+        far.execute("step")
+        self.assertEqual((p_far.x, p_far.z), (0.0, 6.0))
 
     def test_min_explored_percent_criterion(self):
         path = [(1, 0), (2, 0), (2, 1), (2, 2), (1, 2)]
