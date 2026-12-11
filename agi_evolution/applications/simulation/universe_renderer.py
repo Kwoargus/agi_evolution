@@ -33,6 +33,7 @@ OBJECT_COLORS: Dict[str, Tuple[int, int, int]] = {
     "fire": (239, 105, 42),
     "prey": (120, 198, 214),
     "predator": (206, 63, 70),
+    "shelter": (176, 108, 74),
 }
 
 OBJECT_GLYPHS: Dict[str, str] = {
@@ -40,6 +41,7 @@ OBJECT_GLYPHS: Dict[str, str] = {
     "fire": "О",
     "prey": "Д",
     "predator": "Х",
+    "shelter": "У",
 }
 
 BACKGROUND = (18, 22, 27)
@@ -54,6 +56,36 @@ SELECTION = (255, 255, 255)
 
 def _shade(color: Tuple[int, int, int], factor: float) -> Tuple[int, int, int]:
     return tuple(max(0, min(255, int(channel * factor))) for channel in color)
+
+
+def draw_bricks(
+    surface: pygame.Surface,
+    cx: int,
+    cy: int,
+    size: int,
+    color: Tuple[int, int, int] = (176, 108, 74),
+    mortar: Tuple[int, int, int] = (58, 44, 38),
+) -> None:
+    """[ru] Пиктограмма кирпичной кладки для укрытия (квадрат со швами).
+    [en] Brickwork pictogram for the shelter (a square with mortar joints)."""
+    size = max(6, int(size))
+    half = size // 2
+    rect = pygame.Rect(int(cx) - half, int(cy) - half, size, size)
+    pygame.draw.rect(surface, color, rect)
+    rows = 3
+    row_h = max(2, size // rows)
+    for row in range(1, rows):
+        y = rect.y + row * row_h
+        pygame.draw.line(surface, mortar, (rect.x, y), (rect.right - 1, y), 1)
+    for row in range(rows):
+        y0 = rect.y + row * row_h
+        y1 = min(rect.bottom - 1, y0 + row_h)
+        offset = 0 if row % 2 == 0 else row_h // 2
+        x = rect.x + row_h + offset
+        while x < rect.right - 1:
+            pygame.draw.line(surface, mortar, (x, y0), (x, y1), 1)
+            x += row_h
+    pygame.draw.rect(surface, _shade(color, 0.55), rect, 1)
 
 
 def terrain_color(terrain: str, elevation: float = 0.0) -> Tuple[int, int, int]:
@@ -297,6 +329,10 @@ class UniverseRenderer:
                 (int(sx - radius), int(sy - radius * 0.8)),
                 max(2, radius // 3),
             )
+        elif kind == "shelter":
+            # [ru] Укрытие/жилище: пиктограмма кирпичной кладки.
+            # [en] Shelter/home: a brickwork pictogram.
+            draw_bricks(surface, int(sx), int(sy), max(8, radius * 2))
         else:
             pygame.draw.circle(surface, color, (int(sx), int(sy)), radius)
             pygame.draw.circle(
@@ -535,7 +571,12 @@ class UniverseRenderer:
             kind = str(obj.get("kind", "food"))
             color = OBJECT_COLORS.get(kind, (200, 200, 200))
             radius = max(3, int(cell * 0.32))
-            pygame.draw.circle(surface, color, rect.center, radius)
+            if kind == "shelter":
+                # [ru] Укрытие рисуем кирпичной кладкой (как на сцене).
+                # [en] The shelter is drawn as brickwork (as on the scene).
+                draw_bricks(surface, rect.centerx, rect.centery, max(6, int(cell * 0.66)))
+            else:
+                pygame.draw.circle(surface, color, rect.center, radius)
             if cell >= 18:
                 glyph = self.font_tiny.render(OBJECT_GLYPHS.get(kind, "?"), True, (20, 24, 28))
                 surface.blit(
