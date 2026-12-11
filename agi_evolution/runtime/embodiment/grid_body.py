@@ -20,6 +20,7 @@ import random
 from typing import Any, Dict, List, Optional, Tuple
 
 from agi_evolution.domain.values.action import EffectorCommand, Perception
+from agi_evolution.cognition.memory.map_memory import MapMemory
 
 DIRECTIONS: Tuple[Tuple[int, int], ...] = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
@@ -93,6 +94,9 @@ class GridBody:
         # [ru] Роль тела: player или kin. Влияет на доступ в укрытие.
         # [en] Body role: player or kin. Affects shelter access.
         self.role: str = "player"
+        # [ru] Память карты: известные клетки, ландшафт, объекты, встречи с хищником.
+        # [en] Map memory: known cells, terrain, objects, predator sightings.
+        self.map_memory: MapMemory = MapMemory()
         # [ru] perception_range оставлен для совместимости: если vision_range
         #      не задан явно, он становится полем зрения.
         # [en] perception_range is kept for compatibility: when vision_range is
@@ -560,6 +564,26 @@ class GridBody:
                 "goal": getattr(world, "goal", None),
             },
         })
+        # [ru] Обновляем память карты: посещённая клетка и объекты в поле зрения.
+        # [en] Update map memory: the visited cell and objects within vision.
+        if self.map_memory is not None:
+            self.map_memory.update_from_world(
+                world,
+                self.x,
+                self.z,
+                self.vision_range,
+                step=int(getattr(world, "step_index", 0) or 0),
+            )
+            summary = self.map_memory.summary()
+            perception["known_cells"] = float(summary["known_cells"])
+            perception["known_visited_cells"] = float(summary["visited_cells"])
+            perception["known_predator_cells"] = float(summary["known_predator_cells"])
+            context = perception.get("context")
+            if isinstance(context, dict):
+                context["nearest_known_food"] = self.map_memory.nearest("food", self.x, self.z)
+                context["nearest_known_shelter"] = self.map_memory.nearest(
+                    "shelter", self.x, self.z
+                )
         self._merge_external_signals(perception)
         return perception
 
@@ -1343,6 +1367,7 @@ class GridBody:
             "touch_range": self.touch_range,
             "smell_range": self.smell_range,
             "external_signals": dict(self.external_signals),
+            "map_memory": self.map_memory.to_dict(),
         }
 
     def reset(self, x: float = 0.0, z: float = 0.0, heading: int = 0, *, reset_counters: bool = False) -> None:
@@ -1367,6 +1392,9 @@ class GridBody:
             self.meat = 0
             self.food_eaten = 0
             self.caught_prey_ids = []
+            # [ru] Новый прогон — чистая карта памяти.
+            # [en] A new run starts with a clean map memory.
+            self.map_memory = MapMemory()
 
     def clone(self, *, fresh: bool = True) -> "GridBody":
         clone = GridBody(
@@ -1392,4 +1420,7 @@ class GridBody:
             clone.meat = self.meat
             clone.food_eaten = self.food_eaten
             clone.caught_prey_ids = list(self.caught_prey_ids)
+            # [ru] Копируем карту памяти (независимо от оригинала).
+            # [en] Copy the map memory (independent of the original).
+            clone.map_memory = MapMemory.from_dict(self.map_memory.to_dict())
         return clone

@@ -90,6 +90,9 @@ class BotStoreTests(unittest.TestCase):
             bot.body.food_reserve = 2
             bot.body.food_collected = 3
             bot.step_index = 9
+            bot.body.map_memory.mark_visited(1, 2, 5)
+            bot.body.map_memory.set_terrain(1, 2, "water", 5)
+            bot.body.map_memory.record_object(1, 2, "food", 5)
             store.save(bot)
 
             summaries = store.list()
@@ -102,6 +105,9 @@ class BotStoreTests(unittest.TestCase):
             self.assertEqual(loaded.food_reserve, 2)
             self.assertEqual(loaded.body.food_collected, 3)
             self.assertEqual(loaded.step_index, 9)
+            self.assertEqual(loaded.body.map_memory.known_cells(), 1)
+            self.assertEqual(loaded.body.map_memory.nearest("food", 0, 0)[:2], (1, 2))
+            self.assertEqual(loaded.body.map_memory.cells[(1, 2)].terrain, "water")
 
 
 class ScenarioRuntimeTests(unittest.TestCase):

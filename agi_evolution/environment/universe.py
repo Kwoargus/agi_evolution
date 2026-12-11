@@ -348,32 +348,26 @@ class Universe:
 
     def add_kin(
         self,
-        x: float,
-        z: float,
+        bot: Any,
         *,
-        genome: Any = None,
+        x: Optional[float] = None,
+        z: Optional[float] = None,
         heading: Optional[int] = None,
-        bot: Any = None,
-        **kwargs: Any,
     ) -> Any:
-        """[ru] Добавить соплеменника: полноценный бот с ослабленным геномом
-        и ролью "kin".
-        [en] Add a kinsman: a full bot with a weakened genome and role "kin"."""
+        """[ru] Добавить соплеменника: переданный бот с ролью "kin".
+        Создание бота — забота вызывающего слоя (Bot.spawn_kin)."""
+        """[en] Add a kinsman: the given bot with role "kin". Bot creation is
+        the caller's job (Bot.spawn_kin)."""
         if bot is None:
-            from agi_evolution.domain.entities.genome import BotGenome
-            from agi_evolution.runtime.agent import Bot
-
-            genome = genome or BotGenome.default().weakened()
-            bot = Bot.spawn(genome, role="kin")
-        else:
-            try:
-                setattr(bot, "role", "kin")
-                body = getattr(bot, "body", None)
-                if body is not None:
-                    setattr(body, "role", "kin")
-            except Exception:  # pragma: no cover - defensive
-                pass
-        self.add_bot(bot, x=x, z=z, heading=heading, **kwargs)
+            raise ValueError("add_kin requires a bot instance; use Bot.spawn_kin()")
+        try:
+            setattr(bot, "role", "kin")
+            body = getattr(bot, "body", None)
+            if body is not None:
+                setattr(body, "role", "kin")
+        except Exception:  # pragma: no cover - defensive
+            pass
+        self.add_bot(bot, x=x, z=z, heading=heading)
         return bot
 
     def emit_sound(

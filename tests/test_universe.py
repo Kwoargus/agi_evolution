@@ -1129,7 +1129,7 @@ class ShelterAndKinTests(unittest.TestCase):
         )
         player = Bot(BotGenome.default(), GridBody(0, 0, seed=1))
         universe.add_bot(player, x=0, z=0)
-        kin = universe.add_kin(3, 3)
+        kin = universe.add_kin(Bot.spawn_kin(), x=3, z=3)
 
         self.assertEqual(kin.role, "kin")
         self.assertEqual(universe._bot_role(kin), "kin")
@@ -1143,6 +1143,22 @@ class ShelterAndKinTests(unittest.TestCase):
         kin.body.alive = False
         self.assertTrue(universe._criteria_met({"min_alive": 1}))
         self.assertFalse(universe._criteria_met({"min_alive": 2}))
+
+
+class MapMemoryTests(unittest.TestCase):
+    def test_body_records_map_memory_and_exposes_known_cells(self):
+        universe = Universe(UniverseConfig(seed=1, width=10, height=10))
+        bot = Bot(BotGenome.default(), GridBody(0, 0, heading=0, seed=1))
+        universe.add_bot(bot, x=0, z=0)
+        universe.add_food(0, 2)
+        universe.add_predator(2, 0)
+
+        universe.execute("start")
+        universe.execute("step")
+
+        self.assertGreaterEqual(bot.last_perception.get("known_cells", 0.0), 2.0)
+        self.assertEqual(bot.body.map_memory.nearest("food", 0, 0)[:2], (0, 2))
+        self.assertEqual(len(bot.body.map_memory.known_predators()), 1)
 
 
 if __name__ == "__main__":

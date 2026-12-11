@@ -21,6 +21,7 @@ from agi_evolution.cognition import (
     ThinkingSkill,
 )
 from agi_evolution.cognition.base import Skill
+from agi_evolution.cognition.memory import MapMemory, MemoryKnowledgeProvider
 from agi_evolution.domain.entities.genome import BotGenome
 from agi_evolution.domain.entities.identity import generate_identity
 from agi_evolution.domain.values.action import Action, Decision, Perception, Proposal
@@ -924,6 +925,55 @@ class EatingTests(unittest.TestCase):
         self.assertEqual(perception["hunger"], 0.0)
         decision = bot.mind.decide(perception, bot=bot)
         self.assertNotEqual(decision.action.kind, "eat")
+
+
+class MemoryTests(unittest.TestCase):
+    def test_map_memory_records_terrain_objects_and_predators(self):
+        memory = MapMemory()
+        memory.mark_visited(0, 0, 1)
+        memory.set_terrain(0, 0, "grass", 1)
+        memory.record_object(0, 2, "food", 1)
+        memory.record_object(2, 0, "predator", 1)
+
+        self.assertEqual(memory.known_cells(), 3)
+        self.assertTrue(memory.cells[(0, 0)].visited)
+        self.assertEqual(memory.cells[(0, 0)].terrain, "grass")
+        self.assertEqual(memory.nearest("food", 0, 0)[:2], (0, 2))
+        self.assertEqual(memory.known_predators(), [(2, 0, 1)])
+        self.assertIn((0, 0), memory.frontier())
+
+    def test_map_memory_merge_and_diff(self):
+        a = MapMemory()
+        a.mark_visited(0, 0, 1)
+        b = MapMemory()
+        b.mark_visited(1, 1, 2)
+        b.set_terrain(1, 1, "water", 2)
+
+        self.assertEqual(a.diff(b).known_cells(), 1)
+        self.assertEqual(a.merge(b), 1)
+        self.assertEqual(a.known_cells(), 2)
+        self.assertEqual(a.cells[(1, 1)].terrain, "water")
+
+        # [ru] Сериализация/десериализация сохраняет клетки.
+        # [en] Serialize/deserialize keeps the cells.
+        restored = MapMemory.from_dict(a.to_dict())
+        self.assertEqual(restored.known_cells(), 2)
+        self.assertEqual(restored.cells[(1, 1)].terrain, "water")
+
+    def test_memory_knowledge_provider_predicts_approach(self):
+        memory = MapMemory()
+        memory.record_object(0, 2, "food", 1)
+        provider = MemoryKnowledgeProvider(memory)
+        perception = Perception({"position": (0, 0)})
+
+        candidates = provider.retrieve("найти еду", perception, limit=3)
+        self.assertTrue(candidates)
+        analogies = provider.analogize("найти еду", candidates, limit=2)
+        action = provider.predict("найти еду", analogies, perception)
+
+        self.assertIsNotNone(action)
+        self.assertEqual(action.kind, "approach")
+        self.assertEqual(action.target, (0.0, 2.0))
 
 
 if __name__ == "__main__":

@@ -137,6 +137,9 @@ class BotStore:
         body.fruits = int(body_state.get("fruits", 0) or 0)
         body.meat = int(body_state.get("meat", 0) or 0)
         body.food_eaten = int(body_state.get("food_eaten", 0) or 0)
+        from agi_evolution.cognition.memory.map_memory import MapMemory
+
+        body.map_memory = MapMemory.from_dict(body_state.get("map_memory") or {})
         bot = Bot(genome, body, identity=identity, role=str(data.get("role", "player") or "player"))
         bot.step_index = int(data.get("step_index", 0) or 0)
         for snapshot in data.get("skills") or []:

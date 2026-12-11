@@ -101,6 +101,12 @@ class Bot:
             role=role,
         )
 
+    @classmethod
+    def spawn_kin(cls, *, seed: Optional[Any] = None) -> "Bot":
+        """[ru] Соплеменник: бот с ослабленным геномом и ролью "kin"."""
+        """[en] Kinsman: a bot with a weakened genome and role "kin"."""
+        return cls.spawn(BotGenome.weakened(), role="kin", seed=seed)
+
     def _apply_body_traits(self) -> None:
         """[ru] Перенести наследуемые сенсорные поля и походку в тело."""
         """[en] Copy inherited sensory fields and gait into the body."""
