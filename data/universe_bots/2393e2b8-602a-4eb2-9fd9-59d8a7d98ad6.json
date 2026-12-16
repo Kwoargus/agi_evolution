@@ -1,0 +1,965 @@
+{
+  "identity": {
+    "bot_id": "2393e2b8-602a-4eb2-9fd9-59d8a7d98ad6",
+    "full_name": "Богданов Александр Дмитриевич",
+    "gender": "male",
+    "generation": 0,
+    "parent_a": null,
+    "parent_b": null,
+    "genome_id": "0e29e456-27ad-4c32-86c9-28ea1f6a5f76",
+    "created_at": "2026-12-11T16:00:28.878996+00:00"
+  },
+  "genome": {
+    "schema_version": 2,
+    "genome_id": "0e29e456-27ad-4c32-86c9-28ea1f6a5f76",
+    "params": {
+      "max_hp": 100,
+      "health": 100,
+      "strength": 1.0,
+      "speed": 1.0,
+      "step_size": 1.0,
+      "run_step_size": 2.0,
+      "move_mode": "walk",
+      "intellectual_level": 1.0,
+      "perception_range": 5.0,
+      "vision_range": 5.0,
+      "hearing_range": 3.0,
+      "touch_range": 1.0,
+      "smell_range": 1.5,
+      "thinking_threshold": 0.55,
+      "exploration_bias": 0.5,
+      "curiosity": 0.5,
+      "caution": 0.5,
+      "empathy": 0.5,
+      "aggression": 0.2,
+      "emotional_sensitivity": 1.0,
+      "move_delay": 10,
+      "max_steps": 2000,
+      "reflex_thresholds": {},
+      "reflex_priorities": {
+        "grab": 1.0,
+        "move_on": 0.8,
+        "avoid": 0.6
+      },
+      "instinct_priorities": {
+        "run_away": 1.0
+      }
+    },
+    "reflex_rules": [
+      {
+        "id": "rf-food-smell",
+        "sense_type": "smell",
+        "signal_type": "food_smell",
+        "signal_threshold": 0.35,
+        "threshold": 0.35,
+        "action": "grab",
+        "priority": 1.0,
+        "params": {}
+      },
+      {
+        "id": "rf-prey-chase",
+        "sense_type": "vision",
+        "signal_type": "prey_vision",
+        "signal_threshold": 0.3,
+        "threshold": 0.3,
+        "action": "chase",
+        "priority": 1.3,
+        "params": {},
+        "target_key": "prey_position"
+      },
+      {
+        "id": "rf-prey-grab",
+        "sense_type": "touch",
+        "signal_type": "prey_adjacent",
+        "signal_threshold": 0.3,
+        "threshold": 0.3,
+        "action": "grab",
+        "priority": 1.45,
+        "params": {},
+        "target_key": "prey_position"
+      },
+      {
+        "id": "rf-goal-approach",
+        "sense_type": "vision",
+        "signal_type": "goal_priority",
+        "signal_threshold": 0.3,
+        "threshold": 0.3,
+        "action": "approach",
+        "priority": 1.9,
+        "params": {},
+        "target_key": "goal_position"
+      },
+      {
+        "id": "rf-loud-sound",
+        "sense_type": "hearing",
+        "signal_type": "loud_sound",
+        "signal_threshold": 0.35,
+        "threshold": 0.35,
+        "action": "flee",
+        "priority": 1.7,
+        "params": {}
+      },
+      {
+        "id": "rf-touch-hit",
+        "sense_type": "touch",
+        "signal_type": "touch_hit",
+        "signal_threshold": 0.3,
+        "threshold": 0.3,
+        "action": "retreat",
+        "priority": 1.6,
+        "params": {}
+      },
+      {
+        "id": "rf-touch-heat",
+        "sense_type": "touch",
+        "signal_type": "touch_heat",
+        "signal_threshold": 0.3,
+        "threshold": 0.3,
+        "action": "retreat",
+        "priority": 1.5,
+        "params": {}
+      },
+      {
+        "id": "rf-predator-vision",
+        "sense_type": "vision",
+        "signal_type": "predator_vision",
+        "signal_threshold": 0.3,
+        "threshold": 0.3,
+        "action": "flee",
+        "priority": 2.0,
+        "params": {}
+      },
+      {
+        "id": "rf-eat",
+        "sense_type": "touch",
+        "signal_type": "hunger",
+        "signal_threshold": 0.0,
+        "threshold": 0.0,
+        "action": "eat",
+        "priority": 1.35,
+        "params": {}
+      },
+      {
+        "id": "rf-fire-avoid",
+        "sense_type": "vision",
+        "signal_type": "fire_danger",
+        "signal_threshold": 0.4,
+        "threshold": 0.4,
+        "action": "retreat",
+        "priority": 1.55,
+        "params": {},
+        "target_key": "nearest_fire_position"
+      }
+    ],
+    "instinct_patterns": [
+      {
+        "id": "in-predator-low-health",
+        "signals": {
+          "predator_smell": 0.8,
+          "health_ratio": 0.3
+        },
+        "tolerance": 0.3,
+        "min_score": 0.3,
+        "action": "run_away",
+        "priority": 1.5
+      },
+      {
+        "id": "in-food-detected",
+        "signals": {
+          "food_detected": 1.0
+        },
+        "tolerance": 0.1,
+        "min_score": 0.3,
+        "action": "approach",
+        "priority": 0.8
+      },
+      {
+        "id": "in-fire-avoid",
+        "conditions": [
+          {
+            "signal": "burn_smell",
+            "op": ">",
+            "value": 0.3,
+            "weight": 1.0
+          },
+          {
+            "signal": "crackling",
+            "op": ">",
+            "value": 0.3,
+            "weight": 1.0
+          }
+        ],
+        "min_score": 1.0,
+        "action": "retreat",
+        "priority": 1.8,
+        "tolerance": 0.3
+      },
+      {
+        "id": "in-shelter-when-hurt",
+        "conditions": [
+          {
+            "signal": "health_ratio",
+            "op": "<",
+            "value": 0.5,
+            "weight": 1.0
+          }
+        ],
+        "min_score": 1.0,
+        "action": "approach",
+        "priority": 1.5,
+        "target_key": "nearest_known_shelter",
+        "tolerance": 0.3
+      },
+      {
+        "id": "in-explore",
+        "conditions": [
+          {
+            "signal": "health_ratio",
+            "op": ">",
+            "value": 0.6,
+            "weight": 1.0
+          },
+          {
+            "signal": "hunger",
+            "op": "<",
+            "value": 0.3,
+            "weight": 1.0
+          }
+        ],
+        "min_score": 1.0,
+        "action": "explore",
+        "priority": 0.6,
+        "tolerance": 0.3
+      },
+      {
+        "id": "in-shelter-from-predator",
+        "conditions": [
+          {
+            "signal": "predator_proximity",
+            "op": ">",
+            "value": 0.35,
+            "weight": 1.0
+          },
+          {
+            "signal": "shelter_available",
+            "op": ">",
+            "value": 0.5,
+            "weight": 1.0
+          },
+          {
+            "signal": "shelter_proximity",
+            "op": ">",
+            "value": 0.15,
+            "weight": 1.0
+          },
+          {
+            "signal": "in_shelter",
+            "op": "<=",
+            "value": 0.0,
+            "weight": 1.0
+          }
+        ],
+        "min_score": 1.0,
+        "action": "hide",
+        "target_key": "nearest_shelter_position",
+        "priority": 4.6,
+        "latency_ms": 0.25,
+        "tolerance": 0.3
+      }
+    ],
+    "skills": [
+      {
+        "skill_id": "sk-reflex-0e29e456",
+        "kind": "reflex",
+        "version": 1,
+        "enabled": true,
+        "architecture": {
+          "type": "rules"
+        },
+        "hyperparams": {
+          "min_priority": 0.05
+        },
+        "weights_ref": null,
+        "training": {
+          "generation": 0,
+          "fitness": null,
+          "examples": 0
+        },
+        "parent_ids": [],
+        "origin_bot_id": null
+      },
+      {
+        "skill_id": "sk-instinct-0e29e456",
+        "kind": "instinct",
+        "version": 1,
+        "enabled": true,
+        "architecture": {
+          "type": "similarity_rules"
+        },
+        "hyperparams": {
+          "min_score": 0.3,
+          "tolerance": 0.3
+        },
+        "weights_ref": null,
+        "training": {
+          "generation": 0,
+          "fitness": null,
+          "examples": 0
+        },
+        "parent_ids": [],
+        "origin_bot_id": null
+      },
+      {
+        "skill_id": "sk-emotion-0e29e456",
+        "kind": "emotion",
+        "version": 1,
+        "enabled": true,
+        "architecture": {
+          "type": "appraisal_rules"
+        },
+        "hyperparams": {
+          "expression_threshold": 0.55,
+          "sensitivity": 1.0
+        },
+        "weights_ref": null,
+        "training": {
+          "generation": 0,
+          "fitness": null,
+          "examples": 0
+        },
+        "parent_ids": [],
+        "origin_bot_id": null
+      },
+      {
+        "skill_id": "sk-thinking-0e29e456",
+        "kind": "thinking",
+        "version": 1,
+        "enabled": true,
+        "architecture": {
+          "type": "retrieval_analogy"
+        },
+        "hyperparams": {
+          "activation_threshold": 0.55,
+          "retrieval_limit": 5,
+          "analogy_limit": 3
+        },
+        "weights_ref": null,
+        "training": {
+          "generation": 0,
+          "fitness": null,
+          "examples": 0
+        },
+        "parent_ids": [],
+        "origin_bot_id": null
+      },
+      {
+        "skill_id": "sk-consciousness-0e29e456",
+        "kind": "consciousness",
+        "version": 1,
+        "enabled": true,
+        "architecture": {
+          "type": "rules_filter"
+        },
+        "hyperparams": {
+          "min_confidence": 0.05,
+          "max_risk": 0.95,
+          "max_proposals": 32,
+          "forbidden_action_kinds": [
+            "attack",
+            "kill",
+            "harm",
+            "steal"
+          ],
+          "harmful_action_kinds": [
+            "attack",
+            "kill",
+            "harm"
+          ],
+          "protected_target_types": [
+            "bot",
+            "agent",
+            "child"
+          ],
+          "forbidden_intents": [
+            "hate",
+            "humiliate",
+            "torture"
+          ]
+        },
+        "weights_ref": null,
+        "training": {
+          "generation": 0,
+          "fitness": null,
+          "examples": 0
+        },
+        "parent_ids": [],
+        "origin_bot_id": null
+      },
+      {
+        "skill_id": "sk-predictor-0e29e456",
+        "kind": "instinct",
+        "version": 1,
+        "enabled": true,
+        "architecture": {
+          "type": "predictor"
+        },
+        "hyperparams": {
+          "predictor_priority": 2.5
+        },
+        "weights_ref": null,
+        "training": {
+          "generation": 0,
+          "fitness": null,
+          "examples": 0
+        },
+        "parent_ids": [],
+        "origin_bot_id": null
+      }
+    ],
+    "predictor": {
+      "enabled": true,
+      "features": [
+        "health_ratio",
+        "hunger",
+        "threat",
+        "predator_vision",
+        "predator_smell",
+        "fire_temperature",
+        "touch_heat",
+        "burn_smell",
+        "crackling",
+        "loud_sound",
+        "food_detected",
+        "food_smell",
+        "prey_vision",
+        "prey_adjacent",
+        "in_shelter",
+        "kin_nearby",
+        "goal_priority",
+        "known_cells_norm",
+        "novelty",
+        "fire_danger",
+        "fire_nearby",
+        "shelter_available",
+        "shelter_proximity",
+        "predator_proximity"
+      ],
+      "actions": [
+        "flee",
+        "retreat",
+        "approach",
+        "grab",
+        "eat",
+        "hide",
+        "explore",
+        "share_food",
+        "share_knowledge",
+        "greet"
+      ],
+      "layers": [
+        24,
+        8,
+        6,
+        10
+      ],
+      "weights": [
+        [
+          [
+            0.14131627066411862,
+            0.08758326018442668,
+            -0.06534734171824633,
+            -0.506498781271304,
+            0.10555885267547024,
+            -0.1053178216491694,
+            -0.16836503129181846,
+            0.16878723017968247,
+            0.20920215554703528,
+            0.11736482035981556,
+            -0.37155602498570706,
+            -0.20566871004490825,
+            0.3351659158239303,
+            -0.3460373230565357,
+            -0.12553551806552593,
+            0.4545979070529793,
+            -0.2261066270760075,
+            -0.10952580932666771,
+            -0.0022430500060454973,
+            -0.3254136611128935,
+            0.1600916780191947,
+            -0.020629812549097015,
+            0.1213770861542257,
+            -0.2028299876650361
+          ],
+          [
+            -0.14104520561660022,
+            -0.31417524576561556,
+            -0.09712616981984858,
+            -0.15780132845626246,
+            -0.06787462038499989,
+            0.1621969762973421,
+            0.17782097683408246,
+            0.12193415988075876,
+            -0.06721814177837272,
+            0.1069455960161256,
+            -0.029914898698241987,
+            -0.36646421392933504,
+            0.004055498675835489,
+            0.18700019373007304,
+            0.11327647810711734,
+            0.3460418233302044,
+            0.28886214281275696,
+            0.03315289617930231,
+            0.01698874877046483,
+            -0.18909153456316155,
+            0.4393984660797078,
+            -0.09563704490470529,
+            0.0708789450101246,
+            -0.14483216227015316
+          ],
+          [
+            -0.09665301121294484,
+            0.05249130062417853,
+            0.18881916842007465,
+            -0.06571426918759568,
+            0.17724087789119283,
+            -0.5866968736795376,
+            0.5033855762075187,
+            0.18243795139796942,
+            -0.07271471270938469,
+            0.14740098112922442,
+            0.8475706163129679,
+            -0.12753113295037372,
+            -0.12458870351885921,
+            -0.34463974281195847,
+            -0.007213651146254052,
+            -0.05016536662912588,
+            -0.10104094973533277,
+            -0.05499450778987755,
+            -0.03338533203698485,
+            -0.008834416708167429,
+            -0.14327696121598238,
+            -0.13801276890038355,
+            -0.5588197936496831,
+            -0.08936387723197954
+          ],
+          [
+            0.09233354797148495,
+            -0.1448603515893297,
+            0.6665274476811012,
+            0.19493910373143405,
+            0.08855177142566187,
+            -0.13840084530746843,
+            0.21700833720138232,
+            -0.33115628748572457,
+            -0.19416642288689823,
+            0.1690445327590667,
+            0.08446580654713014,
+            0.010069913694741747,
+            -0.10982548841843802,
+            -0.08295669198425008,
+            -0.02913193297402822,
+            0.04660160597234539,
+            -0.06038811178546158,
+            0.1565437055060589,
+            0.05217305753924842,
+            -0.3352847481121983,
+            -0.15646283925669607,
+            -0.22979059988305717,
+            0.34803562853966485,
+            -0.03532732417252271
+          ],
+          [
+            -0.07991669992855474,
+            -0.06502565181408825,
+            -0.0663654687865099,
+            -0.11200538718174585,
+            -0.15945064549100957,
+            -0.13554055389035488,
+            0.6811525020223094,
+            -0.14352179503026163,
+            -0.05305046209157818,
+            0.1333420600177518,
+            -0.029096027774142857,
+            -0.10110783038584352,
+            -0.11173361782713556,
+            -0.3715668031596232,
+            0.08921204263979651,
+            -0.008095031897397926,
+            0.2376694911358472,
+            0.11116547847457997,
+            -0.013756367917467621,
+            -0.14349745790637192,
+            0.20065128931054715,
+            -0.09891676368120694,
+            0.11926065056355459,
+            0.1287513083576255
+          ],
+          [
+            -0.057394397721066526,
+            -0.20964677953947455,
+            -0.18308392633172216,
+            -0.09503724346053524,
+            0.21960582108778023,
+            0.13435618248785072,
+            -0.35378189217453015,
+            0.09200291380031483,
+            -0.16502599724933598,
+            -0.2524038037439824,
+            0.00988190308040754,
+            -0.03309833835405118,
+            0.06290288986376157,
+            0.18467733994873922,
+            0.18266462221382093,
+            -0.0048790274401931955,
+            0.06269598269019552,
+            0.11068209434952556,
+            0.017304365766126012,
+            -0.040185090540243565,
+            0.19483369492006578,
+            -0.028166459672914507,
+            0.07283792877533615,
+            -0.1489776668458587
+          ],
+          [
+            -0.04546481606267671,
+            -0.1815056250395279,
+            -0.12188070589870412,
+            -0.20406471253834083,
+            -0.14692736403733123,
+            -0.1548639059485628,
+            0.19438238826033186,
+            -0.16563180554561488,
+            -0.07938509352841541,
+            -0.031228896953795077,
+            0.0488447556298324,
+            0.1528930706050135,
+            0.1795955831254045,
+            0.009930850143178807,
+            -0.0829767974015295,
+            -0.020777527417414704,
+            -0.06119655090972218,
+            -0.03821438379828926,
+            -0.32773793963127906,
+            0.034302389625448945,
+            0.05999150855764522,
+            0.11649749559035791,
+            -0.32274867918652506,
+            -0.312800425594608
+          ],
+          [
+            0.0683560000138774,
+            0.06027220089833103,
+            0.04327341617147698,
+            0.01925605821170373,
+            -0.02756731908173679,
+            0.08126335908386048,
+            0.13764567322932322,
+            0.03711811280906643,
+            0.1886132869055359,
+            -0.44939642632962934,
+            -0.032283413246608855,
+            -0.09291062417238005,
+            -0.47017658465620127,
+            0.13038152341695602,
+            0.0201876989358237,
+            -0.05070780078445858,
+            -0.3032095930330728,
+            0.05201306430084826,
+            -0.5306929785476782,
+            0.016673720765579256,
+            0.1793611804889047,
+            -0.109514530344243,
+            0.09928351358704368,
+            -0.4361526212617063
+          ]
+        ],
+        [
+          [
+            0.4668981400985115,
+            0.5080200653320467,
+            -0.17673844510049866,
+            -0.05785322989196946,
+            0.028405377557336152,
+            0.2652519637380918,
+            0.16557765847183267,
+            0.07398598126602046
+          ],
+          [
+            0.3247572285485731,
+            0.003655763569429281,
+            0.037128484837238074,
+            -0.255989521030601,
+            -0.28259894631743665,
+            0.1474807958749228,
+            -0.06929223696714454,
+            0.06223046110189463
+          ],
+          [
+            -0.2089272774985047,
+            0.16548523835577078,
+            -0.21561977373083827,
+            0.3203595831457138,
+            0.04586041004101446,
+            0.05941569265734706,
+            -0.4904539643277166,
+            -0.1471189959543245
+          ],
+          [
+            0.06460200776455483,
+            0.006671929713866764,
+            0.3053920330899741,
+            -0.13814100369603252,
+            0.034741411177953374,
+            -0.3423870907510149,
+            0.3295096531777862,
+            0.28880529849416076
+          ],
+          [
+            -0.024447641953166573,
+            0.6271996746397718,
+            -0.22641360906161326,
+            0.012616394397459,
+            0.36883702010808883,
+            0.18909813722883984,
+            -0.23267167546580325,
+            0.2330953241822811
+          ],
+          [
+            -0.35249743788252236,
+            -0.25957609096464984,
+            -0.14329495476533832,
+            0.614286100509297,
+            0.2217664900674862,
+            -0.002240182081565012,
+            0.20701114031344192,
+            0.11961684062009079
+          ]
+        ],
+        [
+          [
+            -0.34803128058580973,
+            -0.16748986234512814,
+            -0.09786833480635776,
+            0.48748262199935666,
+            0.17868292193527718,
+            0.3045401261341983
+          ],
+          [
+            -0.4261112331388939,
+            -0.12169064252425904,
+            0.23610471689718815,
+            -1.0002684969184208,
+            -0.2578989939009415,
+            -0.12896632507746625
+          ],
+          [
+            -0.286658099982166,
+            -0.1796938208238002,
+            -0.24652917281402179,
+            0.31357952114328663,
+            0.1124622706483615,
+            0.21974449700440774
+          ],
+          [
+            -0.21207872591621166,
+            -0.3080099242800757,
+            0.26170468656568263,
+            0.11670641900592499,
+            0.3837422585587489,
+            0.33194342655327763
+          ],
+          [
+            0.04931156443234874,
+            0.044853778325637556,
+            -0.16685737045928084,
+            -0.2310634178681742,
+            0.014734090155002488,
+            -0.5214083904952537
+          ],
+          [
+            0.1868319578480873,
+            -0.00374581671844737,
+            0.1406590365750019,
+            -0.1911512081794004,
+            0.24009910505121657,
+            0.12666166381492677
+          ],
+          [
+            0.22536775511470622,
+            0.0323178886198256,
+            0.1457837516596679,
+            0.13344035950959898,
+            0.042137516610617876,
+            0.3696349844198097
+          ],
+          [
+            0.2739470187090666,
+            -0.23645724939077306,
+            0.14850458361738877,
+            -0.058979575320514455,
+            -0.28404313081754695,
+            -0.4789298274377036
+          ],
+          [
+            -0.11333917042161207,
+            0.14744575063176296,
+            0.3275541654954112,
+            0.10593328257397411,
+            0.32676284290761864,
+            -0.3088556931711005
+          ],
+          [
+            -0.23303074625120818,
+            0.5149374515400125,
+            -0.45415460071729497,
+            -0.1182677388677867,
+            0.21767834935839608,
+            -0.08970463097963662
+          ]
+        ]
+      ],
+      "biases": [
+        [
+          0.07474689659860564,
+          0.0551258610921333,
+          0.0719799278794509,
+          0.25433827680117416,
+          0.08454313526806564,
+          -0.22491569964467362,
+          -0.022983501098855226,
+          0.0605449147086078
+        ],
+        [
+          0.04272525777363692,
+          -0.08402937073951544,
+          -0.07368831173863835,
+          -0.001111912728207945,
+          0.033358362602024905,
+          -0.06408744785496422
+        ],
+        [
+          0.0956943603799448,
+          -0.29941186525511,
+          -0.027609159097908023,
+          -0.2784952653901878,
+          -0.05911048807036839,
+          -0.3613933904829662,
+          -0.06380359393976234,
+          -0.0843688447728551,
+          -0.15990139921522217,
+          0.15664753450893937
+        ]
+      ]
+    },
+    "lineage": {
+      "generation": 0,
+      "parents": [],
+      "origin_bot_id": null
+    },
+    "identity_ref": null,
+    "metadata": {}
+  },
+  "body": {
+    "x": 0.0,
+    "z": 0.0,
+    "heading": [
+      0,
+      1
+    ],
+    "angle": 90.0,
+    "health": 100.0,
+    "max_hp": 100,
+    "alive": true,
+    "food_reserve": 0,
+    "food_collected": 0,
+    "fruits": 0,
+    "meat": 0,
+    "food_eaten": 0,
+    "visited_count": 1,
+    "last_sound": null,
+    "move_mode": "walk",
+    "last_move_mode": "walk",
+    "step_size": 1.0,
+    "run_step_size": 2.0,
+    "vision_range": 5.0,
+    "hearing_range": 3.0,
+    "touch_range": 1.0,
+    "smell_range": 1.5,
+    "external_signals": {},
+    "map_memory": {
+      "step": 0,
+      "cells": []
+    }
+  },
+  "skills": [
+    {
+      "skill_id": "sk-reflex-0e29e456",
+      "kind": "reflex",
+      "version": 1,
+      "stats": {
+        "total": 0,
+        "success": 0,
+        "reward": 0.0,
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "skill_id": "sk-instinct-0e29e456",
+      "kind": "instinct",
+      "version": 1,
+      "stats": {
+        "total": 0,
+        "success": 0,
+        "reward": 0.0,
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "skill_id": "sk-emotion-0e29e456",
+      "kind": "emotion",
+      "version": 1,
+      "stats": {
+        "total": 0,
+        "success": 0,
+        "reward": 0.0,
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "skill_id": "sk-thinking-0e29e456",
+      "kind": "thinking",
+      "version": 1,
+      "stats": {
+        "total": 0,
+        "success": 0,
+        "reward": 0.0,
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "skill_id": "sk-consciousness-0e29e456",
+      "kind": "consciousness",
+      "version": 1,
+      "stats": {
+        "total": 0,
+        "success": 0,
+        "reward": 0.0,
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "skill_id": "sk-predictor-0e29e456",
+      "kind": "instinct",
+      "version": 1,
+      "stats": {
+        "total": 0,
+        "success": 0,
+        "reward": 0.0,
+        "latency_ms": 0.0
+      }
+    }
+  ],
+  "step_index": 0,
+  "role": "player",
+  "saved_at": "2026-12-16T13:50:57+00:00"
+}

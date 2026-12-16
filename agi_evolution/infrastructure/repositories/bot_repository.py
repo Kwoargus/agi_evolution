@@ -233,14 +233,15 @@ class PostgresBotRepository:
                 f"""
                 INSERT INTO {self.schema}.bot_genomes
                     (genome_id, schema_version, params, reflex_rules, instinct_patterns,
-                     skills, lineage, content_hash)
-                VALUES (%s::uuid, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s)
+                     skills, predictor, lineage, content_hash)
+                VALUES (%s::uuid, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s)
                 ON CONFLICT (genome_id) DO UPDATE SET
                     schema_version = EXCLUDED.schema_version,
                     params = EXCLUDED.params,
                     reflex_rules = EXCLUDED.reflex_rules,
                     instinct_patterns = EXCLUDED.instinct_patterns,
                     skills = EXCLUDED.skills,
+                    predictor = EXCLUDED.predictor,
                     lineage = EXCLUDED.lineage,
                     content_hash = EXCLUDED.content_hash
                 """,
@@ -251,6 +252,7 @@ class PostgresBotRepository:
                     Json(payload["reflex_rules"]),
                     Json(payload["instinct_patterns"]),
                     Json(payload["skills"]),
+                    Json(payload["predictor"]),
                     Json(payload["lineage"]),
                     genome.content_hash(),
                 ),
@@ -350,7 +352,7 @@ class PostgresBotRepository:
                 SELECT b.bot_id, b.full_name, b.genome_id, b.generation, b.parent_a, b.parent_b,
                        b.status, b.created_at,
                        g.schema_version, g.params, g.reflex_rules, g.instinct_patterns,
-                       g.skills, g.lineage, g.content_hash
+                       g.skills, g.predictor, g.lineage, g.content_hash
                 FROM {self.schema}.bots b
                 JOIN {self.schema}.bot_genomes g ON g.genome_id = b.genome_id
                 WHERE b.bot_id = %s
@@ -391,6 +393,7 @@ class PostgresBotRepository:
                 "reflex_rules": row["reflex_rules"],
                 "instinct_patterns": row["instinct_patterns"],
                 "skills": row["skills"],
+                "predictor": row["predictor"] or {},
                 "lineage": row["lineage"],
             },
             "skills": skills,

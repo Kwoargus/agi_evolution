@@ -37,12 +37,29 @@ class Appraisal:
 
 DEFAULT_APPRAISAL_RULES = [
     {
+        # [ru] Страх: хищник, угроза или огонь. Усиливает бегство и уход в
+        #      укрытие — спрятаться не хуже, чем убегать.
+        # [en] Fear: predator, danger or fire. Boosts fleeing and taking
+        #      shelter — hiding is as good as running.
         "emotion": "fear",
-        "keywords": ["хищник", "predator", "угроза", "опасность", "напал", "боль"],
+        "keywords": [
+            "хищник",
+            "predator",
+            "угроза",
+            "опасность",
+            "напал",
+            "боль",
+            "огонь",
+            "костёр",
+            "костер",
+            "fire",
+            "жар",
+            "ожог",
+        ],
         "intensity": 0.8,
         "valence": -0.8,
         "arousal": 0.9,
-        "boost": ["flee", "run_away", "avoid"],
+        "boost": ["flee", "run_away", "avoid", "hide"],
     },
     {
         "emotion": "empathy",

@@ -32,7 +32,7 @@ ACTION_KINDS = (
     "move_forward", "move_backward", "run_forward", "run_backward",
     "move_on", "turn_right", "turn_left",
     "turn_to", "avoid", "retreat", "grab", "eat", "release", "wait", "flee", "run_away",
-    "approach", "investigate", "explore", "vocalize", "share_food", "greet",
+    "approach", "investigate", "explore", "hide", "vocalize", "share_food", "greet",
     "share_knowledge", "think",
     "attack", "harm", "kill", "steal",
 )
@@ -99,15 +99,21 @@ def _default_reflex_rules() -> List[Dict[str, Any]]:
         },
         {
             # [ru] Добыча в поле зрения: погоня бегом на две клетки, пока
-            #      она не окажется в соседней клетке.
+            #      она не окажется в соседней клетке. Приоритет выше тяги к
+            #      блужданию: добыча убегает на клетку за шаг, и упускать её,
+            #      шагая к случайной свободной клетке, значит никогда не закрыть
+            #      задачу «добыть мясо».
             # [en] Prey in sight: run two cells after it until it is adjacent.
+            #      The priority sits above the pull to wander: prey gives ground
+            #      a cell per step, so chasing a random free cell instead means
+            #      the "catch prey" task is never closed.
             "id": "rf-prey-chase",
             "sense_type": "vision",
             "signal_type": "prey_vision",
             "signal_threshold": 0.3,
             "threshold": 0.3,
             "action": "chase",
-            "priority": 0.98,
+            "priority": 1.3,
             "params": {},
             "target_key": "prey_position",
         },
@@ -178,6 +184,27 @@ def _default_reflex_rules() -> List[Dict[str, Any]]:
             "action": "retreat",
             "priority": 1.5,
             "params": {},
+        },
+        {
+            # [ru] Костёр жжёт сам по себе: зона ожога = радиус костра плюс
+            #      половина клетки. Рефлекс отходит, как только тело подошло к
+            #      этой зоне, даже если костёр «нем» для органов чувств (нет
+            #      запаха гари и треска) — сигнал fire_danger строится по
+            #      видимому или запомненному картой положению огня.
+            # [en] A campfire burns by itself: the burn zone is the fire radius
+            #      plus half a cell. The reflex steps back as soon as the body
+            #      reaches that zone, even when the fire is mute to the senses
+            #      (no burning smell, no crackling) — fire_danger comes from the
+            #      visible or map-remembered position of the fire.
+            "id": "rf-fire-avoid",
+            "sense_type": "vision",
+            "signal_type": "fire_danger",
+            "signal_threshold": 0.4,
+            "threshold": 0.4,
+            "action": "retreat",
+            "priority": 1.55,
+            "params": {},
+            "target_key": "nearest_fire_position",
         },
         {
             # [ru] Хищник в поле зрения (до 5 клеток): бег на две клетки
@@ -258,6 +285,49 @@ def _default_instinct_patterns() -> List[Dict[str, Any]]:
             "action": "approach",
             "priority": 1.5,
             "target_key": "nearest_known_shelter",
+        },
+        {
+            # [ru] Комплекс «спрятаться»: хищник близко и есть известное жилище,
+            #      а сам бот ещё не спрятан → войти в укрытие. Приоритет выше
+            #      рефлекса бегства, а задержка меньше: укрытие надёжнее, чем
+            #      бегство по открытой местности (в укрытии хищник и огонь не
+            #      вредят). Важна близость, а не сам факт «вижу хищника»:
+            #      хищник всегда где-то на горизонте, и прятаться от далёкого
+            #      хищника значило бы сидеть в укрытии весь сценарий. Уже
+            #      спрятанный бот этот комплекс не вызывает — оставаться внутри
+            #      или выйти решает тело по дистанции угрозы.
+            # [en] Hide complex: a predator is close, a shelter is known and the
+            #      bot is not hidden yet → walk into the shelter. The priority is
+            #      above the flee reflex and the latency is smaller: sheltering
+            #      beats running over open ground (inside a shelter neither the
+            #      predator nor fire does harm). What matters is proximity, not
+            #      the bare fact "I see a predator": a predator is always somewhere
+            #      on the horizon, so hiding from a distant one would mean camping
+            #      in the shelter for the whole scenario. A bot that is already
+            #      hidden does not trigger this complex — staying inside or leaving
+            #      is decided by the body from the distance to the threat.
+            "id": "in-shelter-from-predator",
+            "conditions": [
+                {"signal": "predator_proximity", "op": ">", "value": 0.35, "weight": 1.0},
+                {"signal": "shelter_available", "op": ">", "value": 0.5, "weight": 1.0},
+                # [ru] Укрытие должно быть reachable: к нему бегут тем же шагом,
+                #      что и при бегстве. Жилище на другом конце карты означает,
+                #      что хищник настигнет тело всю дорогу — тогда право хода у
+                #      рефлекса бегства, который уводит от хищника немедленно.
+                #      0.15 — примерно восемь шагов бегом от текущей клетки.
+                # [en] The shelter must be reachable: it is run to at the same speed
+                #      as fleeing. A home on the other side of the map means the
+                #      predator catches the body all the way there, so the turn
+                #      belongs to the flee reflex that turns away at once. 0.15 is
+                #      about eight running steps from the current cell.
+                {"signal": "shelter_proximity", "op": ">", "value": 0.15, "weight": 1.0},
+                {"signal": "in_shelter", "op": "<=", "value": 0.0, "weight": 1.0},
+            ],
+            "min_score": 1.0,
+            "action": "hide",
+            "target_key": "nearest_shelter_position",
+            "priority": 4.6,
+            "latency_ms": 0.25,
         },
         {
             # [ru] Комплекс «исследование»: здоровье в норме и голода нет →
@@ -606,12 +676,16 @@ class BotGenome:
                     "goal_vision", "goal_adjacent", "goal_priority",
                     "fire_temperature", "novelty", "loud_sound", "touch_hit",
                     "touch_heat", "hunger",
+                    # [ru] Опасность ожога, видимый костёр, наличие укрытия.
+                    # [en] Burn danger, a visible campfire, a known shelter.
+                    "fire_danger", "fire_nearby", "shelter_available",
+                    "shelter_proximity", "predator_proximity",
                 )),
                 "signal_threshold": rng.uniform(0.1, 0.9),
                 "threshold": rng.uniform(0.1, 0.9),
                 "action": rng.choice((
                     "grab", "eat", "avoid", "retreat", "move_on", "investigate",
-                    "run_away", "flee", "run_forward", "chase", "approach",
+                    "run_away", "flee", "run_forward", "chase", "approach", "hide",
                 )),
                 "priority": rng.uniform(0.2, 1.5),
                 "params": {},
@@ -626,10 +700,17 @@ class BotGenome:
         if rng.random() < rate / 4.0:
             child.instinct_patterns.append({
                 "id": _new_id("in"),
-                "signals": {rng.choice(("predator_smell", "food_smell", "health_ratio", "novelty")): rng.uniform(0.2, 0.9)},
+                "signals": {
+                    rng.choice((
+                        "predator_smell", "food_smell", "health_ratio", "novelty",
+                        # [ru] Видимый хищник, укрытие, опасность ожога.
+                        # [en] A visible predator, a shelter, burn danger.
+                        "predator_vision", "shelter_available", "fire_danger",
+                    )): rng.uniform(0.2, 0.9)
+                },
                 "tolerance": rng.uniform(0.1, 0.4),
                 "min_score": 0.3,
-                "action": rng.choice(("run_away", "grab", "approach", "investigate", "share_food")),
+                "action": rng.choice(("run_away", "grab", "approach", "investigate", "share_food", "hide")),
                 "priority": rng.uniform(0.3, 1.5),
             })
 

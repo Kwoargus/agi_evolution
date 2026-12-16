@@ -11,6 +11,7 @@ the world it senses; the Mind and skills read aggregates from it.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -53,6 +54,16 @@ class CellRecord:
 class MapMemory:
     """[ru] Карта известных боту клеток и объектов."""
     """[en] Map of cells and objects known to the bot."""
+
+    # [ru] Виды, которые уходят с карты: еду и добычу бот хватает, добыча
+    #      убегает. Их память надо стирать, когда бот смотрит на клетку и
+    #      уже ничего там не видит, иначе он весь сценарий идёт к съеденному
+    #      яблоку и не доходит ни до цели, ни до живой добычи.
+    # [en] Kinds that leave the map: the bot grabs food and prey, and prey runs
+    #      away. Their memory must be erased when the bot looks at the cell and
+    #      finds nothing there, otherwise it spends the whole scenario walking to
+    #      an eaten apple and never reaches the goal or a living prey.
+    _CONSUMABLE_KINDS = ("food", "prey")
 
     def __init__(self) -> None:
         self.cells: Dict[Tuple[int, int], CellRecord] = {}
@@ -115,6 +126,7 @@ class MapMemory:
             except Exception:  # pragma: no cover - defensive
                 pass
         vision = max(0.0, float(vision_range))
+        observed: Dict[Tuple[int, int], Dict[str, int]] = {}
         for obj in list(getattr(world, "objects", []) or []):
             if not getattr(obj, "active", True):
                 continue
@@ -134,11 +146,83 @@ class MapMemory:
                     pass
             kind = str(getattr(obj, "kind", "object"))
             record.objects[kind] = int(record.objects.get(kind, 0)) + 1
-            if kind in ("food", "prey"):
+            if kind in self._CONSUMABLE_KINDS:
                 record.food_count += 1
             if kind == "predator":
                 record.predator_last_seen_step = step
             record.last_seen_step = step
+            observed.setdefault((cx, cz), {})
+            observed[(cx, cz)][kind] = observed[(cx, cz)].get(kind, 0) + 1
+        self._forget_taken(x, z, vision, observed)
+
+    def _forget_taken(
+        self,
+        x: float,
+        z: float,
+        vision: float,
+        observed: Dict[Tuple[int, int], Dict[str, int]],
+    ) -> None:
+        """
+        [ru] Что видно сейчас, то и помним. Клетки целиком внутри поля зрения
+             обзорщик осмотрел все: если еды там больше нет, память о ней надо
+             снять, иначе «иду к ближайшей известной еде» навсегда остаётся
+             ходьбой к пустой клетке. Клетки вне полного обзора не трогали: там
+             память — единственное, что бот знает.
+        [en] Memory matches what is seen. Cells wholly inside the field of view
+             have been looked through: if their food is gone the memory of it
+             must be lifted, otherwise "walk to the nearest known food" stays a
+             walk to an empty cell forever. Cells outside the full view are left
+             alone: there memory is all the bot knows.
+        """
+        # [ru] Клетка осмотрена целиком, когда её центр на одну клетку ближе
+        #      границы обзора: объект в ней не мог остаться незамеченным.
+        # [en] A cell is fully inspected when its centre sits one cell inside
+        #      the edge of the view: nothing in it could have escaped notice.
+        live = max(0.0, vision - 1.0)
+        for key, record in list(self.cells.items()):
+            if math.hypot(key[0] - float(x), key[1] - float(z)) > live:
+                continue
+            here = observed.get(key) or {}
+            for kind in self._CONSUMABLE_KINDS:
+                seen = int(here.get(kind, 0))
+                if int(record.objects.get(kind, 0)) <= 0:
+                    continue
+                if seen > 0:
+                    record.objects[kind] = seen
+                else:
+                    record.objects.pop(kind, None)
+            record.food_count = sum(
+                int(record.objects.get(kind, 0)) for kind in self._CONSUMABLE_KINDS
+            )
+
+    def consume(
+        self,
+        x: float,
+        z: float,
+        kind: str = "food",
+        count: int = 1,
+    ) -> int:
+        """
+        [ru] Объект забран из клетки: память обязана узнать об этом сразу,
+             не дожидаясь, пока бот снова посмотрит на это место.
+             Возвращает, сколько таких объектов там ещё осталось.
+        [en] An object was taken from the cell: memory must learn it at once,
+             without waiting for the bot to look at that place again.
+             Returns how many such objects are left there.
+        """
+        record = self.cells.get((int(round(x)), int(round(z))))
+        if record is None:
+            return 0
+        kind = str(kind)
+        remaining = int(record.objects.get(kind, 0)) - max(1, int(count))
+        if remaining > 0:
+            record.objects[kind] = remaining
+        else:
+            record.objects.pop(kind, None)
+        record.food_count = sum(
+            int(record.objects.get(other, 0)) for other in self._CONSUMABLE_KINDS
+        )
+        return max(0, remaining)
 
     # ------------------------------------------------------------------ merge
     def merge(self, other: "MapMemory") -> int:

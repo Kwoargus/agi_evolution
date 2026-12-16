@@ -366,12 +366,24 @@ class BodyExecutorTests(unittest.TestCase):
         self.assertEqual((body.x, body.z), (0.0, 1.0))
 
     def test_move_is_blocked_by_object(self):
-        world = TestWorld([WorldObject(0, 1, "food")])
+        world = TestWorld([WorldObject(0, 1, "rock")])
         body = GridBody(0, 0, heading=0)
         body.sense(world)
         result = Executor().execute(Decision(Action("move_forward")), None, body)
         self.assertFalse(result.success)
         self.assertEqual((body.x, body.z), (0.0, 0.0))
+
+    def test_food_on_the_path_is_picked_up_not_blocked(self):
+        """[ru] Еда на пути — не стена: тело подбирает её и идёт дальше."""
+        """[en] Food on the path is not a wall: the body grabs it and walks on."""
+        world = TestWorld([WorldObject(0, 1, "food")])
+        body = GridBody(0, 0, heading=0)
+        body.sense(world)
+        result = Executor().execute(Decision(Action("move_forward")), None, body)
+        self.assertTrue(result.success)
+        self.assertEqual((body.x, body.z), (0.0, 1.0))
+        self.assertEqual(result.effects.get("food_picked_up"), 1)
+        self.assertEqual(body.food_collected, 1)
 
     def test_flee_turns_away_and_moves(self):
         body = GridBody(0, 0, heading=0)

@@ -32,6 +32,7 @@ Details are provided in the [article](https://mtnip.elpub.ru/jour/article/view/3
 - ✅ Draft architecture (class diagram) developed.
 - 🚧 In progress: detailing module interfaces, selecting technologies (PyTorch, PostgreSQL).
 - 🔜 Upcoming tasks: creating a simulation environment and implementing a reflex module.
+- 📄 Notes on the current simulator and bot behaviour: [docs/SCENARIO7_SHELTER_NOTES.md](docs/SCENARIO7_SHELTER_NOTES.md).
 
 ## Roadmap
 - [ ] Designing module interfaces (UML).

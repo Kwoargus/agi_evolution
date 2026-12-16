@@ -91,19 +91,25 @@ class Proposal:
     confidence: float = 1.0
     latency_ms: float = 0.0
     risk: float = 0.0
+    penalty: float = 0.0
     rule_id: Optional[str] = None
     explanation: Dict[str, Any] = field(default_factory=dict)
 
     def score(self) -> float:
         """
-        [ru] Оценка предложения. Риск и задержка штрафуются.
-        [en] Proposal score. Risk and latency are penalized.
+        [ru] Оценка предложения. Риск и задержка штрафуются. Штраф penalty —
+             последствия недавних неудач этого же правила: правило, которое
+             только что не сработало, не может вечно перебивать остальные.
+        [en] Proposal score. Risk and latency are penalized. The penalty term
+             carries recent failures of the same rule, so a rule that just
+             failed cannot outvote the others forever.
         """
         priority = max(float(self.priority), 1e-6)
         confidence = max(float(self.confidence), 1e-6)
         risk = min(max(float(self.risk), 0.0), 1.0)
         latency = max(float(self.latency_ms), 0.1)
-        return priority * confidence * (1.0 - risk) / latency
+        penalty = max(float(self.penalty), 0.0)
+        return priority * confidence * (1.0 - risk) / latency / (1.0 + penalty)
 
     def copy_with(self, **changes: Any) -> "Proposal":
         data = {
@@ -114,6 +120,7 @@ class Proposal:
             "confidence": self.confidence,
             "latency_ms": self.latency_ms,
             "risk": self.risk,
+            "penalty": self.penalty,
             "rule_id": self.rule_id,
             "explanation": dict(self.explanation),
         }
@@ -129,6 +136,7 @@ class Proposal:
             "confidence": self.confidence,
             "latency_ms": self.latency_ms,
             "risk": self.risk,
+            "penalty": self.penalty,
             "rule_id": self.rule_id,
             "explanation": dict(self.explanation),
             "score": self.score(),

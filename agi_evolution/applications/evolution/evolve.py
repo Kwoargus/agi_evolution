@@ -18,7 +18,7 @@ import json
 import random
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from agi_evolution.domain.entities.genome import BotGenome
 from agi_evolution.domain.entities.predictor import Predictor, random_predictor
@@ -106,6 +106,54 @@ def evolve(
     return {"best": best, "best_fitness": best_fitness, "history": history}
 
 
+def _criteria_progress(metrics: Dict[str, Any], criteria: Dict[str, Any]) -> Tuple[int, int]:
+    """[ru] Сколько задач сценария уже выполнено: (выполнено, всего).
+    Это частичный кредит: он ведёт алгоритм к задачам сценария, а не только
+    к выживанию на месте.
+    [en] How many scenario tasks are already met: (met, total). This partial
+    credit steers the algorithm towards the scenario tasks instead of merely
+    surviving in place."""
+    if not criteria:
+        return (0, 0)
+    checks: List[bool] = []
+    # [ru] Те же правила, что и у Вселенной: задачи проверяются по игрокам,
+    #      соплеменник не помогает их закрыть.
+    # [en] The same rules as the Universe: tasks are judged on player bots, a
+    #      kinsman does not help to close them.
+    alive = int(metrics.get("player_alive", metrics.get("alive", 0)))
+    players = max(1, int(metrics.get("players", 0) or 1))
+    collected = int(metrics.get("player_food_collected", metrics.get("food_collected", 0)))
+    if criteria.get("collect_all_food"):
+        remaining = int(metrics.get("food", 0)) + int(metrics.get("prey", 0))
+        initial = int(metrics.get("initial_food", 0)) + int(metrics.get("initial_prey", 0))
+        checks.append(initial > 0 and remaining == 0)
+    if "min_food_collected" in criteria:
+        checks.append(collected >= int(criteria["min_food_collected"]))
+    if "min_prey_caught" in criteria:
+        checks.append(int(metrics.get("prey_caught", 0)) >= int(criteria["min_prey_caught"]))
+    if "min_alive" in criteria:
+        checks.append(alive >= int(criteria["min_alive"]))
+    if "min_health" in criteria:
+        total_health = float(
+            metrics.get("player_total_health", metrics.get("total_health", 0.0))
+        )
+        health = total_health / max(1, alive or players)
+        checks.append(alive > 0 and health >= float(criteria["min_health"]))
+    if "survive_steps" in criteria:
+        checks.append(int(metrics.get("step", 0)) >= int(criteria["survive_steps"]))
+    if "min_explored_percent" in criteria:
+        checks.append(float(metrics.get("explored_percent", 0.0)) >= float(criteria["min_explored_percent"]))
+    if criteria.get("reach_goal"):
+        checks.append(bool(metrics.get("goal_reached")))
+    if criteria.get("escape_predator"):
+        checks.append(
+            int(metrics.get("initial_predators", 0)) > 0
+            and not metrics.get("predator_adjacent")
+            and alive > 0
+        )
+    return (sum(1 for ok in checks if ok), len(checks))
+
+
 def _score_universe(universe: Any, bot: Any) -> float:
     metrics = universe.metrics()
     score = 0.0
@@ -115,12 +163,44 @@ def _score_universe(universe: Any, bot: Any) -> float:
     score += 30.0 * (int(metrics.get("step", 0)) / max_steps)
     score += 2.0 * int(metrics.get("food_collected", 0))
     score += 3.0 * int(metrics.get("prey_caught", 0))
-    score += 0.3 * float(metrics.get("explored_percent", 0.0))
+    # [ru] Исследование важно: без него бот не находит укрытия, еду и цель,
+    #      поэтому блуждание вознаграждается сильнее, чем простой набор шагов.
+    # [en] Exploration matters: without it the bot finds no shelters, food or
+    #      goal, so roaming is rewarded more than merely accumulating steps.
+    score += 0.5 * float(metrics.get("explored_percent", 0.0))
     score += 0.2 * float(metrics.get("total_health", 0.0))
+    # [ru] Огонь калечит: за каждый потерянный от ожога пункт здоровья штраф.
+    #      Укрытие поощряется умеренно и с потолком: оно спасает, но не должно
+    #      становиться домом на весь прогон — иначе алгоритм просто прячется и
+    #      не выполняет сценарий.
+    # [en] Fire maims: every health point lost to a burn is a penalty. Shelter
+    #      use is rewarded mildly and only up to a cap — it saves the bot but
+    #      must not become a home for the whole episode, otherwise the algorithm
+    #      just hides instead of completing the scenario.
+    score -= 2.0 * float(metrics.get("fire_damage_taken", 0.0))
+    score += 0.2 * min(40.0, float(metrics.get("sheltered_steps", 0.0)))
+    score += 0.3 * min(30.0, float(metrics.get("healed_in_shelter", 0.0)))
+    if metrics.get("goal_reached"):
+        score += 15.0
     if metrics.get("predator_struck"):
         score -= 10.0
+    # [ru] Задача «уйти от хищника» считается по всей истории: если хоть раз
+    #      хищник встал впритык, бот уже не выполнил условие.
+    # [en] The "escape the predator" task is judged over the whole history: if a
+    #      predator ever came adjacent, the condition is already broken.
+    if metrics.get("predator_adjacent"):
+        score -= 15.0
     if int(metrics.get("alive", 0)) <= 0:
         score -= 50.0
+    # [ru] Частичный кредит за выполненные задачи сценария.
+    # [en] Partial credit for the scenario tasks that are already met.
+    criteria = {}
+    config = getattr(universe, "config", None)
+    if config is not None:
+        criteria = dict(getattr(config, "success_criteria", None) or {})
+    met, total = _criteria_progress(metrics, criteria)
+    if total:
+        score += 8.0 * met
     return score
 
 

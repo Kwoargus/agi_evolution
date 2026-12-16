@@ -24,6 +24,16 @@ from agi_evolution.cognition.memory.map_memory import MapMemory
 
 DIRECTIONS: Tuple[Tuple[int, int], ...] = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
+# [ru] Запас до зоны ожога, при котором направление ещё выбирают по опасности.
+#      Дальше этого костёр не влияет на выбор пути: иначе «самая безопасная
+#      клетка» всегда оказывается в дальнем углу карты, и исследователь упирается
+#      в стену, отмеряя шаги взад-вперёд вместо новых клеток.
+# [en] Distance from a burn zone within which direction is still chosen by safety.
+#      Beyond it a campfire does not steer the route: otherwise the "safest cell"
+#      is always the far corner of the map, and the explorer parks against a wall,
+#      pacing back and forth instead of revealing new cells.
+FIRE_CAUTION_MARGIN = 2.0
+
 
 def _kind(obj: Any) -> str:
     value = getattr(obj, "type", None)
@@ -183,6 +193,308 @@ class GridBody:
         allowed = metadata.get("entry_roles") or ["player", "kin"]
         return str(getattr(self, "role", "player")) in allowed
 
+    def _remembered(self, world: Any, kind: str, x: float, z: float) -> bool:
+        """[ru] Запомнила ли карта клетки, что здесь был объект типа kind.
+        [en] Whether the cell memory remembers an object of this kind there."""
+        memory = getattr(self, "map_memory", None)
+        if memory is None:
+            return False
+        cells = getattr(memory, "cells", None)
+        if not isinstance(cells, dict):
+            return False
+        record = cells.get((int(round(x)), int(round(z))))
+        if record is None:
+            return False
+        return int(getattr(record, "objects", {}).get(kind, 0) or 0) > 0
+
+    # -------------------------------------------------- hazards and shelters
+    @staticmethod
+    def _burn_radius(obj: Any) -> float:
+        """[ru] Радиус зоны ожога костра: радиус костра плюс половина клетки.
+        [en] Campfire burn radius: the fire radius plus half a cell."""
+        return float(getattr(obj, "radius", 0.5) or 0.5) + 0.5
+
+    def _world_objects(self, world: Any, kinds: Tuple[str, ...]) -> List[Any]:
+        """[ru] Активные объекты нужных типов, с кэшем на один шаг мира:
+             тело делает несколько ходов за цикл решений, и повторно
+             перебирать всю сцену каждый раз незачем.
+        [en] Active objects of the wanted kinds, cached for one world step: the
+             body makes several moves per decision cycle, so rescanning the
+             whole scene every time is wasteful."""
+        objects = list(getattr(world, "objects", []) or [])
+        key = (id(world), getattr(world, "step_index", None), len(objects), tuple(kinds))
+        cache = getattr(self, "_object_cache", None) or {}
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
+        found = [
+            obj
+            for obj in objects
+            if _active(obj) and _kind(obj) in kinds and _position(obj) is not None
+        ]
+        if len(cache) > 8:
+            cache.clear()
+        cache[key] = found
+        self._object_cache = cache
+        return found
+
+    def _known_fires(self, world: Any) -> List[Tuple[Tuple[float, float], float]]:
+        """[ru] Костры, известные телу: видимые сейчас и запомненные картой.
+             Опасность считаем по клетке огня, а не по запаху или треску:
+             костёр может быть «нем» для органов чувств и всё равно жжёт.
+        [en] Campfires known to the body: visible now plus remembered by the map.
+             The hazard comes from the fire cell itself, not from smell or
+             crackling: a fire can be mute to the senses and still burn."""
+        found: Dict[Tuple[float, float], float] = {}
+        for obj in self._world_objects(world, ("fire", "explosion")):
+            position = _position(obj)
+            distance = math.hypot(position[0] - self.x, position[1] - self.z)
+            if distance > self.vision_range and not self._remembered(world, "fire", *position):
+                continue
+            found[position] = max(found.get(position, 0.0), self._burn_radius(obj))
+        return list(found.items())
+
+    def _known_shelters(self, world: Any) -> List[Tuple[Tuple[float, float], float]]:
+        """[ru] Укрытия, известные телу (видимые или запомненные), открытые
+             для его роли: (позиция, дистанция), от ближнего к дальнему.
+        [en] Shelters known to the body (visible or remembered) that are open to
+             its role: (position, distance), nearest first."""
+        found: Dict[Tuple[float, float], float] = {}
+        for obj in self._world_objects(world, ("shelter",)):
+            position = _position(obj)
+            distance = math.hypot(position[0] - self.x, position[1] - self.z)
+            if distance > self.vision_range and not self._remembered(world, "shelter", *position):
+                continue
+            if not self._shelter_cell(world, position[0], position[1]):
+                continue
+            found[position] = distance
+        return sorted(found.items(), key=lambda item: item[1])
+
+    def _shelter_cell(self, world: Any, x: float, z: float) -> bool:
+        """[ru] Клетка — укрытие, доступное роли тела (без учёта проходимости).
+        [en] The cell is a shelter allowed for the body role (ignoring passability)."""
+        if world is None:
+            return False
+        obj = None
+        getter = getattr(world, "get_object_at", None)
+        if callable(getter):
+            obj = getter(float(x), float(z))
+        else:
+            for candidate in getattr(world, "objects", []) or []:
+                if not _active(candidate) or _kind(candidate) != "shelter":
+                    continue
+                position = _position(candidate)
+                if position is None:
+                    continue
+                half = float(getattr(candidate, "radius", 0.5) or 0.5)
+                if abs(float(x) - position[0]) < half and abs(float(z) - position[1]) < half:
+                    obj = candidate
+                    break
+        return self._passable_object(obj)
+
+    def _danger_range(self) -> float:
+        """[ru] Дистанция, на которой угроза всё ещё считается близкой: пока
+             разрыв меньше, прятаться имеет смысл. Дальше хищник сам теряет бота
+             из виду, а вечное сидение в укрытии означало бы перестать жить —
+             не есть, не исследовать, не идти к цели.
+        [en] Distance at which a threat still counts as close: while the gap is
+             shorter, sheltering makes sense. Beyond it the predator loses sight
+             of the bot, and camping in the shelter forever would mean stopping
+             life — no eating, no exploring, no goal."""
+        return max(self.step_size * 2.5, self.vision_range * 0.8)
+
+    def _door_reach(self) -> float:
+        """[ru] Клетка, с которой хищник ударит тело своим следующим шагом:
+             он проходит клетку за шаг и бьёт при контакте, значит опасна
+             клетка в двух шагах от него.
+        [en] Reach of a predator's next step: it covers a cell per step and
+             strikes on contact, so a cell two of his steps away is already a
+             cell under the blow."""
+        return self.step_size * 2.0
+
+    def _predator_reach(self, sheltered: bool) -> float:
+        """[ru] Дистанция, с которой хищник опасен. Вне укрытия это опасная
+             дистанция побега. Внутри укрытия тело недосягаемо, и опасен только
+             хищник у самой двери.
+        [en] Distance at which a predator is dangerous. Outside a shelter that is
+             the fleeing danger distance. Inside a shelter the body is out of
+             reach, so only a predator at the door counts."""
+        return self._door_reach() if sheltered else self._danger_range()
+
+    def _predator_blocks(self, world: Any, x: float, z: float) -> bool:
+        """[ru] Клетка под ударом: видимый сейчас хищник дотянется до неё
+             своим следующим шагом. Клетка самого укрытия — не преграда: там
+             тело неуязвимо, и прятаться рядом с хищником можно.
+        [en] Whether a cell lies under the blow: a predator visible right now
+             reaches it with its next step. The shelter cell itself is never a
+             wall — there the body is immune, and hiding next to a predator is
+             exactly what a shelter is for."""
+        if world is None or self._shelter_cell(world, x, z):
+            return False
+        reach = self._door_reach()
+        return any(
+            math.hypot(float(x) - position[0], float(z) - position[1]) <= reach
+            for position in self._known_predators(world)
+        )
+
+    def _walks_into_the_blow(self, world: Any, x: float, z: float) -> bool:
+        """[ru] Ход ведёт тело в пасть: клетка оказалась ближе к видимому
+             хищнику, чем текущая, и уже под ударом его следующего шага.
+             Идти прочь, стоять на месте и входить в укрытие — не такое ход:
+             укрытие неуязвимо, а удаление от хищника спасает.
+        [en] Whether a step walks the body into the jaws: the cell is nearer to a
+             visible predator than the body is now and already under his next
+             blow. Stepping away, staying, or entering a shelter is not such a
+             move — a shelter is immune, and gaining distance is survival."""
+        if world is None or self._shelter_cell(world, x, z):
+            return False
+        reach = self._door_reach()
+        for position in self._known_predators(world):
+            here = math.hypot(self.x - position[0], self.z - position[1])
+            there = math.hypot(float(x) - position[0], float(z) - position[1])
+            if there <= reach and there < here:
+                return True
+        return False
+
+    def _known_predators(self, world: Any) -> List[Tuple[float, float]]:
+        """[ru] Хищники, видимые сейчас. По памяти карты решение не принимается:
+             запомненный хищник давно ушёл, и прятаться от него навсегда было
+             бы страхом прошлого.
+        [en] Predators visible right now. Map memory does not drive this call: a
+             remembered predator has moved on, and hiding from it forever would
+             be fear of the past."""
+        found: List[Tuple[float, float]] = []
+        for obj in self._world_objects(world, ("predator",)):
+            position = _position(obj)
+            if math.hypot(position[0] - self.x, position[1] - self.z) > self.vision_range:
+                continue
+            found.append(position)
+        return found
+
+    def _shelter_locked(self, world: Any) -> bool:
+        """[ru] Тело спрятано, и хищник всё ещё в опасной дистанции: все
+             выходы из укрытия ведут к нему, поэтому дверь держится закрытой.
+             Хищник не видит спрятавшегося бота и уходит бродить; как
+             только он выходит за опасную дистанцию, тело выходит следом за
+             своими делами. Без этой выдержки бот выбегает наружу ровно туда,
+             где его ждут, и загоняется обратно.
+        [en] The body is hidden and a predator is still within the danger
+             distance: every way out leads towards him, so the door stays shut.
+             The predator cannot see a hidden bot and goes off searching; once he
+             is beyond that distance the body comes out and resumes its business.
+             Without this delay the bot runs out exactly where it is waited for
+             and gets driven back in."""
+        if world is None or not self._in_shelter():
+            return False
+        reach = self._predator_reach(False)
+        return any(
+            math.hypot(position[0] - self.x, position[1] - self.z) <= reach
+            for position in self._known_predators(world)
+        )
+
+    def _leaves_shelter(self, world: Any, x: float, z: float) -> bool:
+        """[ru] Выход из укрытия в клетку под ударом. Такая клетка для
+             спрятанного тела — стена.
+        [en] Leaving the shelter into a cell under the blow. Such a cell is a
+             wall to a hidden body."""
+        return self._in_shelter() and self._predator_blocks(world, x, z)
+
+    def _shelter_hold(self, world: Any) -> Optional[Dict[str, Any]]:
+        """[ru] Пока хищник в опасной дистанции, каждый выход из укрытия — шаг
+             к нему: правильный ответ тот же, что и у бегства внутри дома —
+             остаться. Это исполненное решение, а не неудача.
+        [en] While a predator is within the danger distance every way out of the
+             shelter is a step towards him, so the right answer is the same as
+             fleeing indoors: stay. That is a carried out decision, not a
+             failure."""
+        if world is None or not self._in_shelter() or not self._shelter_locked(world):
+            return None
+        return {
+            "success": True,
+            "reason": "safe_in_shelter",
+            "effects": {"in_shelter": True},
+        }
+
+    def _hazard_margin(self, world: Any, x: float, z: float) -> float:
+        """[ru] Запас безопасности клетки: ближайшее знаковое расстояние до
+             границы зоны ожога. Ноль или меньше — клетка горит.
+        [en] Cell safety margin: the nearest signed distance to a burn border.
+             Zero or less means the cell burns."""
+        margin = float("inf")
+        for position, radius in self._known_fires(world):
+            margin = min(
+                margin,
+                math.hypot(float(x) - position[0], float(z) - position[1]) - radius,
+            )
+        return margin
+
+    def _hazard_blocks(self, world: Any, x: float, z: float) -> bool:
+        """[ru] Нельзя входить в клетку внутри зоны ожога. Исключения:
+             разрешённое укрытие и вход, который увеличивает запас
+             безопасности (иначе бот, уже стоящий в огне, не смог бы выйти).
+        [en] A cell inside a burn zone is forbidden. Exceptions: an allowed
+             shelter, and a step that increases the safety margin — otherwise a
+             bot already burning could never step out."""
+        if world is None:
+            return False
+        fires = self._known_fires(world)
+        if not fires:
+            return False
+        margin = min(
+            math.hypot(float(x) - position[0], float(z) - position[1]) - radius
+            for position, radius in fires
+        )
+        if margin > 1e-9:
+            return False
+        if self._shelter_cell(world, x, z):
+            return False
+        here = min(
+            math.hypot(self.x - position[0], self.z - position[1]) - radius
+            for position, radius in fires
+        )
+        return margin <= here + 1e-9
+
+    def _hide(self, world: Any, target: Any = None, cells: int = 1) -> Dict[str, Any]:
+        """[ru] Спрятаться от хищника: дойти до ближайшего известного
+             жилища и остаться в нём. Если путь перекрыт, действие честно
+             проваливается: штраф за неудачу (Mind) не даст ему перебивать
+             другие решения, и тело пойдёт другим путём.
+
+             Дистанцию до укрытия проходят бегом: хищник делает клетку за шаг,
+             и шаг пешком означал бы, что он настигает тело всю дорогу.
+        [en] Hide from the predator: reach the nearest known shelter and stay
+             inside it. When the way is blocked the action honestly fails; the
+             failure penalty keeps it from outvoting the other decisions, so the
+             body takes another way.
+
+             The distance to the shelter is covered at a run: a predator covers
+             one cell per step, and walking one cell would mean it catches up
+             with the body the whole way."""
+        if not self.alive:
+            return {"success": False, "reason": "dead", "effects": {}}
+        if self._in_shelter():
+            return {"success": True, "reason": "hidden_in_shelter", "effects": {"in_shelter": True}}
+        position = None
+        if isinstance(target, (tuple, list)) and len(target) == 2:
+            try:
+                position = (float(target[0]), float(target[1]))
+            except (TypeError, ValueError):
+                position = None
+            if position is not None and not self._shelter_cell(world, *position):
+                position = None
+        if position is None:
+            shelters = self._known_shelters(world)
+            if not shelters:
+                return {"success": False, "reason": "no_known_shelter", "effects": {}}
+            position = shelters[0][0]
+        result = self._move_toward(world, position, cells=max(1, int(cells or 1)))
+        effects = result.setdefault("effects", {})
+        effects["shelter_target"] = position
+        if self._in_shelter():
+            effects["in_shelter"] = True
+            result["reason"] = "hid_in_shelter"
+            result["success"] = True
+        return result
 
     def _remove_object(self, world: Any, obj: Any) -> None:
         remover = getattr(world, "remove_object", None)
@@ -213,6 +525,7 @@ class GridBody:
             "sound": getattr(obj, "sound", None),
             "image": getattr(obj, "image", None),
             "loudness": float(getattr(obj, "loudness", 0.0) or 0.0),
+            "radius": float(getattr(obj, "radius", getattr(obj, "size", 0.5)) or 0.5),
             "temperature": getattr(obj, "temperature", None),
             "danger_level": float(getattr(obj, "danger_level", danger) or danger),
             "active": _active(obj),
@@ -423,29 +736,43 @@ class GridBody:
             event = "пусто"
 
         health_ratio = self.health / max(1.0, float(self.max_hp))
-        # [ru] Голод: сигнал для рефлекса еды. Он ненулевой, только когда
-        #      здоровье ниже максимума и в инвентаре есть собранная пища.
-        # [en] Hunger: signal for the eat reflex. It is non-zero only when
-        #      health is below max and the inventory holds collected food.
-        edible_food = max(self.food_reserve, self.fruits + self.meat)
-        hunger = (
-            max(0.0, 1.0 - health_ratio)
-            if edible_food > 0 and self.health < self.max_hp
-            else 0.0
-        )
         # [ru] Признак укрытия: бот внутри жилища, недоступен хищнику/огню,
         #      запас еды там неограничен.
         # [en] Shelter flag: the bot is inside a home, safe from the predator
         #      and fire, with unlimited food.
         in_shelter = 1.0 if self._in_shelter() else 0.0
+        # [ru] Голод: сигнал для рефлекса еды. Он ненулевой, когда здоровье
+        #      ниже максимума и есть чем утолить голод: собранная пища в
+        #      инвентаре или неограниченный запас внутри укрытия.
+        # [en] Hunger: signal for the eat reflex. It is non-zero when health is
+        #      below max and there is something to eat: collected food in the
+        #      inventory or the unlimited stock inside a shelter.
+        edible_food = max(self.food_reserve, self.fruits + self.meat)
+        hunger = (
+            max(0.0, 1.0 - health_ratio)
+            if (edible_food > 0 or in_shelter > 0.0) and self.health < self.max_hp
+            else 0.0
+        )
+        # [ru] Укрытие, доступное боту: видимое или запомненное картой.
+        #      Это то, куда можно спрятаться от хищника и огня.
+        # [en] A shelter reachable by the bot: visible or remembered by the map.
+        #      This is where it can hide from the predator and the fire.
+        shelters = self._known_shelters(world)
+        shelter_distance = shelters[0][1] if shelters else None
+        shelter_available = 1.0 if shelters else 0.0
+        shelter_proximity = (
+            max(0.0, 1.0 - shelter_distance / max(1e-9, self.vision_range))
+            if shelter_distance is not None
+            else 0.0
+        )
         # [ru] Рядом другой бот/соплеменник (в поле зрения).
         # [en] Another bot/kinsman is nearby (within vision).
         kin_nearby = 1.0 if other_bots else 0.0
-        # [ru] Огонь — контактная опасность: он не блокирует поведение на
-        #      расстоянии, пока Universe не передаст ожог (touch_heat).
-        # [en] Fire is a contact hazard: it does not stall distant behaviour
-        #      until the Universe reports a burn (touch_heat).
-        threat = 1.0 if predators else 0.0
+        # [ru] Угроза вычисляется ниже по близости источника: хищник на другом
+        #      конце поля зрения не должен запирать бота в вечном бегстве.
+        # [en] Threat is computed below from how close the source is: a predator
+        #      on the far side of vision must not lock the body in flee mode.
+        threat = 0.0
         novelty = 0.5 if summaries else 0.2
         food_adjacent = any(
             item["distance"] <= min(self.smell_range, self.step_size * 1.5)
@@ -464,6 +791,74 @@ class GridBody:
             ]
             or [0.0]
         )
+        # [ru] Опасность огня: зона ожога = радиус костра + половина клетки.
+        #      fire_danger показывает, насколько близко тело подошло к зоне
+        #      ожога (1.0 — уже горит); fire_nearby — лишь то, что костёр
+        #      виден. Угрозой огонь считается только когда ожог действительно
+        #      близок, иначе любой видимый костёр парализует поведение.
+        # [en] Fire hazard: the burn zone is the fire radius plus half a cell.
+        #      fire_danger says how close the body came to that zone (1.0 means
+        #      it is burning); fire_nearby only says a campfire is visible. Fire
+        #      counts as a threat only when a burn is really near, otherwise any
+        #      visible campfire would freeze behaviour.
+        burn_reach = max(1e-9, self.step_size * 1.5)
+        fire_margins = [item["distance"] - (item["radius"] + 0.5) for item in fires]
+        fire_danger = min(
+            1.0,
+            max(
+                [
+                    1.0 if margin <= 0.0 else max(0.0, 1.0 - margin / burn_reach)
+                    for margin in fire_margins
+                ]
+                or [0.0]
+            ),
+        )
+        fire_danger = max(fire_danger, touch_heat)
+        fire_nearby = 1.0 if fires else 0.0
+        threat = max(threat, 1.0 if fire_danger >= 0.5 else 0.0)
+        # [ru] Насколько близко хищник: 1.0 — в соседней клетке, 0.0 — на
+        #      краю поля зрения.
+        # [en] How close the predator is: 1.0 in a neighbouring cell, 0.0 at the
+        #      edge of vision.
+        predator_distance = predators[0]["distance"] if predators else None
+        predator_proximity = (
+            max(
+                0.0,
+                1.0
+                if predator_distance <= self.step_size * 1.5
+                else 1.0 - predator_distance / max(1e-9, self.vision_range),
+            )
+            if predator_distance is not None
+            else 0.0
+        )
+        # [ru] Угроза равна близости источника: хищник — угроза только внутри
+        #      опасной дистанции, костёр — только когда тело может обжечься.
+        #      Иначе хищник, услышанный через всю карту, переводит бота в
+        #      вечное бегство и отменяет еду, цель и исследование.
+        # [en] Threat equals how close the source is: a predator is a threat only
+        #      inside the danger distance, a fire only when the body can get
+        #      burned. Otherwise a predator heard across the map locks the bot in
+        #      permanent flight and cancels food, the goal and exploration.
+        predator_threat = 0.0
+        if predator_distance is not None:
+            # [ru] Внутри укрытия тело недоступно хищнику: среда не даёт ни
+            #      ожога, ни раны. Поэтому хищник остаётся угрозой лишь ровно
+            #      на том расстоянии, с которого он успевает схватить тело,
+            #      выходящее наружу (хищник проходит 1 клетку за шаг, бот убегает
+            #      на 2). Иначе хищник, дежурящий в трёх клетках от жилища,
+            #      запирал бы бота внутри до конца сценария: он перестал бы
+            #      есть, исследовать и идти к цели.
+            # [en] Inside a shelter the body is out of the predator's reach: the
+            #      world grants neither a burn nor a wound there. So a predator
+            #      stays a threat only at the distance from which it can still catch
+            #      a body stepping out (the predator covers one cell per step, the
+            #      bot flees two). Otherwise a predator loitering three cells from
+            #      the home would lock the bot inside for the whole scenario: no
+            #      eating, no exploring, no goal.
+            reach = self._predator_reach(in_shelter > 0.0)
+            if predator_distance <= reach:
+                predator_threat = predator_proximity
+        threat = max(predator_threat, threat)
         images = [item["image"] for item in summaries if item.get("image")]
         voices = [item["sound"] for item in heard if item.get("sound")]
         sound_position = heard[0]["position"] if heard else None
@@ -504,6 +899,11 @@ class GridBody:
                 ),
             ),
             "touch_heat": touch_heat,
+            "fire_danger": fire_danger,
+            "fire_nearby": fire_nearby,
+            "shelter_available": shelter_available,
+            "shelter_proximity": shelter_proximity,
+            "predator_proximity": predator_proximity,
             "images": images,
             "image": images[0] if images else None,
             "voices": voices,
@@ -527,6 +927,17 @@ class GridBody:
                 "nearby_distance": (nearby or {}).get("distance"),
                 "threat_position": threat_position,
                 "food_position": food[0]["position"] if food else None,
+                "nearest_shelter_position": shelters[0][0] if shelters else None,
+                "nearest_shelter_distance": shelter_distance,
+                "nearest_fire_position": fires[0]["position"] if fires else None,
+                "nearest_fire_distance": fires[0]["distance"] if fires else None,
+                "nearest_predator_position": predators[0]["position"] if predators else None,
+                "nearest_predator_distance": predator_distance,
+                "fire_danger": fire_danger,
+                "fire_nearby": fire_nearby,
+                "shelter_available": shelter_available,
+                "shelter_proximity": shelter_proximity,
+                "predator_proximity": predator_proximity,
                 "prey_position": (
                     prey_adjacent[0]["position"]
                     if prey_adjacent
@@ -596,6 +1007,9 @@ class GridBody:
                 )
                 context["nearest_known_food_distance"] = (
                     food_near[2] if food_near else None
+                )
+                context["nearest_known_shelter_distance"] = (
+                    shelter_near[2] if shelter_near else None
                 )
         self._merge_external_signals(perception)
         return perception
@@ -768,6 +1182,7 @@ class GridBody:
         steps = max(1, int(cells))
         moved = 0
         damage = 0.0
+        picked: List[Dict[str, Any]] = []
         for _ in range(steps):
             dx, dz = self.heading
             next_x = self.x + dx * self.step_size * sign
@@ -784,6 +1199,30 @@ class GridBody:
                     }
                 break
             obj = self._object_at(world, next_x, next_z)
+            if obj is not None and _kind(obj) == "food":
+                # [ru] Еда на пути — не стена: тело подбирает её и идёт дальше.
+                #      Иначе одна съедобная клетка в углу способна запереть бота
+                #      между хищниками и краем карты.
+                # [en] Food on the path is not a wall: the body picks it up and
+                #      walks on. Otherwise a single edible cell in a corner can
+                #      trap the bot between predators and the edge of the map.
+                taken = self._grab(world, obj)
+                if taken.get("success"):
+                    picked.append(dict(taken.get("effects") or {}))
+                    obj = None
+            if obj is None and self._hazard_blocks(world, next_x, next_z):
+                # [ru] Клетка внутри зоны ожога — невидимая стена: в неё не
+                #      входим, а поворачиваем. Реальный ожог даёт среда.
+                # [en] A cell inside a burn zone is an invisible wall: we do not
+                #      enter it, we turn. The real burn is applied by the world.
+                if moved == 0:
+                    heading = self._turn_to_open_side(world)
+                    return {
+                        "success": False,
+                        "reason": "blocked_by_fire",
+                        "effects": {"heading": heading, "turned": True},
+                    }
+                break
             if obj is not None:
                 kind = _kind(obj)
                 if kind in ("predator", "fire", "explosion"):
@@ -815,6 +1254,14 @@ class GridBody:
             self.x, self.z = next_x, next_z
             self.visited_nodes.append((self.x, self.z))
             moved += 1
+            if world is not None and self._shelter_cell(world, self.x, self.z):
+                # [ru] Укрытие — клетка, в которой останавливаются: бег не
+                #      проскакивает мимо спасительного дома, иначе убегание
+                #      перелетает укрытие и прятаться приходится заново.
+                # [en] A shelter is a cell where the body stops: a run does not
+                #      dash past the house that would save it, otherwise fleeing
+                #      flies over the shelter and hiding has to start again.
+                break
         if moved > 0:
             self.last_move_dir = (int(dx), int(dz))
         effects: Dict[str, Any] = {
@@ -824,11 +1271,26 @@ class GridBody:
         }
         if damage:
             effects["damage"] = damage
+        if picked:
+            effects["food_picked_up"] = len(picked)
+            effects["food_inventory"] = self._edible_food()
         return {"success": moved > 0, "reason": "moved", "effects": effects}
 
+    def _cell_at(self, index: int) -> Tuple[float, float]:
+        """[ru] Клетка в одном шаге по направлению с индексом index."""
+        """[en] The cell one step away in the direction with this index."""
+        dx, dz = DIRECTIONS[int(index) % len(DIRECTIONS)]
+        return self.x + dx * self.step_size, self.z + dz * self.step_size
+
     def _clear_cells(self, world: Any, dx: float, dz: float, limit: int) -> int:
-        """[ru] Сколько клеток свободно в направлении (dx, dz)."""
-        """[en] How many cells are free in the (dx, dz) direction."""
+        """[ru] Сколько клеток свободно в направлении (dx, dz). Еда не считается
+             препятствием: тело подбирает её по дороге. Укрытие свободно, но это
+             последняя клетка маршрута — в него входят, а не пролетают сквозь
+             него, иначе бег над укрытием лишает бота спасения.
+        [en] How many cells are free in the (dx, dz) direction. Food is not an
+             obstacle: the body picks it up on the way. A shelter is passable but
+             it ends the run — the body enters it instead of flying through it,
+             otherwise running would carry the bot past its own safety."""
         clear = 0
         for index in range(1, max(1, int(limit)) + 1):
             x = self.x + dx * self.step_size * index
@@ -836,10 +1298,36 @@ class GridBody:
             if world is not None:
                 if not self._in_bounds(world, x, z):
                     break
-                if self._object_at(world, x, z) is not None:
+                obj = self._object_at(world, x, z)
+                if obj is not None and _kind(obj) != "food":
+                    break
+                if self._hazard_blocks(world, x, z):
+                    # [ru] Клетка внутри зоны ожога — туда не идём.
+                    # [en] The cell is inside a burn zone — do not step there.
+                    break
+                if self._shelter_locked(world) and not self._shelter_cell(world, x, z):
+                    # [ru] Спрятанное тело не выходит, пока хищник рядом.
+                    # [en] A hidden body stays in while the predator is near.
+                    break
+                if self._shelter_cell(world, x, z):
+                    clear += 1
                     break
             clear += 1
         return clear
+
+    def _safety(self, world: Any, x: float, z: float) -> float:
+        """[ru] Оценки направления: запас до зоны ожога (не больше 10 клеток),
+             чтобы безопасный путь выигрывал при равных прочих условиях.
+             Внутри разрешённого укрытия огонь не страшен.
+        [en] Direction score helper: the margin to the burn zone (capped at ten
+             cells) so a safe route wins when everything else is equal. Inside an
+             allowed shelter the fire cannot hurt."""
+        if self._shelter_cell(world, x, z):
+            return 10.0
+        margin = self._hazard_margin(world, x, z)
+        if margin == float("inf"):
+            return 10.0
+        return max(-1.0, min(10.0, margin))
 
     def _turn_to_open_side(self, world: Any, look: int = 3) -> Tuple[int, int]:
         """[ru] Повернуть в сторону (влево/вправо), где больше свободного
@@ -885,12 +1373,91 @@ class GridBody:
         else:
             target_position = _position(target)
 
+        if (
+            world is not None
+            and target_position is not None
+            and self._in_shelter()
+            and not self._shelter_cell(world, *target_position)
+            and math.hypot(
+                self.x - target_position[0], self.z - target_position[1]
+            ) <= self._danger_range()
+        ):
+            # [ru] В укрытии тело защищено и от хищника, и от огня. Пока угроза
+            #      близко, безопаснее оставаться спрятанным, чем выбегать ей
+            #      навстречу: укрытие — это не препятствие, это спасение. Когда
+            #      угроза далеко, прятаться больше не от кого, и тело выходит,
+            #      чтобы продолжать свои дела.
+            # [en] Inside a shelter the body is protected from both the predator
+            #      and the fire. While the threat is close it is safer to remain
+            #      hidden than to run out into it: a shelter is not an obstacle,
+            #      it is safety. When the threat is far away there is nobody left
+            #      to hide from, so the body comes out and continues its business.
+            return {
+                "success": True,
+                "reason": "safe_in_shelter",
+                "effects": {"in_shelter": True, "threat_position": target_position},
+            }
+
         current_dx, current_dz = self.heading
         if target_position is None:
             away_dx, away_dz = -current_dx, -current_dz
         else:
             away_dx = self.x - target_position[0]
             away_dz = self.z - target_position[1]
+
+        # [ru] Убегать безопаснее всего в укрытие: если хищник уже в пределах
+        #      досягаемости, а рядом есть известное (видимое или запомненное)
+        #      жилище, тело бежит к нему, а не просто «куда подальше». Иначе
+        #      бот мотается по карте, спасаясь от хищника, и никогда не
+        #      добирается до спасительной клетки.
+        # [en] The safest way to run is into a shelter: when the predator is
+        #      already within reach and a known (seen or remembered) home is
+        #      nearby, the body runs to it instead of just "as far as possible".
+        #      Otherwise the bot tosses around the map fleeing a predator and
+        #      never reaches the cell that would save it.
+        escape_gap: Optional[float] = None
+        escape_goal: Optional[Tuple[float, float]] = None
+        current_gap = None
+        if target_position is not None and not self._in_shelter():
+            current_gap = math.hypot(self.x - target_position[0], self.z - target_position[1])
+            known_shelters = self._known_shelters(world)
+            if known_shelters:
+                escape_gap = known_shelters[0][1]
+                # [ru] Убегать в укрытие имеет смысл, только пока оно близко:
+                #      хищник проходит клетку за шаг, и дом через всю карту
+                #      означает пробежать мимо него. Такой «путь к спасению»
+                #      привёл бы тело прямо в пасть, поэтому далёкое укрытие
+                #      целью побега не становится: тогда тело просто набегает
+                #      дистанцию от угрозы и ждёт своего случая.
+                # [en] Running to a shelter only makes sense while it is close: a
+                #      predator covers a cell per step, and a home on the far side
+                #      of the map means sprinting past him. That "way to safety"
+                #      would walk the body into the jaws, so a distant shelter does
+                #      not become the escape goal — then the body simply gains
+                #      distance from the threat and waits for its chance.
+                if escape_gap <= self._danger_range() * 2.0:
+                    escape_goal = known_shelters[0][0]
+
+        # [ru] Убегать нужно от всех видимых хищников сразу: направление, которое
+        #      отдаляет от одного и подводит к другому, и есть ловушка — двумя
+        #      хищниками тело зажимают с разных сторон. Безопасным считается ход,
+        #      увеличивающий расстояние до ближайшего из всех них.
+        # [en] Fleeing means escaping every visible predator at once: a direction
+        #      that backs off one while closing on the other is exactly the trap —
+        #      two predators squeeze the body from opposite sides. Only a move that
+        #      increases the distance to the nearest of them counts as safety.
+        other_threats: List[Tuple[float, float]] = []
+        if target_position is not None:
+            for position in self._known_predators(world):
+                if math.hypot(
+                    position[0] - target_position[0], position[1] - target_position[1]
+                ) < 1e-6:
+                    continue
+                other_threats.append(position)
+                if current_gap is not None:
+                    current_gap = min(
+                        current_gap, math.hypot(self.x - position[0], self.z - position[1])
+                    )
 
         best: Optional[Tuple[Tuple[float, int, float], int, int]] = None
         # [ru] Обратное направление (назад в предыдущую клетку) держим в
@@ -905,16 +1472,28 @@ class GridBody:
         if self.last_move_dir is not None:
             reverse = (-int(self.last_move_dir[0]), -int(self.last_move_dir[1]))
         reverse_best: Optional[Tuple[Tuple[float, int, float], int, int]] = None
+        closing: Optional[Tuple[Tuple[float, float, float], int, int]] = None
+        best_room = 0.0
+        best_hidden = 0.0
         for index, (dx, dz) in enumerate(DIRECTIONS):
             clear = self._clear_cells(world, dx, dz, limit)
             if clear <= 0:
                 continue
             final_x = self.x + dx * self.step_size * clear
             final_z = self.z + dz * self.step_size * clear
+            # [ru] Сколько свободных клеток остаётся впереди после этого хода:
+            #      пробег в тупик не спасает, даже если он на вершок дальше от
+            #      угрозы — там тело и стоит, когда хищник подходит.
+            # [en] How much room stays open ahead after this move: a run into a
+            #      dead end saves nothing, even if it is an inch farther from the
+            #      threat — it is where the body stands while the predator closes.
+            room = float(self._clear_cells(world, dx, dz, clear + 3) - clear)
             if target_position is None:
                 score = (
                     float(dx * away_dx + dz * away_dz),
+                    room,
                     clear,
+                    self._safety(world, final_x, final_z),
                     float(dx * away_dx + dz * away_dz),
                 )
             else:
@@ -922,21 +1501,96 @@ class GridBody:
                     final_x - target_position[0],
                     final_z - target_position[1],
                 )
-                score = (
-                    distance,
-                    clear,
-                    float(dx * away_dx + dz * away_dz),
-                )
+                for position in other_threats:
+                    distance = min(
+                        distance,
+                        math.hypot(final_x - position[0], final_z - position[1]),
+                    )
+                hidden_cell = 1.0 if self._shelter_cell(world, final_x, final_z) else 0.0
+                if current_gap is not None and hidden_cell < 1.0 and distance < current_gap:
+                    # [ru] «Убегать» означает увеличивать расстояние до угрозы.
+                    #      Направление, которое ведёт ближе, спасением не бывает —
+                    #      им тело пользуется только когда другого выхода нет.
+                    #      В клетку укрытия входят и рядом с хищником: там тело
+                    #      неуязвимо.
+                    # [en] Fleeing means gaining distance from the threat: a
+                    #      direction that closes on it is never safety, and the body
+                    #      uses it only when no other way exists. Entering a shelter
+                    #      cell is allowed even next to the predator: there the body
+                    #      is immune.
+                    if not self._predator_blocks(world, final_x, final_z):
+                        # [ru] Из «неудачных» направлений сохраняем лучшее: дальше
+                        #      всего от угрозы и с простором впереди.
+                        # [en] Of the unpromising directions we keep the best one:
+                        #      the one that stays furthest from the threat and still
+                        #      has room ahead.
+                        rank = (distance, room, float(clear))
+                        if closing is None or rank > closing[0]:
+                            closing = (rank, index, clear)
+                    continue
+                if escape_goal is None:
+                    score = (
+                        distance,
+                        room,
+                        clear,
+                        self._safety(world, final_x, final_z),
+                        float(dx * away_dx + dz * away_dz),
+                    )
+                else:
+                    # [ru] Ход, который отдаляет от укрытия, не приближает к нему:
+                    #      он не получает преимущества, и тогда решает дистанция
+                    #      от хищника.
+                    # [en] A step that moves away from the shelter does not bring the
+                    #      body closer, so it earns no advantage and the distance
+                    #      from the predator decides.
+                    progress = max(
+                        0.0,
+                        escape_gap
+                        - math.hypot(final_x - escape_goal[0], final_z - escape_goal[1]),
+                    )
+                    score = (
+                        hidden_cell,
+                        progress,
+                        distance,
+                        self._safety(world, final_x, final_z),
+                        float(clear),
+                    )
             if reverse is not None and (int(dx), int(dz)) == reverse:
                 if reverse_best is None or score > reverse_best[0]:
                     reverse_best = (score, index, clear)
                 continue
             if best is None or score > best[0]:
                 best = (score, index, clear)
+                best_room = room
+                best_hidden = 1.0 if self._shelter_cell(world, final_x, final_z) else 0.0
 
         if best is None:
             best = reverse_best
+        # [ru] Тупик не спасение: когда единственный «безопасный» ход упирается в
+        #      край карты, а хищник уже близко, тело выбирает направление с
+        #      простором впереди, даже сделав один шаг чуть ближе. Хищник проходит
+        #      одну клетку за ход, тело две: пробежать мимо него можно, запереться
+        #      в углу нельзя — там тело получают удар за ударом. Укрытие при этом
+        #      всегда остаётся лучшим тупиком.
+        # [en] A dead end is not safety: when the only "safe" run ends at the map
+        #      edge and the predator is already close, the body takes the direction
+        #      with room ahead even after one step nearer. The predator covers one
+        #      cell per turn, the body two: running past him is possible, cornering
+        #      oneself is not — there the blows fall one after another. A shelter is
+        #      always the exception: it is the best dead end there is.
+        if (
+            best is not None
+            and best_room <= 0.0
+            and best_hidden <= 0.0
+            and closing is not None
+            and current_gap is not None
+            and current_gap <= self._danger_range() * 1.5
+        ):
+            best = closing
         if best is None:
+            held = self._shelter_hold(world)
+            if held is not None:
+                return held
             self.dir_index = (self.dir_index + 2) % len(DIRECTIONS)
             return {
                 "success": False,
@@ -985,7 +1639,7 @@ class GridBody:
             # [en] Already there: do not shuffle or step off the target.
             return {"success": True, "reason": "already_at_target", "effects": {"arrived": True}}
 
-        best: Optional[Tuple[Tuple[float, int], int, int]] = None
+        best: Optional[Tuple[int, Tuple[float, int], int, int]] = None
         # [ru] Обратный шаг (назад в предыдущую клетку) пробуем только если
         #      другого свободного пути к цели нет: иначе в тупике или у
         #      препятствия бот зацикливается «шаг туда — шаг назад», а не
@@ -997,28 +1651,75 @@ class GridBody:
         reverse: Optional[Tuple[int, int]] = None
         if self.last_move_dir is not None:
             reverse = (-int(self.last_move_dir[0]), -int(self.last_move_dir[1]))
-        reverse_best: Optional[Tuple[Tuple[float, int], int, int]] = None
         for index, (dx, dz) in enumerate(DIRECTIONS):
+            if self._leaves_shelter(
+                world, self.x + dx * self.step_size, self.z + dz * self.step_size
+            ):
+                # [ru] Спрятанное тело не выходит в клетку под ударом: внутри
+                #      дома оно может двигаться и есть, а за дверь выходит
+                #      только когда там не ждут.
+                # [en] A hidden body does not step out into a cell under the
+                #      blow: inside the house it can still move and eat, and it
+                #      goes through the door only when nobody waits there.
+                continue
             clear = self._clear_cells(world, dx, dz, limit)
             if clear <= 0:
                 continue
+            # [ru] Длину рывка выбирают тоже по цели: бежать дальше выгодно,
+            #      только пока каждый следующий клетка приближает. Иначе забег в
+            #      свободный коридор уносит тело от укрытия в противоположную
+            #      сторону.
+            # [en] The stride length is judged against the target too: running
+            #      farther only pays while every extra cell closes the distance.
+            #      Otherwise a dash down an open corridor carries the body away
+            #      from the shelter it was aiming at.
+            steps = 1
+            distance = math.hypot(
+                self.x + dx * self.step_size - target_position[0],
+                self.z + dz * self.step_size - target_position[1],
+            )
+            while steps < clear:
+                next_x = self.x + dx * self.step_size * (steps + 1)
+                next_z = self.z + dz * self.step_size * (steps + 1)
+                if self._walks_into_the_blow(world, next_x, next_z):
+                    # [ru] Рывок обрывается перед клеткой, которую хищник
+                    #      достанет своим следующим шагом: пробежать мимо него
+                    #      на полном ходу нельзя.
+                    # [en] The run breaks before a cell the predator takes with its
+                    #      next step: one does not sprint past him.
+                    break
+                next_distance = math.hypot(
+                    next_x - target_position[0],
+                    next_z - target_position[1],
+                )
+                if next_distance >= distance:
+                    break
+                steps, distance = steps + 1, next_distance
+            clear = steps
             final_x = self.x + dx * self.step_size * clear
             final_z = self.z + dz * self.step_size * clear
-            distance = math.hypot(
-                final_x - target_position[0],
-                final_z - target_position[1],
-            )
-            score = (-distance, clear)
-            if reverse is not None and (int(dx), int(dz)) == reverse:
-                if reverse_best is None or score > reverse_best[0]:
-                    reverse_best = (score, index, clear)
-                continue
-            if best is None or score > best[0]:
-                best = (score, index, clear)
+            score = (-distance, clear, self._safety(world, final_x, final_z))
+            back = reverse is not None and (int(dx), int(dz)) == reverse
+            risky = self._predator_blocks(world, final_x, final_z)
+            # [ru] Порядок выбора: сначала свободный ход вперёд; потом обратный
+            #      (только чтобы не топтаться); и лишь в последнюю очередь —
+            #      клетка под ударом хищника. Так тело не идёт к цели через
+            #      клетку, которую хищник достанет своим следующим шагом,
+            #      если есть другой путь.
+            # [en] Choice order: first a free step onward, then the reverse step
+            #      (only to avoid shuffling), and last of all a cell under the
+            #      predator's blow. The body does not walk to its target through
+            #      a cell the predator takes with its next step while another way
+            #      exists.
+            rank = 2 + int(back) if risky else int(back)
+            entry = (rank, score, index, clear)
+            if best is None or entry[0] < best[0] or (entry[0] == best[0] and score > best[1]):
+                best = entry
 
         if best is None:
-            best = reverse_best
-        if best is None:
+            held = self._shelter_hold(world)
+            if held is not None:
+                return held
             self.dir_index = (self.dir_index + 1) % len(DIRECTIONS)
             return {
                 "success": False,
@@ -1026,7 +1727,7 @@ class GridBody:
                 "effects": {"heading": self.heading},
             }
 
-        _, index, clear = best
+        _, _, index, clear = best
         self.dir_index = index
         result = self._move_cells(world, 1.0, clear)
         effects = result.setdefault("effects", {})
@@ -1092,6 +1793,15 @@ class GridBody:
             if prey_id is None:
                 prey_id = getattr(obj, "id", None)
         self._remove_object(world, obj)
+        # [ru] Взятая еда уходит и из карты памяти: без этого «иду к ближайшей
+        #      известной еде» весь сценарий шагает к клетке, где яблоко уже
+        #      съедено, и до цели не доходит.
+        # [en] Taken food leaves the map memory too: without this "walk to the
+        #      nearest known food" keeps stepping to a cell whose apple was
+        #      already eaten and never arrives at the goal.
+        if self.map_memory is not None:
+            self.map_memory.consume(float(getattr(obj, "x", 0.0) or 0.0),
+                                    float(getattr(obj, "z", 0.0) or 0.0), kind)
         self.food_collected += 1
         self.food_reserve += 1
         if kind == "prey":
@@ -1178,15 +1888,7 @@ class GridBody:
         world = self._world
         if world is None:
             return False
-        getter = getattr(world, "get_object_at", None)
-        if not callable(getter):
-            return False
-        obj = getter(self.x, self.z)
-        if obj is None or _kind(obj) != "shelter":
-            return False
-        metadata = getattr(obj, "metadata", None) or {}
-        allowed = metadata.get("entry_roles") or ["player", "kin"]
-        return self.role in allowed
+        return self._shelter_cell(world, self.x, self.z)
 
     def _eat(self, amount: int = 1) -> Dict[str, Any]:
         """[ru] Съесть пищу: в укрытии запас неограничен (лечение до 100% без
@@ -1293,6 +1995,17 @@ class GridBody:
             result = self._explore(world, command.value)
             self.last_command = command.to_dict()
             return result
+        if op == "hide":
+            run_cells = max(1, int(round(self.run_step_size / max(self.step_size, 0.1))))
+            cells = int(command.params.get("cells", run_cells) or run_cells)
+            self.last_move_mode = "run" if cells > 1 else "walk"
+            result = self._hide(
+                world,
+                command.value or command.params.get("shelter_position"),
+                cells,
+            )
+            self.last_command = command.to_dict()
+            return result
         if op == "grab":
             if world is None:
                 self.last_command = command.to_dict()
@@ -1355,27 +2068,87 @@ class GridBody:
         self.last_command = command.to_dict()
         return {"success": False, "reason": f"unknown_op:{op}", "effects": {}}
 
+    def _straight_on(self, choices: List[int]) -> int:
+        """[ru] Из свободных направлений берём самое «прямое»: исследователь
+             ходит длинными проходами через карту, а не дёргается на месте,
+             поэтому новых клеток за те же шаги он видит больше.
+        [en] Among the free directions take the straightest one: an explorer
+             walks long sweeps across the map instead of jittering in place, so
+             the same number of steps reveals more cells."""
+        hx, hz = self.heading
+
+        def turn(index: int) -> float:
+            dx, dz = DIRECTIONS[index]
+            return math.acos(max(-1.0, min(1.0, dx * hx + dz * hz)))
+
+        smallest = min(turn(index) for index in choices)
+        straight = [index for index in choices if turn(index) <= smallest + 1e-9]
+        return self.rng.choice(straight)
+
     def _explore(self, world: Any, value: Any = None) -> Dict[str, Any]:
         candidates: List[int] = []
         fallback: List[int] = []
+        risky: List[int] = []
         for index, (dx, dz) in enumerate(DIRECTIONS):
             x = self.x + dx * self.step_size
             z = self.z + dz * self.step_size
             if world is not None:
                 if not self._in_bounds(world, x, z):
                     continue
-                if self._object_at(world, x, z) is not None:
+                obj = self._object_at(world, x, z)
+                if obj is not None and _kind(obj) != "food":
+                    # [ru] Еда для исследователя не стена: он идёт в её клетку и
+                    #      подбирает её, как при любом другом ходе.
+                    # [en] Food is not a wall to the explorer: it steps onto that
+                    #      cell and picks the food up, like during any other move.
+                    continue
+                if self._hazard_blocks(world, x, z):
+                    # [ru] Костёр для тела как стена: исследование не ведёт в огонь.
+                    # [en] A campfire is a wall to the body: exploring never walks
+                    #      into the burn zone.
+                    continue
+                if self._leaves_shelter(world, x, z) or (
+                    self._shelter_locked(world) and not self._shelter_cell(world, x, z)
+                ):
+                    # [ru] Хищник рядом: исследовать можно только внутри дома.
+                    #      Шаг наружу подставился бы под его следующий ход.
+                    # [en] A predator is near: exploring continues inside the
+                    #      house only. A step out would offer itself to his next move.
+                    continue
+                if self._walks_into_the_blow(world, x, z):
+                    # [ru] В пасть хищника не ходят: такое направление остаётся
+                    #      на последний случай, когда другого выхода нет.
+                    # [en] Not into the predator's jaws: such a direction stays for
+                    #      the last case, when no other way exists.
+                    risky.append(index)
                     continue
             edge = tuple(sorted(((self.x, self.z), (x, z))))
             if edge not in self.visited_edges_set:
                 candidates.append(index)
             else:
                 fallback.append(index)
-        choices = candidates or fallback
+        choices = candidates or fallback or risky
         if not choices:
+            held = self._shelter_hold(world)
+            if held is not None:
+                return held
             self.dir_index = (self.dir_index + 1) % len(DIRECTIONS)
             return {"success": False, "reason": "no_free_direction", "effects": {"heading": self.heading}}
-        self.dir_index = self.rng.choice(choices)
+        margins = {index: self._hazard_margin(world, *self._cell_at(index)) for index in choices}
+        if self._known_fires(world) and max(margins.values()) < FIRE_CAUTION_MARGIN:
+            # [ru] Костёр в двух шагах: среди свободных направлений берём те, что
+            #      дают наибольший запас до зоны ожога. Входить в саму зону уже
+            #      запретил _hazard_blocks, поэтому дальше этого запаса безопасность
+            #      не должна перебивать прямой ход — иначе бот уходит в дальний угол
+            #      и топчется у стены.
+            # [en] A campfire is two steps away: among the free directions take the
+            #      ones with the largest margin from the burn zone. Entering the zone
+            #      itself is already forbidden by _hazard_blocks, so beyond this
+            #      margin safety must not outrank a straight walk — otherwise the bot
+            #      retreats to the far corner and paces against the wall.
+            best_margin = max(margins.values())
+            choices = [index for index in choices if margins[index] >= best_margin]
+        self.dir_index = self._straight_on(choices)
         return self._move(world, 1.0) if world is not None else {
             "success": False,
             "reason": "no_world_for_explore",

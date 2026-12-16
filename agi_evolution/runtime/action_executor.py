@@ -204,14 +204,46 @@ class RetreatSchema(BaseSchema):
         return 0.25 if success else -0.03
 
 
+class HideSchema(BaseSchema):
+    """[ru] Спрятаться: уйти в ближайшее известное укрытие и остаться в нём."""
+    """[en] Hide: walk into the nearest known shelter and stay inside it."""
+
+    kind = "hide"
+    aliases = ("take_shelter", "shelter", "hide_in_shelter")
+
+    def expand(self, action, body):
+        target = _position(action.target) or _position(action.params.get("shelter_position"))
+        cells = int(action.params.get("cells", 0) or 0)
+        if cells <= 0:
+            # [ru] К укрытию бегут, а не идут: хищник догоняет шагом.
+            # [en] One runs to a shelter rather than walks: a predator gains on a walk.
+            cells = _run_cells(body)
+        return [EffectorCommand("locomotion", "hide", value=target, params={"cells": cells})]
+
+    def reward(self, action, success, body):
+        return 0.3 if success else -0.04
+
+
 class ApproachSchema(BaseSchema):
     kind = "approach"
     aliases = ("go_to",)
 
     def expand(self, action, body):
         target = _position(action.target) or _position(action.params.get("target"))
+        cells = int(action.params.get("cells", 0) or 0)
+        if cells <= 0:
+            # [ru] За добычей бегут: она отступает на клетку за каждый шаг, и
+            #      шагом её не настигнуть — дистанция висит на двух клетках всю
+            #      смену. К еде, укрытию и цели идут пешком: они стоят на месте,
+            #      и лишний раз носиться по полю опаснее, чем быстрее приходить.
+            # [en] One runs after prey: it gives ground a cell every step, so a
+            #      walk never closes the gap — the distance hangs at two cells
+            #      for the whole scenario. To food, shelters and the goal the
+            #      body walks: they stand still, and galloping about the field
+            #      is riskier than arriving a little later.
+            cells = _run_cells(body) if action.params.get("moving_target") else 1
         return [
-            EffectorCommand("locomotion", "move_toward", value=target, params={"cells": 1}),
+            EffectorCommand("locomotion", "move_toward", value=target, params={"cells": cells}),
         ]
 
     def reward(self, action, success, body):
@@ -441,6 +473,7 @@ def build_default_registry() -> ActionRegistry:
         AvoidSchema(),
         FleeSchema(),
         RetreatSchema(),
+        HideSchema(),
         ApproachSchema(),
         ChaseSchema(),
         InvestigateSchema(),

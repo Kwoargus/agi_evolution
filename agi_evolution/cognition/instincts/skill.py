@@ -162,7 +162,13 @@ class InstinctSkill(Skill):
                 ),
                 priority=priority,
                 confidence=min(1.0, similarity),
-                latency_ms=0.6,
+                # [ru] Задержка паттерна: сложные комплексы медленнее, быстрые
+                #      спасательные (спрятаться) задают latency_ms сами, чтобы
+                #      успеть раньше рефлексов.
+                # [en] Pattern latency: deliberate complexes are slow, quick
+                #      rescue complexes (hiding) declare latency_ms themselves
+                #      to act before reflexes.
+                latency_ms=float(pattern.get("latency_ms", 0.6)),
                 risk=0.1,
                 rule_id=pattern_id,
                 explanation={

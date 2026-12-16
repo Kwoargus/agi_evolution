@@ -26,11 +26,18 @@ class MindConfig:
     max_proposals: int = 64
     memory_size: int = 5000
     thinking_on_veto: bool = True
+    failure_penalty: float = 1.5
+    failure_window: int = 12
+    failure_limit: int = 3
 
 
 class Mind:
     """[ru] Координатор уровней психики."""
     """[en] Coordinator of psyche levels."""
+
+    # [ru] Уход от угрозы: все способы отступить одним списком.
+    # [en] Backing away from a threat: every way of retreating in one list.
+    _FLEE_KINDS = ("flee", "run_away", "avoid", "retreat", "move_backward")
 
     def __init__(
         self,
@@ -55,6 +62,11 @@ class Mind:
         self.executor = executor or Executor()
         self.outcomes = outcomes or OutcomeLog()
         self.memory: deque = deque(maxlen=max(1, self.config.memory_size))
+        # [ru] Недавние неудачи правил: правило, которое только что не смогло
+        #      исполниться, не должно вечно перебивать остальные.
+        # [en] Recent rule failures: a rule that just could not be carried out
+        #      must not outvote the others forever.
+        self.recent_failures: Dict[str, Dict[str, int]] = {}
         self.last_proposals: List[Proposal] = []
         self.last_decision: Optional[Decision] = None
         self.last_perception: Optional[Perception] = None
@@ -115,6 +127,100 @@ class Mind:
     def _consciousness(self) -> Optional[Skill]:
         return self.skill("consciousness")
 
+    def _failure_keys(self, rule_id: Optional[str], skill_id: Optional[str], kind: str) -> List[str]:
+        keys = []
+        for value in (rule_id, skill_id, kind):
+            if value and str(value) not in keys:
+                keys.append(str(value))
+        return keys
+
+    def _note_failure(self, result) -> None:
+        """[ru] Запомнить, что правило не смогло исполниться.
+        [en] Remember that a rule could not be carried out."""
+        keys = self._failure_keys(result.rule_id, result.skill_id, result.action.kind)
+        if not keys:
+            return
+        failures = self.recent_failures
+        if len(failures) > 64:
+            cutoff = self.step_count - max(1, int(self.config.failure_window))
+            for key in [k for k, value in failures.items() if int(value["step"]) < cutoff]:
+                failures.pop(key, None)
+        for key in keys:
+            record = failures.get(key)
+            if record is None:
+                record = {"count": 0, "step": 0}
+                failures[key] = record
+            elif self.step_count - int(record["step"]) > max(1, int(self.config.failure_window)):
+                # [ru] Прежний провал был слишком давно: считать заново, иначе
+                #      правило заплатит за давние ошибки.
+                # [en] The earlier failure was too long ago: count again, otherwise
+                #      the rule pays for old mistakes.
+                record["count"] = 0
+            record["count"] += 1
+            record["step"] = self.step_count
+
+    def _note_success(self, result) -> None:
+        """[ru] Успех снимает подозрение с правила.
+        [en] Success clears the suspicion about a rule."""
+        for key in self._failure_keys(result.rule_id, result.skill_id, result.action.kind):
+            self.recent_failures.pop(key, None)
+
+    def _failure_penalty(self, proposal: Proposal) -> float:
+        """[ru] Штраф за недавние провалы этого правила: сильный сразу после
+             провала и быстро угасающий, чтобы бот не застревал в действии,
+             которое упорно не получается.
+        [en] Penalty for this rule's recent failures: strong right after the
+             failure and fast fading, so the body does not get stuck repeating
+             an action that keeps failing."""
+        if not self.recent_failures:
+            return 0.0
+        weight = max(0.0, float(self.config.failure_penalty))
+        window = max(1, int(self.config.failure_window))
+        total = 0.0
+        for key in self._failure_keys(proposal.rule_id, proposal.skill_id, proposal.action.kind):
+            record = self.recent_failures.get(key)
+            if record is None:
+                continue
+            age = self.step_count - int(record["step"])
+            if age > window:
+                continue
+            total += weight * max(1, int(record["count"])) * (0.75 ** max(0, age - 1))
+        return min(4.0, total)
+
+    def _exhausted(self, proposal: Proposal) -> bool:
+        """[ru] Правило исчерпано: то же самое предложение провалилось столько
+             раз подряд, что штраф уже не помогает, и бот топчется на месте.
+             Заблокировано только это правило (по его идентификатору), а не само
+             действие, поэтому другое правило тем же действием воспользуется.
+             Бегство от угрозы не отстраняется никогда: когда угроза в поле
+             зрения, заменять её «просто поиском» значит отправить тело прямо к
+             хищнику, и бот платит за это жизнью.
+        [en] The rule is exhausted: this very proposal failed so many times in a
+             row that the penalty no longer helps and the body stamps on the spot.
+             Only this rule is blocked (by its own identifier), not the action, so
+             another rule may still use the same action. Fleeing from a threat is
+             never set aside: while the threat is in sight, replacing it with
+             "plain searching" sends the body straight at the predator, and the
+             body pays for that with its life."""
+        if proposal.action.kind in self._FLEE_KINDS:
+            return False
+        limit = int(self.config.failure_limit)
+        if limit <= 0 or not self.recent_failures:
+            return False
+        window = max(1, int(self.config.failure_window))
+        for key in (proposal.rule_id, proposal.skill_id):
+            if not key:
+                continue
+            record = self.recent_failures.get(str(key))
+            if record is None:
+                continue
+            age = self.step_count - int(record["step"])
+            if age > window:
+                continue
+            if int(record["count"]) >= limit:
+                return True
+        return False
+
     def decide(self, perception: Perception, bot: Any = None) -> Decision:
         self.last_perception = perception
         self.step_count += 1
@@ -126,10 +232,47 @@ class Mind:
         if thinking_proposal is not None:
             proposals.append(thinking_proposal)
 
+        # [ru] В укрытии тело недосягаемо: хищник и огонь не причиняют вреда,
+        #      поэтому бегства внутри не бывает — каждый такой шаг только
+        #      выталкивает тело на открытое место и тратит время. Внутри
+        #      остаются поиск, подход, еда и вход в укрытие, так что прятаться
+        #      надолго тело не принуждается.
+        # [en] Inside a shelter the body is out of reach: neither the predator nor
+        #      the fire harms it, so fleeing indoors makes no sense — every such
+        #      step only pushes the body onto open ground and wastes time.
+        #      Searching, approaching, eating and entering a shelter stay
+        #      available, so the body is not forced to camp.
+        if perception.signal("in_shelter", 0.0) > 0.0:
+            indoors = [
+                proposal for proposal in proposals
+                if proposal.action.kind not in self._FLEE_KINDS
+            ]
+            if indoors:
+                proposals = indoors
+
         consciousness = self._consciousness()
         if consciousness is not None and hasattr(consciousness, "filter"):
             proposals = consciousness.filter(proposals, perception, self)
         proposals = proposals[: max(1, self.config.max_proposals)]
+        # [ru] Штраф за недавние неудачи правила: «спрятаться» в перекрытое
+        #      укрытие не может вечно перебивать другие решения.
+        # [en] Penalty for a rule's recent failures: "hide" into a blocked
+        #      shelter cannot outvote the other decisions forever.
+        proposals = [
+            proposal.copy_with(penalty=self._failure_penalty(proposal))
+            for proposal in proposals
+        ]
+        # [ru] Правило, которое шаг за шагом не исполняется, отстраняется на
+        #      время окна: бот не должен топтаться на месте ради действия,
+        #      которое тело физически не может выполнить. Если осталось ничего
+        #      — оставляем всё, решение должно быть.
+        # [en] A rule that fails step after step is set aside for the window:
+        #      the body must not stamp on the spot for an action it physically
+        #      cannot carry out. If nothing would remain, everything stays —
+        #      a decision has to exist.
+        usable = [proposal for proposal in proposals if not self._exhausted(proposal)]
+        if usable:
+            proposals = usable
         proposals.sort(key=lambda proposal: proposal.score(), reverse=True)
         self.last_proposals = proposals
 
@@ -145,7 +288,11 @@ class Mind:
         threat = perception.signal("threat", 0.0)
         safety = [
             proposal for proposal in proposals
-            if proposal.action.kind in ("flee", "run_away", "avoid", "retreat", "move_backward")
+            # [ru] «Спрятаться» — тоже спасение: когда угроза рядом, нельзя
+            #      отбрасывать уход в укрытие как «несанкционированное» действие.
+            # [en] "Hide" is safety too: when a threat is near, leaving for a
+            #      shelter must not be discarded by the safety filter.
+            if (proposal.action.kind in self._FLEE_KINDS or proposal.action.kind == "hide")
             and proposal.priority >= self.config.safety_priority
             and threat > 0.0
         ]
@@ -214,6 +361,17 @@ class Mind:
             "reward": result.reward,
             "effects": dict(result.effects),
         })
+        # [ru] Неудача действия запоминается: то же правило в следующем шаге
+        #      получит штраф, пока не откроется другой путь. Мёртвое тело и
+        #      вынужденное ожидание правилами не считаются.
+        # [en] A failed action is remembered: the same rule is penalized on the
+        #      next step until another way opens. A dead body and a forced wait
+        #      are not rule failures.
+        if result.reason != "bot_dead" and result.action.kind != "wait":
+            if result.success:
+                self._note_success(result)
+            else:
+                self._note_failure(result)
         for skill in self.skills.values():
             if result.skill_id is None or result.skill_id == skill.skill_id or skill.observes_all:
                 try:
@@ -226,6 +384,7 @@ class Mind:
         self.last_decision = None
         self.last_perception = None
         self.step_count = 0
+        self.recent_failures.clear()
         for skill in self.skills.values():
             skill.reset()
         if full:

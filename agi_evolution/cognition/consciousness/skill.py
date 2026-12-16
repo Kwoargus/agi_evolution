@@ -73,6 +73,18 @@ class ConsciousnessSkill(Skill):
                 fruits = int(getattr(body, "fruits", 0) or 0)
                 meat = int(getattr(body, "meat", 0) or 0)
                 food = max(food, fruits + meat)
+            sheltered = bool(perception.get("in_shelter", 0.0))
+            if not sheltered and body is not None:
+                try:
+                    sheltered = bool(body._in_shelter())
+                except Exception:  # pragma: no cover - defensive
+                    sheltered = False
+            # [ru] В жилище запаса еды нет, но припас там бесконечный: есть
+            #      можно и с пустым инвентарём — это способ восстановиться.
+            # [en] A shelter holds no inventory, but its stock is unlimited: the
+            #      bot may eat with an empty inventory — that is how it recovers.
+            if proposal.action.kind == "eat" and sheltered:
+                return True
             if food <= 0:
                 self.last_vetoes.append({
                     "skill_id": proposal.skill_id,

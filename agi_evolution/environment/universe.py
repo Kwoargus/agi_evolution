@@ -56,6 +56,11 @@ class UniverseConfig:
     fire_decay: float = 0.0
     fire_damage: float = 8.0
     predator_damage: float = 10.0
+    # [ru] Лечение в укрытии: за шаг бот восстанавливает эту долю от
+    #      максимального здоровья (укрытие даёт защиту и бесконечный припас).
+    # [en] Recovery inside a shelter: each step the bot regains this share of
+    #      its maximum health (a shelter gives protection and an unlimited stock).
+    shelter_heal_rate: float = 0.10
     # [ru] Дальность «зрения» хищника: он замечает бота только ближе этого
     #      расстояния и теряет его из вида, когда бот дальше.
     # [en] The predator's "sight" range: it notices the bot only within this
@@ -91,6 +96,7 @@ class UniverseConfig:
         self.fire_decay = max(0.0, float(self.fire_decay))
         self.fire_damage = max(0.0, float(self.fire_damage))
         self.predator_damage = max(0.0, float(self.predator_damage))
+        self.shelter_heal_rate = max(0.0, min(1.0, float(self.shelter_heal_rate)))
         self.predator_range = max(0.0, float(self.predator_range))
         self.prey_flee_range = max(0.0, float(self.prey_flee_range))
         self.prey_catch_range = max(0.0, float(self.prey_catch_range))
@@ -181,6 +187,13 @@ class Universe:
         # [en] "Escape the predator": latched when a predator ever ends up in a
         #      cell adjacent to the bot (which is forbidden).
         self._predator_adjacent = False
+        # [ru] Счётчики огня и укрытия: сколько ожогов получил бот, сколько
+        #      шагов он провёл в жилище и сколько здоровья там восстановил.
+        # [en] Fire and shelter counters: burn damage the bot took, how many
+        #      steps it spent inside a shelter and how much health it regained.
+        self._fire_damage_taken = 0.0
+        self._sheltered_steps = 0
+        self._healed_in_shelter = 0.0
         # [ru] Социальные счётчики и уже приветствованные пары.
         # [en] Social counters and already greeted pairs.
         self._greetings = 0
@@ -1014,6 +1027,9 @@ class Universe:
         self._visited_cells.clear()
         self._predator_struck = False
         self._predator_adjacent = False
+        self._fire_damage_taken = 0.0
+        self._sheltered_steps = 0
+        self._healed_in_shelter = 0.0
         self._goal_reached = False
         self._greetings = 0
         self._food_shared = 0
@@ -1081,6 +1097,7 @@ class Universe:
         self._step_bots()
         self._broadcast_sensations()
         self._update_interactions()
+        self._update_shelter_recovery()
         self._check_completion()
         if self.config.log_steps:
             self.log("world", "universe", "step", state=self.state)
@@ -1208,6 +1225,21 @@ class Universe:
         # [en] The predator does not see bots hidden in a shelter.
         bot = self._nearest_bot(obj, exclude_sheltered=True)
         if bot is None:
+            # [ru] Все боты спрятались: хищник их не видит, но и не должен
+            #      караулить у двери жилища — он идёт искать, пока добыча
+            #      не покажется снова. Стоящий у двери хищник запирал бы бота
+            #      в укрытии навсегда.
+            # [en] Every bot is hidden: the predator cannot see them, but it must
+            #      not ambush the shelter door either — it goes off searching until
+            #      prey shows itself again. A predator waiting at the door would
+            #      lock the bot in the shelter forever.
+            hidden = self._nearest_bot(obj)
+            if (
+                hidden is not None
+                and distance(hidden, obj) <= self.config.predator_range
+            ):
+                self._wander(obj)
+                return
             if self.rng.random() < 0.25:
                 self._wander(obj)
             return
@@ -1298,6 +1330,14 @@ class Universe:
                 for bot in self._player_bots():
                     if not self._bot_alive(bot):
                         continue
+                    # [ru] Спрятавшийся в укрытии бот недоступен хищнику:
+                    #      тот не может войти в жилище, поэтому соседняя клетка
+                    #      снаружи не считается нарушением «убежать».
+                    # [en] A bot hidden in a shelter is out of the predator's
+                    #      reach: it cannot enter the shelter, so the adjacent
+                    #      cell outside does not violate "escape the predator".
+                    if self._bot_sheltered(bot):
+                        continue
                     if distance(obj, bot) <= self.config.predator_adjacent_distance:
                         self._predator_adjacent = True
                         self.log(
@@ -1328,6 +1368,37 @@ class Universe:
                     continue
                 self._greeted.add(key)
                 self._deliver_greeting(first, second)
+
+    def _update_shelter_recovery(self) -> None:
+        """[ru] Жизнь в укрытии: шаги в жилище засчитываются, а здоровье
+             восстанавливается (там защита от хищника и огня и бесконечный
+             припас).
+        [en] Life inside a shelter: sheltered steps are counted and health
+             regains (there the bot is safe from predator and fire and the food
+             stock is unlimited)."""
+        rate = float(self.config.shelter_heal_rate)
+        if rate <= 0.0:
+            return
+        for bot in self.bots:
+            if not self._bot_alive(bot) or not self._bot_sheltered(bot):
+                continue
+            self._sheltered_steps += 1
+            health = self._bot_health(bot)
+            body = getattr(bot, "body", bot)
+            maximum = float(getattr(body, "max_hp", 100.0) or 100.0)
+            if health >= maximum:
+                continue
+            regain = min(maximum - health, max(0.1, maximum * rate))
+            self._set_bot_health(bot, health + regain)
+            self._healed_in_shelter += regain
+            self.log(
+                "bot",
+                self._bot_id(bot),
+                "healed_in_shelter",
+                step=self.step_index,
+                amount=round(regain, 2),
+                health=round(self._bot_health(bot), 2),
+            )
 
     def _catch_prey(self, bot: Any, obj: UniverseObject) -> None:
         """[ru] Поймать добычу: убрать с карты и положить мясо в инвентарь."""
@@ -1471,6 +1542,8 @@ class Universe:
         after = max(0.0, before - float(amount))
         self._set_bot_health(bot, after)
         dealt = before - after
+        if cause == "fire":
+            self._fire_damage_taken += dealt
         if dealt > 0:
             source_id = getattr(source, "object_id", None)
             source_position = None
@@ -1835,6 +1908,13 @@ class Universe:
             predator_distance = min(
                 distance(bot, obj) for bot in alive for obj in predators
             )
+        # [ru] Игроки отдельно: задачи сценария («собрать еду», «выжить»,
+        #      «здоровье») проверяются по ботам-игрокам, а соплеменник —
+        #      помощник, чья добытая еда не должна закрывать задачи игрока.
+        # [en] Players counted apart: the scenario tasks ("collect food",
+        #      "survive", "health") are judged on player bots, and a kinsman's
+        #      gathered food must not complete the player's tasks.
+        players = self._player_bots()
         return {
             "scenario": self.config.scenario,
             "mode": self.config.mode,
@@ -1852,6 +1932,15 @@ class Universe:
             "alive": len(alive),
             "dead": len(self.bots) - len(alive),
             "food_collected": sum(self._bot_food_collected(bot) for bot in self.bots),
+            # [ru] Метрики игроков отдельно: задачи сценария («собрать N еды»,
+            #      «выжить», «здоровье») judged по игрокам, а соплеменник —
+            #      помощник, чья еда не должна закрывать задачи игрока.
+            # [en] Player-only metrics: the scenario tasks ("collect N food",
+            #      "survive", "health") are judged on player bots, and a kinsman's
+            #      gathered food must not complete the player's tasks.
+            "player_food_collected": sum(self._bot_food_collected(bot) for bot in players),
+            "player_alive": sum(1 for bot in players if self._bot_alive(bot)),
+            "player_total_health": round(sum(self._bot_health(bot) for bot in players), 2),
             "fruits": sum(int(getattr(getattr(bot, "body", None), "fruits", 0) or 0) for bot in self.bots),
             "meat": sum(int(getattr(getattr(bot, "body", None), "meat", 0) or 0) for bot in self.bots),
             "food_eaten": sum(int(getattr(getattr(bot, "body", None), "food_eaten", 0) or 0) for bot in self.bots),
@@ -1871,13 +1960,16 @@ class Universe:
             "explored_percent": round(self._explored_percent(), 1),
             "predator_struck": self._predator_struck,
             "predator_adjacent": self._predator_adjacent,
+            "fire_damage_taken": round(self._fire_damage_taken, 2),
+            "sheltered_steps": self._sheltered_steps,
+            "healed_in_shelter": round(self._healed_in_shelter, 2),
             "predator_distance": predator_distance,
             "goal": list(self.goal) if self.goal is not None else None,
             "goal_distance": goal_distance,
             "goal_reached": self._goal_reached,
             "kin": sum(1 for bot in self.bots if self._bot_role(bot) == "kin"),
-            "players": len(self._player_bots()),
-            "sheltered": sum(1 for bot in self._player_bots() if self._bot_sheltered(bot)),
+            "players": len(players),
+            "sheltered": sum(1 for bot in players if self._bot_sheltered(bot)),
             "greetings": self._greetings,
             "food_shared": self._food_shared,
             "knowledge_shared": self._knowledge_shared,

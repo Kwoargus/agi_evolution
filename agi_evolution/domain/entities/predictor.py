@@ -38,6 +38,18 @@ FEATURE_NAMES: Tuple[str, ...] = (
     "goal_priority",
     "known_cells_norm",
     "novelty",
+    # [ru] Огонь и укрытие: опасность ожога, факт видимого костра, наличие и
+    #      близость жилища, близость хищника. Без этих признаков предиктор не
+    #      может ни держаться подальше от костра, ни прятаться в укрытии.
+    # [en] Fire and shelter: burn danger, the fact that a campfire is visible,
+    #      whether a shelter is available and how near it is, and how near the
+    #      predator is. Without them the predictor can neither keep away from a
+    #      campfire nor take shelter.
+    "fire_danger",
+    "fire_nearby",
+    "shelter_available",
+    "shelter_proximity",
+    "predator_proximity",
 )
 
 # [ru] Действия, которые может выбрать предиктор.
@@ -48,6 +60,7 @@ DEFAULT_ACTIONS: Tuple[str, ...] = (
     "approach",
     "grab",
     "eat",
+    "hide",
     "explore",
     "share_food",
     "share_knowledge",
@@ -142,16 +155,30 @@ class Predictor:
             vector.append(float(value))
         return vector
 
-    def predict(self, perception: Any) -> Optional[Tuple[str, float]]:
+    def ranked(self, perception: Any) -> List[Tuple[str, float]]:
+        """[ru] Все действия по убыванию вероятности: (действие, вероятность).
+        Нужен ранжированный список, потому что самый вероятный выбор не всегда
+        выполним (нельзя убегать от того, кого нет, и прятаться там, где укрытие
+        не известно), и тогда приходится брать следующий вариант.
+        [en] Every action ordered by probability: (action, probability). The
+        ranked list exists because the most likely choice is not always
+        executable (one cannot flee from something absent or hide where no
+        shelter is known), so the next option has to be taken."""
         if not self.enabled or not self.actions:
-            return None
+            return []
         probabilities = self.forward(self.feature_vector(perception))
         if not probabilities:
-            return None
-        best = max(range(len(probabilities)), key=lambda i: probabilities[i])
-        if best >= len(self.actions):
-            return None
-        return self.actions[best], float(probabilities[best])
+            return []
+        pairs = [
+            (self.actions[index], float(probabilities[index]))
+            for index in range(min(len(probabilities), len(self.actions)))
+        ]
+        pairs.sort(key=lambda pair: pair[1], reverse=True)
+        return pairs
+
+    def predict(self, perception: Any) -> Optional[Tuple[str, float]]:
+        ranked = self.ranked(perception)
+        return ranked[0] if ranked else None
 
     # -------------------------------------------------------------------- GA
     def clone(self) -> "Predictor":

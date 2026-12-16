@@ -1898,6 +1898,49 @@ class UniverseApp:
         self._notify(f"Старт бота: ({x}, {z})")
 
     # -------------------------------------------------------------- simulation
+    def load_saved_state(
+        self,
+        scenario: Optional[str] = None,
+        bot: Optional[str] = None,
+        start: bool = False,
+    ) -> None:
+        """[ru] Загрузить сохранённые сценарий и/или бота по id или названию.
+        [en] Load a saved scenario and/or bot by id or display name."""
+        if scenario:
+            query = str(scenario).strip()
+            scenario_id = next(
+                (
+                    item["scenario_id"]
+                    for item in self.scenario_store.list()
+                    if item["scenario_id"] == query
+                    or str(item.get("name") or "") == query
+                ),
+                None,
+            )
+            if scenario_id is None:
+                raise ValueError(f"Сценарий не найден: {query}")
+            self.definition = self.scenario_store.load(scenario_id)
+            self.mode = self.definition["mode"]
+            self._fill_menu_inputs()
+        if bot:
+            query = str(bot).strip()
+            bot_id = next(
+                (
+                    item["bot_id"]
+                    for item in self.bot_store.list()
+                    if item["bot_id"] == query
+                    or str(item.get("full_name") or "") == query
+                ),
+                None,
+            )
+            if bot_id is None:
+                raise ValueError(f"Сохранённый бот не найден: {query}")
+            self.current_bot = self.bot_store.load(bot_id)
+            self.selected_bot_id = bot_id
+            self._notify(f"Выбран бот: {self.current_bot.full_name}")
+        if start:
+            self._start_simulation()
+
     def _start_simulation(self) -> None:
         self._read_menu_inputs()
         self.definition = normalize_definition(self.definition)

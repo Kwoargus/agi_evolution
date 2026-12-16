@@ -9,11 +9,17 @@ CREATE TABLE IF NOT EXISTS agi_evolution.bot_genomes (
     reflex_rules jsonb NOT NULL DEFAULT '[]'::jsonb,
     instinct_patterns jsonb NOT NULL DEFAULT '[]'::jsonb,
     skills jsonb NOT NULL DEFAULT '[]'::jsonb,
+    predictor jsonb NOT NULL DEFAULT '{}'::jsonb,
     lineage jsonb NOT NULL DEFAULT '{}'::jsonb,
     content_hash text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- [ru] Добавляем колонку в уже созданные схемы (миграция идемпотентна).
+-- [en] Add the column to already-created schemas (the migration is idempotent).
+ALTER TABLE agi_evolution.bot_genomes
+    ADD COLUMN IF NOT EXISTS predictor jsonb NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE TABLE IF NOT EXISTS agi_evolution.bots (
     bot_id uuid PRIMARY KEY,
