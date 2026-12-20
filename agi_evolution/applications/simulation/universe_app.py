@@ -643,7 +643,9 @@ class LogWindow:
             suffix = ""
             if data:
                 suffix = "  " + " ".join(f"{key}={_fmt(value, 34)}" for key, value in data.items())
-            text = f"[{step}] {event}{suffix}"
+            label = entry.get("source_label")
+            prefix = f"{label}: " if label else ""
+            text = f"[{step}] {prefix}{event}{suffix}"
             color = TEXT if entry.get("scope") != "object" else (200, 218, 231)
             wrapped = wrap_text(text, fonts.mono, self.rect.width - 28)
             for line in wrapped:
@@ -990,6 +992,7 @@ class UniverseApp:
             goal=self.editor_goal,
             seed=int(self.definition.get("seed", 0) or 0),
             scenario_id=self.definition.get("scenario_id"),
+            kinsmen=self.definition.get("kinsmen"),
         )
         self.definition = definition
         return definition
@@ -2414,16 +2417,48 @@ class UniverseApp:
             entries = self._log_entries(key)
             window.draw(self.surface, self.fonts, entries)
 
+    def _bot_source_labels(self) -> Dict[str, str]:
+        labels: Dict[str, str] = {}
+        if self.universe is None:
+            return labels
+        for bot in getattr(self.universe, "bots", []):
+            bot_id = str(getattr(bot, "bot_id", "") or "")
+            if not bot_id:
+                continue
+            role = "соплеменник" if str(getattr(bot, "role", "")) == "kin" else "бот"
+            name = str(getattr(bot, "full_name", "") or "").strip()
+            labels[bot_id] = f"{role} {name}" if name else f"{role} {bot_id[:8]}"
+        return labels
+
     def _log_entries(self, key: str) -> List[Dict[str, Any]]:
         if self.universe is None:
             return []
         if key == "world":
             return self.universe.logs_view(scope="world", limit=200)
         if key == "decision":
-            return self.universe.logs_view(scope="decision", limit=200)
+            labels = self._bot_source_labels()
+            entries: List[Dict[str, Any]] = []
+            for entry in self.universe.logs_view(scope="decision", limit=200):
+                item = dict(entry)
+                label = labels.get(str(entry.get("source", "")))
+                if label:
+                    item["source_label"] = label
+                entries.append(item)
+            return entries
         if key == "bot":
-            bot_id = self.sim_bot.bot_id if self.sim_bot is not None else ""
-            return self.universe.bot_logs(bot_id, limit=200)
+            # [ru] Показываем логи всех ботов (игрока и соплеменников), чтобы
+            #      было видно реакцию второго бота на помощь.
+            # [en] Show logs of all bots (player and kinsmen) so the second
+            #      bot's reaction to help is visible.
+            labels = self._bot_source_labels()
+            entries = []
+            for entry in self.universe.logs_view(scope="bot", limit=200):
+                item = dict(entry)
+                label = labels.get(str(entry.get("source", "")))
+                if label:
+                    item["source_label"] = label
+                entries.append(item)
+            return entries
         obj = self.universe.object_by_id(self.selected_sim_id or "")
         if obj is not None:
             return self.universe.object_logs(obj.object_id, limit=200)

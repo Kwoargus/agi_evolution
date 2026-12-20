@@ -44,6 +44,7 @@ class Bot:
         config: Optional[BotConfig] = None,
         knowledge: Any = None,
         moral_filter: Any = None,
+        emotion_graph: Any = None,
         role: str = "player",
         appearance: Optional[str] = None,
     ) -> None:
@@ -65,6 +66,7 @@ class Bot:
             config=MindConfig(),
             knowledge=knowledge,
             moral_filter=moral_filter,
+            emotion_graph=emotion_graph,
         )
         self.mind.body = body
         self.max_hp = int(genome.get("max_hp", getattr(body, "max_hp", 100)) or 100)
@@ -80,12 +82,25 @@ class Bot:
         *,
         role: str = "player",
         seed: Optional[Any] = None,
+        emotion_graph: Any = None,
+        knowledge: Any = None,
+        moral_filter: Any = None,
+        health: Optional[float] = None,
+        food_reserve: int = 0,
+        x: float = 0.0,
+        z: float = 0.0,
+        heading: int = 0,
     ) -> "Bot":
         """[ru] Создать бота с телом из генома (для соплеменников и т.п.)."""
         """[en] Build a bot with a body from the genome (for kinsmen etc.)."""
         genome = genome or BotGenome.default()
         body = GridBody(
+            x=float(x),
+            z=float(z),
+            heading=int(heading),
             max_hp=int(genome.get("max_hp", 100) or 100),
+            health=health,
+            food_reserve=int(food_reserve or 0),
             step_size=float(genome.get("step_size", 1.0) or 1.0),
             run_step_size=float(genome.get("run_step_size", 2.0) or 2.0),
             move_mode=str(genome.get("move_mode", "walk") or "walk"),
@@ -103,13 +118,40 @@ class Bot:
             body,
             identity=generate_identity(seed=seed, genome_id=genome.genome_id),
             role=role,
+            emotion_graph=emotion_graph,
+            knowledge=knowledge,
+            moral_filter=moral_filter,
         )
 
     @classmethod
-    def spawn_kin(cls, *, seed: Optional[Any] = None) -> "Bot":
+    def spawn_kin(
+        cls,
+        *,
+        seed: Optional[Any] = None,
+        emotion_graph: Any = None,
+        knowledge: Any = None,
+        moral_filter: Any = None,
+        health: Optional[float] = None,
+        food_reserve: int = 0,
+        x: float = 0.0,
+        z: float = 0.0,
+        heading: int = 0,
+    ) -> "Bot":
         """[ru] Соплеменник: бот с ослабленным геномом и ролью "kin"."""
         """[en] Kinsman: a bot with a weakened genome and role "kin"."""
-        return cls.spawn(BotGenome.weakened(), role="kin", seed=seed)
+        return cls.spawn(
+            BotGenome.weakened(),
+            role="kin",
+            seed=seed,
+            emotion_graph=emotion_graph,
+            knowledge=knowledge,
+            moral_filter=moral_filter,
+            health=health,
+            food_reserve=food_reserve,
+            x=x,
+            z=z,
+            heading=heading,
+        )
 
     def _apply_body_traits(self) -> None:
         """[ru] Перенести наследуемые сенсорные поля и походку в тело."""
@@ -286,6 +328,9 @@ class Bot:
         *,
         body: Any = None,
         config: Optional[BotConfig] = None,
+        emotion_graph: Any = None,
+        knowledge: Any = None,
+        moral_filter: Any = None,
     ) -> "Bot":
         data = repository.load_bot(bot_id)
         genome = BotGenome.from_dict(data.get("genome"))
@@ -302,7 +347,16 @@ class Bot:
                 touch_range=float(genome.get("touch_range", 1.0) or 1.0),
                 smell_range=float(genome.get("smell_range", 1.5) or 1.5),
             )
-        bot = cls(genome, body, identity=identity, repository=repository, config=config)
+        bot = cls(
+            genome,
+            body,
+            identity=identity,
+            repository=repository,
+            config=config,
+            emotion_graph=emotion_graph,
+            knowledge=knowledge,
+            moral_filter=moral_filter,
+        )
         for spec in data.get("skills") or []:
             skill = bot.mind.skills.get(spec.get("skill_id"))
             if skill is not None and isinstance(spec.get("stats"), dict):
@@ -316,6 +370,9 @@ class Bot:
         body_factory: Any = None,
         repository: Any = None,
         rng: Optional[random.Random] = None,
+        emotion_graph: Any = None,
+        knowledge: Any = None,
+        moral_filter: Any = None,
     ) -> "Bot":
         child_genome = self.genome.crossover(other.genome, rng=rng)
         generation = int(child_genome.lineage.get("generation", 0))
@@ -347,6 +404,21 @@ class Bot:
             body,
             identity=identity,
             repository=repository if repository is not None else self.repository,
+            emotion_graph=(
+                emotion_graph
+                if emotion_graph is not None
+                else getattr(self.mind, "emotion_graph", None)
+            ),
+            knowledge=(
+                knowledge
+                if knowledge is not None
+                else getattr(self.mind, "knowledge", None)
+            ),
+            moral_filter=(
+                moral_filter
+                if moral_filter is not None
+                else getattr(self.mind, "moral_filter", None)
+            ),
         )
 
     def reset(self, *, full: bool = False, x: float = 0.0, z: float = 0.0) -> None:

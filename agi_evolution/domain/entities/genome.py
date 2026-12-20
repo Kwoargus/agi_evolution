@@ -25,6 +25,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 
 from agi_evolution.domain.entities.predictor import Predictor
+from agi_evolution.domain.entities.emotion_predictor import EmotionPredictor
 
 SCHEMA_VERSION = 2
 SKILL_KINDS = ("reflex", "instinct", "emotion", "thinking", "consciousness")
@@ -76,8 +77,8 @@ DEFAULT_PARAMS: Dict[str, Any] = {
 
 _SPECIAL_KEYS = {
     "params", "reflex_rules", "instinct_patterns", "skills", "predictor",
-    "lineage", "schema_version", "genome_id", "identity_ref", "metadata",
-    "content_hash",
+    "emotion_predictor", "lineage", "schema_version", "genome_id",
+    "identity_ref", "metadata", "content_hash",
 }
 
 
@@ -245,10 +246,18 @@ def _default_reflex_rules() -> List[Dict[str, Any]]:
 def _default_instinct_patterns() -> List[Dict[str, Any]]:
     return [
         {
+            # [ru] Хищник рядом И здоровье ниже 30% → бежать. Оба условия
+            #      обязательны: один низкий health_ratio без хищника не должен
+            #      превращать раненого соплеменника в беглеца.
+            # [en] Predator nearby AND health below 30% -> run away. Both
+            #      conditions are required: low health_ratio alone without a
+            #      predator must not turn an injured kinsman into a fugitive.
             "id": "in-predator-low-health",
-            "signals": {"predator_smell": 0.8, "health_ratio": 0.3},
-            "tolerance": 0.3,
-            "min_score": 0.3,
+            "conditions": [
+                {"signal": "predator_smell", "op": ">", "value": 0.3, "weight": 1.0},
+                {"signal": "health_ratio", "op": "<", "value": 0.3, "weight": 1.0},
+            ],
+            "min_score": 1.0,
             "action": "run_away",
             "priority": 1.5,
         },
@@ -342,6 +351,29 @@ def _default_instinct_patterns() -> List[Dict[str, Any]]:
             "min_score": 1.0,
             "action": "explore",
             "priority": 0.6,
+        },
+        {
+            # [ru] Комплекс «фуражировка раненого»: здоровье ниже нормы →
+            #      идти искать пищу и новые клетки. Без этого раненый
+            #      соплеменник без известного укрытия не получал ни одного
+            #      предложения и стоял на месте: комплекс «исследование»
+            #      требует health_ratio > 0.6, а «в укрытие» молчит, пока
+            #      жилище не найдено. Приоритет ниже обычного исследования,
+            #      еды (rf-eat) и укрытия: те по-прежнему важнее.
+            # [en] Injured-foraging complex: health is below normal -> go look
+            #      for food and new cells. Without it an injured kinsman with no
+            #      known shelter got no proposal at all and stood still: the
+            #      exploration complex requires health_ratio > 0.6, while "go to
+            #      shelter" stays silent until a shelter is known. Its priority
+            #      is below normal exploration, eating (rf-eat) and sheltering,
+            #      so those still win.
+            "id": "in-forage-when-hurt",
+            "conditions": [
+                {"signal": "health_ratio", "op": "<=", "value": 0.6, "weight": 1.0},
+            ],
+            "min_score": 1.0,
+            "action": "explore",
+            "priority": 0.55,
         },
     ]
 
@@ -444,6 +476,7 @@ class BotGenome:
         skills: Optional[List[Dict[str, Any]]] = None,
         lineage: Optional[Dict[str, Any]] = None,
         predictor: Optional[Dict[str, Any]] = None,
+        emotion_predictor: Optional[Dict[str, Any]] = None,
         schema_version: int = SCHEMA_VERSION,
         genome_id: Optional[str] = None,
         identity_ref: Optional[str] = None,
@@ -485,6 +518,11 @@ class BotGenome:
         # [ru] Предиктор инстинктов (FCFF): топология + веса. Пусто — выключен.
         # [en] Instinct predictor (FCFF): topology + weights. Empty means off.
         self.predictor: Dict[str, Any] = copy.deepcopy(predictor or {})
+        # [ru] Предиктор эмоциональных реакций (FCFF): вход — эмбеддинг
+        #      ситуации и текущего эмоционального состояния. Пусто — выключен.
+        # [en] Emotional reaction predictor (FCFF): input is the embedding of
+        #      the situation and the current emotional state. Empty means off.
+        self.emotion_predictor: Dict[str, Any] = copy.deepcopy(emotion_predictor or {})
         self._ensure_ids()
 
     def _ensure_ids(self) -> None:
@@ -515,13 +553,15 @@ class BotGenome:
         if key in self.params:
             return self.params[key]
         if key in ("reflex_rules", "instinct_patterns", "skills", "predictor",
-                   "lineage", "schema_version", "genome_id", "identity_ref", "metadata"):
+                   "emotion_predictor", "lineage", "schema_version", "genome_id",
+                   "identity_ref", "metadata"):
             return getattr(self, key)
         return default
 
     def set(self, key: str, value: Any) -> None:
         if key in ("reflex_rules", "instinct_patterns", "skills", "predictor",
-                   "lineage", "schema_version", "genome_id", "identity_ref", "metadata"):
+                   "emotion_predictor", "lineage", "schema_version", "genome_id",
+                   "identity_ref", "metadata"):
             setattr(self, key, copy.deepcopy(value))
         else:
             self.params[key] = copy.deepcopy(value)
@@ -553,6 +593,7 @@ class BotGenome:
             "instinct_patterns": copy.deepcopy(self.instinct_patterns),
             "skills": copy.deepcopy(self.skills),
             "predictor": copy.deepcopy(self.predictor),
+            "emotion_predictor": copy.deepcopy(self.emotion_predictor),
             "lineage": copy.deepcopy(self.lineage),
             "identity_ref": self.identity_ref,
             "metadata": copy.deepcopy(self.metadata),
@@ -577,6 +618,7 @@ class BotGenome:
             skills=skills,
             lineage=data.get("lineage"),
             predictor=data.get("predictor"),
+            emotion_predictor=data.get("emotion_predictor"),
             schema_version=int(data.get("schema_version", SCHEMA_VERSION)),
             genome_id=data.get("genome_id"),
             identity_ref=data.get("identity_ref"),
@@ -601,8 +643,9 @@ class BotGenome:
                 genome.params[key] = max(0.1, float(value) * factor)
         genome.params["max_hp"] = max(1, int(genome.params.get("max_hp", 100) * factor))
         for spec in genome.skills:
-            if spec.get("kind") == "thinking":
+            if spec.get("kind") in ("thinking", "emotion"):
                 spec["enabled"] = False
+        genome.emotion_predictor = {}
         return genome
 
     @classmethod
@@ -729,6 +772,13 @@ class BotGenome:
             if predictor is not None:
                 predictor.mutate(rng, rate)
                 child.predictor = predictor.to_dict()
+        # [ru] Мутация предиктора эмоций, если он есть.
+        # [en] Mutate the emotion predictor if present.
+        if child.emotion_predictor:
+            emotion_predictor = EmotionPredictor.from_dict(child.emotion_predictor)
+            if emotion_predictor is not None:
+                emotion_predictor.mutate(rng, rate)
+                child.emotion_predictor = emotion_predictor.to_dict()
         child._ensure_ids()
         return child
 
@@ -763,6 +813,7 @@ class BotGenome:
         child_id = str(uuid.uuid4())
         skills = self._crossover_skills(other, child_id, rng)
         predictor = self._crossover_predictor(other, rng)
+        emotion_predictor = self._crossover_emotion_predictor(other, rng)
         generation = max(int(self.lineage.get("generation", 0)), int(other.lineage.get("generation", 0))) + 1
         return BotGenome(
             params=params,
@@ -770,6 +821,7 @@ class BotGenome:
             instinct_patterns=patterns,
             skills=skills,
             predictor=predictor,
+            emotion_predictor=emotion_predictor,
             lineage={
                 "generation": generation,
                 "parents": [self.genome_id, other.genome_id],
@@ -793,6 +845,29 @@ class BotGenome:
             return copy.deepcopy(other.predictor)
         if right is None:
             return copy.deepcopy(self.predictor)
+        return left.crossover(right, rng).to_dict()
+
+    def _crossover_emotion_predictor(
+        self,
+        other: "BotGenome",
+        rng: random.Random,
+    ) -> Dict[str, Any]:
+        """[ru] Кроссовер предиктора эмоций.""" 
+        """[en] Crossover of the emotion predictor."""
+        left = (
+            EmotionPredictor.from_dict(self.emotion_predictor)
+            if self.emotion_predictor
+            else None
+        )
+        right = (
+            EmotionPredictor.from_dict(other.emotion_predictor)
+            if other.emotion_predictor
+            else None
+        )
+        if left is None:
+            return copy.deepcopy(other.emotion_predictor)
+        if right is None:
+            return copy.deepcopy(self.emotion_predictor)
         return left.crossover(right, rng).to_dict()
 
     @staticmethod
@@ -914,6 +989,12 @@ class BotGenome:
                 errors.append("predictor: malformed")
             else:
                 errors.extend(predictor.validate())
+        if self.emotion_predictor:
+            emotion_predictor = EmotionPredictor.from_dict(self.emotion_predictor)
+            if emotion_predictor is None:
+                errors.append("emotion_predictor: malformed")
+            else:
+                errors.extend(emotion_predictor.validate())
         return errors
 
     def is_valid(self) -> bool:

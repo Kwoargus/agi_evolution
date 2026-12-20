@@ -34,6 +34,12 @@ DIRECTIONS: Tuple[Tuple[int, int], ...] = ((0, 1), (1, 0), (0, -1), (-1, 0))
 #      pacing back and forth instead of revealing new cells.
 FIRE_CAUTION_MARGIN = 2.0
 
+# [ru] Порог здоровья соплеменника: ниже него он считается раненым и нуждается
+#      в помощи (сообщение kin_health от Universe и событие «раненый соплеменник»).
+# [en] Kinsman health threshold: below it the kinsman is injured and needs help
+#      (Universe kin_health message and the "injured kinsman" event).
+KIN_HEALTH_THRESHOLD = 30.0
+
 
 def _kind(obj: Any) -> str:
     value = getattr(obj, "type", None)
@@ -707,19 +713,39 @@ class GridBody:
             distance = math.hypot(dx, dz)
             if distance > self.vision_range:
                 continue
+            other_body = getattr(other, "body", other)
+            role = getattr(other, "role", None) or getattr(other_body, "role", "player")
             other_bots.append({
                 "type": "bot",
                 "bot": other,
+                "bot_id": str(
+                    getattr(other, "bot_id", None)
+                    or getattr(other_body, "bot_id", "")
+                    or ""
+                ),
+                "role": str(role or "player"),
                 "position": position,
                 "distance": distance,
-                "health": float(getattr(other, "health", 0) or 0),
-                "food_reserve": int(getattr(other, "food_reserve", 0) or 0),
+                "health": float(
+                    getattr(other_body, "health", getattr(other, "health", 0)) or 0
+                ),
+                "food_reserve": int(
+                    getattr(other_body, "food_reserve", getattr(other, "food_reserve", 0))
+                    or 0
+                ),
+                "alive": bool(
+                    getattr(other, "alive", getattr(other_body, "alive", True))
+                ),
             })
-
+        other_bots.sort(key=lambda item: item["distance"])
+        nearest_other = other_bots[0] if other_bots else None
         injured = [
             item for item in other_bots
-            if item["health"] < 30 and item["distance"] < min(5.0, self.vision_range)
+            if item["alive"]
+            and item["health"] < KIN_HEALTH_THRESHOLD
+            and item["distance"] < min(5.0, self.vision_range)
         ]
+        injured.sort(key=lambda item: item["distance"])
         if predators:
             event = "встреча с хищником"
         elif food:
@@ -768,6 +794,9 @@ class GridBody:
         # [ru] Рядом другой бот/соплеменник (в поле зрения).
         # [en] Another bot/kinsman is nearby (within vision).
         kin_nearby = 1.0 if other_bots else 0.0
+        kin_candidates = [item for item in other_bots if item["role"] == "kin"]
+        nearest_kin = kin_candidates[0] if kin_candidates else nearest_other
+        nearest_injured = injured[0] if injured else None
         # [ru] Угроза вычисляется ниже по близости источника: хищник на другом
         #      конце поля зрения не должен запирать бота в вечном бегстве.
         # [en] Threat is computed below from how close the source is: a predator
@@ -912,6 +941,9 @@ class GridBody:
             "food_inventory": float(edible_food),
             "in_shelter": in_shelter,
             "kin_nearby": kin_nearby,
+            "kin_injured": 1.0 if injured else 0.0,
+            "injured_kin_nearby": 1.0 if injured else 0.0,
+            "kin_health": nearest_kin["health"] if nearest_kin else 0.0,
             "threat": threat,
             "novelty": novelty,
             "event_description": event,
@@ -956,6 +988,24 @@ class GridBody:
                 "images": images,
                 "voices": voices,
                 "other_bots": other_bots,
+                "nearest_kin_position": nearest_kin["position"] if nearest_kin else None,
+                "nearest_kin_bot_id": nearest_kin["bot_id"] if nearest_kin else None,
+                "nearest_kin_distance": nearest_kin["distance"] if nearest_kin else None,
+                "nearest_kin_health": nearest_kin["health"] if nearest_kin else None,
+                "injured_kin": injured,
+                "injured_kin_nearby": bool(injured),
+                "nearest_injured_kin_position": (
+                    nearest_injured["position"] if nearest_injured else None
+                ),
+                "nearest_injured_kin_bot_id": (
+                    nearest_injured["bot_id"] if nearest_injured else None
+                ),
+                "nearest_injured_kin_distance": (
+                    nearest_injured["distance"] if nearest_injured else None
+                ),
+                "nearest_injured_kin_health": (
+                    nearest_injured["health"] if nearest_injured else None
+                ),
                 "position": (self.x, self.z),
                 "health": self.health,
                 "health_ratio": health_ratio,
@@ -1085,6 +1135,80 @@ class GridBody:
                 context["greeting_bot_id"] = greeting.get("bot_id")
                 context["greeting_role"] = greeting.get("role")
                 continue
+            if name == "kin_health":
+                # [ru] Сообщение Universe о здоровье соплеменников рядом:
+                #      фиксируем ближайшего и раненого, но НЕ считаем их
+                #      угрозой/объектом.
+                # [en] Universe message about nearby kinsmen's health: record
+                #      the nearest and injured ones, but do NOT treat them as
+                #      a threat/object.
+                kin_payload = payload if isinstance(payload, dict) else {}
+                raw_items = kin_payload.get("items")
+                if not isinstance(raw_items, list):
+                    raw_items = [kin_payload] if kin_payload else []
+                kin_items: List[Dict[str, Any]] = []
+                for raw in raw_items:
+                    if not isinstance(raw, dict):
+                        continue
+                    raw_position = raw.get("position")
+                    if not isinstance(raw_position, (tuple, list)) or len(raw_position) != 2:
+                        continue
+                    try:
+                        pos = (float(raw_position[0]), float(raw_position[1]))
+                        health = float(raw.get("health", 0.0) or 0.0)
+                        gap = float(raw.get("distance", 0.0) or 0.0)
+                    except (TypeError, ValueError):
+                        continue
+                    threshold_raw = raw.get("threshold")
+                    try:
+                        threshold_value = (
+                            float(threshold_raw)
+                            if threshold_raw is not None
+                            else KIN_HEALTH_THRESHOLD
+                        )
+                    except (TypeError, ValueError):
+                        threshold_value = KIN_HEALTH_THRESHOLD
+                    flag = raw.get("injured")
+                    if isinstance(flag, str):
+                        is_injured = flag.strip().lower() in ("1", "true", "yes")
+                    elif flag is not None:
+                        is_injured = bool(flag)
+                    else:
+                        is_injured = health < threshold_value
+                    kin_items.append({
+                        "bot_id": str(raw.get("bot_id") or ""),
+                        "role": str(raw.get("role") or "kin"),
+                        "health": health,
+                        "threshold": threshold_value,
+                        "injured": is_injured,
+                        "position": pos,
+                        "distance": gap,
+                        "alive": bool(raw.get("alive", True)),
+                    })
+                if kin_items:
+                    kin_items.sort(key=lambda item: item["distance"])
+                    nearest_kin_item = kin_items[0]
+                    context["nearest_kin_position"] = nearest_kin_item["position"]
+                    context["nearest_kin_bot_id"] = nearest_kin_item["bot_id"]
+                    context["nearest_kin_distance"] = nearest_kin_item["distance"]
+                    context["nearest_kin_health"] = nearest_kin_item["health"]
+                    injured_items = [item for item in kin_items if item["injured"]]
+                    perception["kin_nearby"] = 1.0
+                    perception["kin_health"] = nearest_kin_item["health"]
+                    perception["kin_injured"] = 1.0 if injured_items else 0.0
+                    perception["injured_kin_nearby"] = 1.0 if injured_items else 0.0
+                    if injured_items:
+                        injured_nearest = injured_items[0]
+                        context["injured_kin"] = injured_items
+                        context["injured_kin_nearby"] = True
+                        context["nearest_injured_kin_position"] = injured_nearest["position"]
+                        context["nearest_injured_kin_bot_id"] = injured_nearest["bot_id"]
+                        context["nearest_injured_kin_distance"] = injured_nearest["distance"]
+                        context["nearest_injured_kin_health"] = injured_nearest["health"]
+                    else:
+                        context.setdefault("injured_kin", [])
+                        context.setdefault("injured_kin_nearby", False)
+                continue
             if not isinstance(payload, dict):
                 continue
 
@@ -1163,6 +1287,24 @@ class GridBody:
             context["sound_position"] = sound_position
         if touch_position is not None:
             context["touch_position"] = touch_position
+        # [ru] Раненый соплеменник рядом — событие эмоциональной оценки, если
+        #      нет реальной угрозы (хищника/огня): угроза сохраняет приоритет.
+        # [en] An injured kinsman nearby is an emotional appraisal event when
+        #      there is no real threat (predator/fire): threat keeps priority.
+        has_threat = (
+            float(perception.get("threat", 0.0) or 0.0) > 0.0
+            or float(perception.get("predator_vision", 0.0) or 0.0) > 0.0
+            or float(perception.get("predator_smell", 0.0) or 0.0) > 0.0
+            or float(perception.get("predator_sound", 0.0) or 0.0) > 0.0
+            or float(perception.get("fire_danger", 0.0) or 0.0) >= 0.5
+        )
+        if (
+            context.get("nearest_injured_kin_position") is not None
+            and not has_threat
+        ):
+            event = "встреча с раненым соплеменником"
+            perception["event_description"] = event
+            context["event_description"] = event
         context["external_signals"] = external
 
     # ------------------------------------------------------------------ effectors

@@ -161,12 +161,15 @@ def definition_from_landscape(
     goal: Optional[List[float]],
     seed: int = 0,
     scenario_id: Optional[str] = None,
+    kinsmen: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """[ru] Собрать описание сценария из состояния конструктора."""
     """[en] Build a scenario definition from constructor state."""
     data = default_definition(name=name, mode=mode, relief=False)
     if scenario_id:
         data["scenario_id"] = str(scenario_id)
+    if kinsmen is not None:
+        data["kinsmen"] = copy.deepcopy(list(kinsmen))
     data.update(
         {
             "task": str(task),

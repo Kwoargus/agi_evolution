@@ -50,14 +50,23 @@ class Mind:
         body: Any = None,
         knowledge: Any = None,
         moral_filter: Any = None,
+        emotion_graph: Any = None,
     ) -> None:
         self.genome = genome
         self.body = body
         self.config = config or MindConfig()
+        self.knowledge = knowledge
+        self.moral_filter = moral_filter
+        self.emotion_graph = (
+            emotion_graph
+            if emotion_graph is not None
+            else getattr(knowledge, "emotion_graph", None)
+        )
         self.skills: Dict[str, Skill] = skills if skills is not None else build_skills(
             genome,
             knowledge=knowledge,
             moral_filter=moral_filter,
+            emotion_graph=self.emotion_graph,
         )
         self.executor = executor or Executor()
         self.outcomes = outcomes or OutcomeLog()

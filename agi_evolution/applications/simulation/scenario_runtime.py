@@ -92,6 +92,41 @@ def build_universe(definition: Dict[str, Any], bot: Any) -> Universe:
         z=start_z,
         heading=int(start.get("heading", 0) or 0),
     )
+    kinsmen = definition.get("kinsmen") or []
+    if kinsmen:
+        from agi_evolution.runtime.agent import Bot
+
+        emotion_graph = getattr(getattr(bot, "mind", None), "emotion_graph", None)
+        knowledge = getattr(getattr(bot, "mind", None), "knowledge", None)
+        for index, spec in enumerate(kinsmen):
+            if isinstance(spec, dict):
+                kin_x = float(spec.get("x", 0.0) or 0.0)
+                kin_z = float(spec.get("z", 0.0) or 0.0)
+                heading = int(spec.get("heading", 0) or 0)
+                health = spec.get("health")
+                food_reserve = int(spec.get("food_reserve", 0) or 0)
+                seed = spec.get("seed", index)
+            elif isinstance(spec, (list, tuple)):
+                values = list(spec) + [0.0, 0.0, 0]
+                kin_x = float(values[0] or 0.0)
+                kin_z = float(values[1] or 0.0)
+                heading = int(values[2] or 0)
+                health = None
+                food_reserve = 0
+                seed = index
+            else:
+                continue
+            kin_passable = _nearest_passable(landscape, kin_x, kin_z)
+            if kin_passable is not None:
+                kin_x, kin_z = kin_passable
+            kin = Bot.spawn_kin(
+                seed=seed,
+                emotion_graph=emotion_graph,
+                knowledge=knowledge,
+                health=health,
+                food_reserve=food_reserve,
+            )
+            universe.add_kin(kin, x=kin_x, z=kin_z, heading=heading)
     universe.view.yaw = 45.0
     universe.view.pitch = 30.0
     universe.view.zoom = 1.0

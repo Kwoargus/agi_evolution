@@ -21,6 +21,10 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame  # noqa: E402
 
+from agi_evolution.applications.evolution.emotion_evolution import (  # noqa: E402
+    EmotionEvolutionConfig,
+    train_and_attach,
+)
 from agi_evolution.applications.simulation.bot_store import BotStore  # noqa: E402
 from agi_evolution.applications.simulation.scenario_runtime import build_universe  # noqa: E402
 from agi_evolution.applications.simulation.scenario_store import (  # noqa: E402
@@ -29,7 +33,26 @@ from agi_evolution.applications.simulation.scenario_store import (  # noqa: E402
     definition_from_landscape,
 )
 from agi_evolution.applications.simulation.universe_app import TASK_PRESETS, UniverseApp  # noqa: E402
+from agi_evolution.domain.entities.genome import BotGenome  # noqa: E402
 from agi_evolution.environment import Landscape, make_object  # noqa: E402
+from agi_evolution.knowledge.emotions.graphrag import build_seed_emotion_graph  # noqa: E402
+from agi_evolution.runtime.agent import Bot  # noqa: E402
+from agi_evolution.runtime.embodiment import GridBody  # noqa: E402
+
+
+_EMOTION_TRAINING: Optional[dict] = None
+
+
+def _trained_emotion_genome() -> BotGenome:
+    """[ru] Обучить предиктор эмоций один раз для всех UI-тестов."""
+    """[en] Train the emotion predictor once and reuse it across UI tests."""
+    global _EMOTION_TRAINING
+    if _EMOTION_TRAINING is None:
+        _EMOTION_TRAINING = train_and_attach(
+            graph=build_seed_emotion_graph(),
+            config=EmotionEvolutionConfig(generations=30, population_size=16),
+        )
+    return BotGenome.from_dict(_EMOTION_TRAINING["genome"].to_dict())
 
 
 class ScenarioStoreTests(unittest.TestCase):
@@ -53,6 +76,7 @@ class ScenarioStoreTests(unittest.TestCase):
                 bot_start={"x": 0.0, "z": 0.0, "heading": 1},
                 goal=[5.0, -4.0],
                 seed=7,
+                kinsmen=[{"x": 1.0, "z": 0.0, "health": 15.0, "food_reserve": 0}],
             )
             saved = store.save(definition)
             self.assertEqual(saved["name"], "Лесная задача")
@@ -68,6 +92,7 @@ class ScenarioStoreTests(unittest.TestCase):
             self.assertEqual(loaded["goal"], [5.0, -4.0])
             self.assertEqual(loaded["bot_start"]["heading"], 1)
             self.assertEqual(loaded["landscape"]["width"], 12)
+            self.assertEqual(loaded["kinsmen"][0]["health"], 15.0)
             self.assertTrue(store.delete(saved["scenario_id"]))
             self.assertEqual(store.list(), [])
 
@@ -448,6 +473,126 @@ class UniverseAppTests(unittest.TestCase):
         warnings = " ".join(app.constructor_reconcile_warnings)
         self.assertIn("Собрать всю еду", warnings)
         self.assertIn("Убежать от хищника", warnings)
+
+    def test_bot_logs_show_both_bots_and_received_food_with_source_labels(self) -> None:
+        app = self.app
+        definition = default_definition(
+            name="ui-emotion-logs",
+            mode="demo",
+            width=12,
+            height=12,
+            relief=False,
+        )
+        definition.update(
+            {
+                "task": "жалость и помощь раненому соплеменнику",
+                "max_steps": 20,
+                "success_criteria": {"min_alive": 1, "survive_steps": 20},
+                "bot_start": {"x": 0.0, "z": 0.0, "heading": 0},
+                "objects": [
+                    {
+                        "object_id": "obj-ui-food-1",
+                        "kind": "food",
+                        "x": 0.0,
+                        "z": 1.0,
+                        "radius": 0.4,
+                        "name": "food",
+                        "nutrition": 1.0,
+                        "smell": "food",
+                    },
+                    {
+                        "object_id": "obj-ui-food-2",
+                        "kind": "food",
+                        "x": -1.0,
+                        "z": 0.0,
+                        "radius": 0.4,
+                        "name": "food",
+                        "nutrition": 1.0,
+                        "smell": "food",
+                    },
+                ],
+                "kinsmen": [
+                    {
+                        "x": 1.0,
+                        "z": 0.0,
+                        "heading": 0,
+                        "health": 15.0,
+                        "food_reserve": 0,
+                        "seed": 1,
+                    }
+                ],
+            }
+        )
+        app.definition = definition
+        app.selected_bot_id = None
+        app.current_bot = Bot(
+            _trained_emotion_genome(),
+            GridBody(0, 0, heading=0, seed=7),
+            emotion_graph=build_seed_emotion_graph(),
+        )
+        app._start_simulation()
+        self.assertIsNotNone(app.universe)
+        for _ in range(4):
+            if app.universe.state == "running":
+                app.universe.execute("step")
+
+        bot_entries = app._log_entries("bot")
+        self.assertTrue(bot_entries)
+        labels = {
+            entry["source"]: entry.get("source_label")
+            for entry in bot_entries
+            if entry.get("source_label")
+        }
+        self.assertTrue(any(str(label).startswith("бот ") for label in labels.values()))
+        self.assertTrue(
+            any(str(label).startswith("соплеменник ") for label in labels.values())
+        )
+        received = [
+            entry
+            for entry in bot_entries
+            if entry["event"] == "received_food"
+        ]
+        self.assertTrue(received, bot_entries)
+        self.assertTrue(str(received[0]["source_label"]).startswith("соплеменник "))
+        self.assertEqual(received[0]["data"]["health_before"], 15.0)
+        self.assertEqual(received[0]["data"]["health_after"], 25.0)
+        self.assertEqual(received[0]["data"]["health_gain"], 10.0)
+        shared = [
+            entry
+            for entry in bot_entries
+            if entry["event"] == "action"
+            and entry["data"].get("action") == "share_food"
+        ]
+        self.assertTrue(shared, bot_entries)
+        self.assertTrue(str(shared[0]["source_label"]).startswith("бот "))
+        self.assertIn("health", shared[0]["data"])
+
+        decision_entries = app._log_entries("decision")
+        self.assertTrue(decision_entries)
+        decision_labels = {
+            entry.get("source_label", "") for entry in decision_entries
+        }
+        self.assertTrue(any(label.startswith("бот ") for label in decision_labels))
+        self.assertTrue(
+            any(label.startswith("соплеменник ") for label in decision_labels)
+        )
+        self.assertTrue(
+            all("health" in entry["data"] for entry in decision_entries)
+        )
+        # [ru] Окно лога бота рисует все записи с подписями обоих ботов.
+        # [en] Bot log window renders all entries with both bot labels.
+        for window in app.log_windows.values():
+            window.visible = True
+        app._draw()
+        bot_lines = [
+            line
+            for line, _color in app.log_windows["bot"]._lines(
+                bot_entries, app.fonts
+            )
+        ]
+        self.assertTrue(any("соплеменник" in line for line in bot_lines))
+        self.assertTrue(any("received_food" in line for line in bot_lines))
+        app._leave_simulation()
 
     def test_simulation_panel_shows_task_progress(self) -> None:
         app = self.app

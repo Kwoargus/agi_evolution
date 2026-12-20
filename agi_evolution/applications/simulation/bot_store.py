@@ -140,7 +140,15 @@ class BotStore:
         from agi_evolution.cognition.memory.map_memory import MapMemory
 
         body.map_memory = MapMemory.from_dict(body_state.get("map_memory") or {})
-        bot = Bot(genome, body, identity=identity, role=str(data.get("role", "player") or "player"))
+        from agi_evolution.knowledge.emotions.graphrag import build_seed_emotion_graph
+
+        bot = Bot(
+            genome,
+            body,
+            identity=identity,
+            role=str(data.get("role", "player") or "player"),
+            emotion_graph=build_seed_emotion_graph(),
+        )
         bot.step_index = int(data.get("step_index", 0) or 0)
         for snapshot in data.get("skills") or []:
             skill = bot.mind.skills.get(snapshot.get("skill_id"))

@@ -111,7 +111,19 @@ class InstinctSkill(Skill):
             self._fuzzy(perception.get(key, 0.0), expected, tolerance)
             for key, expected in signals.items()
         ]
-        return sum(parts) / len(parts) if parts else None
+        if not parts:
+            return None
+        # [ru] Комплекс — это пересечение сигналов: если хотя бы один сигнал
+        #      не попал в допуск, весь комплекс не сработал. Среднее позволяло
+        #      одному «сильному» сигналу перевесить полностью отсутствующий
+        #      (например, in-predator-low-health срабатывал без запаха хищника
+        #      при одном низком здоровье).
+        # [en] A complex is an intersection of signals: if any signal misses the
+        #      tolerance, the whole complex does not fire. The mean let one
+        #      "strong" signal outweigh a completely absent one (e.g.
+        #      in-predator-low-health fired with no predator smell just from
+        #      low health).
+        return min(parts)
 
     # ------------------------------------------------------------------ propose
     def propose(self, perception: Perception, mind: Any, existing=None) -> Optional[Proposal]:

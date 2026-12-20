@@ -78,6 +78,11 @@ class UniverseConfig:
     # [ru] Дистанция обмена пищей/знаниями с соплеменником (соседняя клетка).
     # [en] Distance for exchanging food/knowledge with a kinsman (adjacent cell).
     share_range: float = 1.5
+    # [ru] Порог здоровья соплеменника: ниже него Universe сообщает соседям
+    #      о раненом соплеменнике (событие для эмоциональной оценки).
+    # [en] Kinsman health threshold: below it Universe notifies neighbours about
+    #      an injured kinsman (an event for emotional appraisal).
+    kin_health_threshold: float = 30.0
     # [ru] Оставлено для совместимости со старыми сценариями/тестами; критерий
     #      «убежать от хищника» больше не требует дистанции, а следит, чтобы
     #      хищник не оказался в соседней клетке.
@@ -102,6 +107,7 @@ class UniverseConfig:
         self.prey_catch_range = max(0.0, float(self.prey_catch_range))
         self.predator_adjacent_distance = max(0.0, float(self.predator_adjacent_distance))
         self.share_range = max(0.0, float(self.share_range))
+        self.kin_health_threshold = max(0.0, float(self.kin_health_threshold))
         self.predator_escape_distance = max(0.0, float(self.predator_escape_distance))
         self.log_limit = max(1, int(self.log_limit))
         if self.mode not in VALID_MODES:
@@ -521,6 +527,29 @@ class Universe:
         return str(getattr(bot, "bot_id", None) or f"bot-{id(bot):x}")
 
     @staticmethod
+    def _bot_emotion_state(bot: Any) -> Tuple[Optional[str], float]:
+        """[ru] Текущая эмоция и интенсивность из эмоционального скила бота.
+        [en] Current emotion and intensity from the bot's emotion skill."""
+        mind = getattr(bot, "mind", None)
+        skills = getattr(mind, "skills", None)
+        if isinstance(skills, dict):
+            for skill in skills.values():
+                if getattr(skill, "kind", "") != "emotion":
+                    continue
+                current = getattr(skill, "current", None)
+                if current is None:
+                    continue
+                emotion = str(getattr(current, "emotion", "") or "")
+                if not emotion:
+                    continue
+                try:
+                    intensity = float(getattr(current, "intensity", 0.0) or 0.0)
+                except (TypeError, ValueError):
+                    intensity = 0.0
+                return emotion, intensity
+        return None, 0.0
+
+    @staticmethod
     def _bot_x(bot: Any) -> float:
         return float(getattr(bot, "x", getattr(getattr(bot, "body", None), "x", 0.0)) or 0.0)
 
@@ -590,16 +619,41 @@ class Universe:
         recipient_body = getattr(recipient, "body", recipient)
         giver = getattr(donor_body, "_share_food", None)
         if callable(giver):
+            donor_id = self._bot_id(donor)
+            recipient_id = self._bot_id(recipient)
+            health_before = self._bot_health(recipient)
+            food_before = int(getattr(recipient_body, "food_reserve", 0) or 0)
             result = giver(recipient_body, amount)
             if isinstance(result, dict) and result.get("success"):
                 self._food_shared += int(amount)
+                health_after = self._bot_health(recipient)
+                food_after = int(getattr(recipient_body, "food_reserve", 0) or 0)
                 self.log(
                     "world",
                     "universe",
                     "food_shared",
-                    donor=self._bot_id(donor),
-                    recipient=self._bot_id(recipient),
+                    donor=donor_id,
+                    recipient=recipient_id,
                     amount=int(amount),
+                    donor_health=round(self._bot_health(donor), 2),
+                    recipient_health_before=round(health_before, 2),
+                    recipient_health_after=round(health_after, 2),
+                )
+                # [ru] Запись в логе получателя: по ней видно, что соплеменник
+                #      действительно получил еду и его здоровье выросло.
+                # [en] Recipient-side log entry: shows the kinsman actually
+                #      received food and their health increased.
+                self.log(
+                    "bot",
+                    recipient_id,
+                    "received_food",
+                    donor=donor_id,
+                    amount=int(amount),
+                    health_before=round(health_before, 2),
+                    health_after=round(health_after, 2),
+                    health_gain=round(health_after - health_before, 2),
+                    food_reserve_before=food_before,
+                    food_reserve_after=food_after,
                 )
                 return True
         return False
@@ -642,27 +696,140 @@ class Universe:
         self._greetings += 1
         self.log("world", "universe", "greeted")
 
-    def _apply_social_action(self, bot: Any, kind: str) -> None:
+    def _explicit_social_target(
+        self, bot: Any, kind: str, reach: float
+    ) -> Optional[Any]:
+        """[ru] Явная цель социального действия из последнего решения бота:
+        объект-бот, bot_id, словарь или позиция в пределах досягаемости.
+        [en] Explicit target of a social action from the bot's last decision:
+        a bot object, bot_id, dict or position within reach."""
+        actions: List[Any] = []
+        decision = getattr(bot, "last_decision", None)
+        if decision is not None:
+            action = getattr(decision, "action", None)
+            if action is not None:
+                actions.append(action)
+        result = getattr(bot, "last_result", None)
+        if result is not None:
+            action = getattr(result, "action", None)
+            if action is not None:
+                actions.append(action)
+        for action in actions:
+            action_kind = getattr(action, "kind", None)
+            if action_kind is not None and str(action_kind) != kind:
+                continue
+            params = getattr(action, "params", None)
+            params = params if isinstance(params, dict) else {}
+            candidates: List[Any] = []
+            for key in (
+                "kin_bot_id",
+                "bot_id",
+                "recipient",
+                "recipient_id",
+                "other_bot",
+                "partner",
+                "target",
+            ):
+                if key in params and params.get(key) is not None:
+                    candidates.append(params.get(key))
+            target = getattr(action, "target", None)
+            if target is not None:
+                candidates.append(target)
+            for candidate in candidates:
+                resolved = self._resolve_social_target_value(bot, candidate, reach)
+                if resolved is not None:
+                    return resolved
+        return None
+
+    def _resolve_social_target_value(
+        self, bot: Any, value: Any, reach: float
+    ) -> Optional[Any]:
+        if value is None:
+            return None
+        target: Optional[Any] = None
+        if isinstance(value, dict):
+            for key in ("bot_id", "recipient_id", "id"):
+                if value.get(key):
+                    target = self._resolve_social_target_value(bot, value[key], reach)
+                    if target is not None:
+                        return target
+            for key in ("bot", "recipient", "target", "position"):
+                if value.get(key) is not None:
+                    target = self._resolve_social_target_value(bot, value[key], reach)
+                    if target is not None:
+                        return target
+            return None
+        if isinstance(value, (tuple, list)) and len(value) == 2:
+            try:
+                point = (float(value[0]), float(value[1]))
+            except (TypeError, ValueError):
+                return None
+            best: Optional[Any] = None
+            best_gap: Optional[float] = None
+            for other in self.bots:
+                if other is bot or not self._bot_alive(other):
+                    continue
+                gap_to_point = math.hypot(
+                    self._bot_x(other) - point[0],
+                    self._bot_z(other) - point[1],
+                )
+                if best_gap is None or gap_to_point < best_gap:
+                    best = other
+                    best_gap = gap_to_point
+            if best is None or best_gap is None or best_gap > reach:
+                return None
+            target = best
+        elif isinstance(value, str):
+            target = self._resolve_bot(value)
+        else:
+            target = self._resolve_bot(value)
+        if target is None or target is bot or not self._bot_alive(target):
+            return None
+        if distance(bot, target) > reach + 1e-9:
+            return None
+        return target
+
+    def _apply_social_action(self, bot: Any, kind: str) -> Optional[Dict[str, Any]]:
         """[ru] Выполнить социальное намерение бота, адресовав его соседу.
         [en] Carry out a bot's social intent against a nearby neighbour."""
         if kind not in ("greet", "share_food", "share_knowledge"):
-            return
+            return None
         if kind == "greet":
             reach = float(getattr(getattr(bot, "body", bot), "vision_range", 5.0) or 5.0)
         else:
             reach = float(self.config.share_range)
-        target = self._nearest_other_bot(bot, reach)
+        target = self._explicit_social_target(bot, kind, reach)
         if target is None:
-            return
+            target = self._nearest_other_bot(bot, reach)
+        if target is None:
+            return {"success": False, "reason": "no_target_in_range"}
+        target_id = self._bot_id(target)
         if kind == "greet":
-            key = tuple(sorted((self._bot_id(bot), self._bot_id(target))))
+            key = tuple(sorted((self._bot_id(bot), target_id)))
             if key not in self._greeted:
                 self._greeted.add(key)
                 self._deliver_greeting(bot, target)
-        elif kind == "share_food":
-            self._transfer_food(bot, target)
-        elif kind == "share_knowledge":
-            self._transfer_knowledge(bot, target)
+                return {"success": True, "reason": None, "target": target_id}
+            return {"success": False, "reason": "already_greeted", "target": target_id}
+        if kind == "share_food":
+            if self._transfer_food(bot, target):
+                return {
+                    "success": True,
+                    "reason": None,
+                    "target": target_id,
+                    "amount": 1,
+                    "target_health": round(self._bot_health(target), 2),
+                }
+            return {"success": False, "reason": "transfer_failed", "target": target_id}
+        shared = self._transfer_knowledge(bot, target)
+        if shared > 0:
+            return {
+                "success": True,
+                "reason": None,
+                "target": target_id,
+                "amount": int(shared),
+            }
+        return {"success": False, "reason": "nothing_to_share", "target": target_id}
 
     # -------------------------------------------------------------- sensations
     def notify_bot(
@@ -863,6 +1030,50 @@ class Universe:
                     bot,
                     channel,
                     payload,
+                    source="universe",
+                    log_sensation=False,
+                )
+            # [ru] Сообщение о здоровье соседних соплеменников: раненый
+            #      соплеменник (health < порога) — событие для эмоциональной
+            #      оценки и помощи (share_food).
+            # [en] Message about nearby kinsmen's health: an injured kinsman
+            #      (health below threshold) is an event for emotional appraisal
+            #      and help (share_food).
+            kin_items: List[Dict[str, Any]] = []
+            for other in list(self.bots):
+                if other is bot or not self._bot_alive(other):
+                    continue
+                if self._bot_role(other) != "kin":
+                    continue
+                gap = distance(bot, other)
+                if gap > float(self.config.share_range) + 1e-9:
+                    continue
+                health = self._bot_health(other)
+                kind_health = health < float(self.config.kin_health_threshold)
+                kin_items.append({
+                    "bot_id": self._bot_id(other),
+                    "role": self._bot_role(other),
+                    "health": health,
+                    "threshold": float(self.config.kin_health_threshold),
+                    "injured": bool(kind_health),
+                    "position": [self._bot_x(other), self._bot_z(other)],
+                    "distance": float(gap),
+                    "alive": True,
+                })
+            if kin_items:
+                kin_items.sort(key=lambda item: item["distance"])
+                injured_count = sum(1 for item in kin_items if item["injured"])
+                self.notify_bot(
+                    bot,
+                    "kin_health",
+                    {
+                        "value": 1.0 if injured_count else 0.0,
+                        "items": kin_items,
+                        "signals": {
+                            "kin_injured": 1.0 if injured_count else 0.0,
+                            "kin_health": kin_items[0]["health"],
+                        },
+                    },
                     source="universe",
                     log_sensation=False,
                 )
@@ -1146,34 +1357,66 @@ class Universe:
                 continue
             action = getattr(result, "action", None)
             action_kind = getattr(action, "kind", None)
+            social: Optional[Dict[str, Any]] = None
+            if action_kind:
+                # [ru] Социальные намерения (приветствие, обмен пищей/знаниями)
+                #      исполняет Universe, адресуя их соседу. В лог действия
+                #      пишем фактический результат мира, а не ответ тела.
+                # [en] Social intents (greeting, food/knowledge exchange) are
+                #      carried out by the Universe against a neighbour. Log the
+                #      actual world outcome instead of the body's reply.
+                social = self._apply_social_action(bot, str(action_kind))
+            if social is not None:
+                success = bool(social.get("success", False))
+                reason = social.get("reason")
+            else:
+                success = bool(getattr(result, "success", False))
+                reason = getattr(result, "reason", None)
+            action_data: Dict[str, Any] = {
+                "action": action_kind,
+                "success": success,
+                "reason": reason,
+                "reward": float(getattr(result, "reward", 0.0) or 0.0),
+                # [ru] Здоровье действующего бота (игрока или соплеменника).
+                # [en] Health of the acting bot (player or kinsman).
+                "health": round(self._bot_health(bot), 2),
+            }
+            if social is not None:
+                if social.get("target"):
+                    action_data["target"] = social["target"]
+                if social.get("amount") is not None:
+                    action_data["amount"] = social["amount"]
+                if social.get("target_health") is not None:
+                    action_data["target_health"] = social["target_health"]
             self.log(
                 "bot",
                 self._bot_id(bot),
                 "action",
-                action=action_kind,
-                success=bool(getattr(result, "success", False)),
-                reason=getattr(result, "reason", None),
-                reward=float(getattr(result, "reward", 0.0) or 0.0),
+                **action_data,
             )
-            if action_kind:
-                # [ru] Социальные намерения (приветствие, обмен пищей/знаниями)
-                #      исполняет Universe, адресуя их соседу.
-                # [en] Social intents (greeting, food/knowledge exchange) are
-                #      carried out by the Universe against a neighbour.
-                self._apply_social_action(bot, str(action_kind))
             decision = getattr(bot, "last_decision", None)
             if decision is not None:
                 # [ru] Отдельный лог решений: чем (рефлекс/инстинкт/…) и по
-                #      какому правилу выбран действие.
+                #      какому правилу выбран действие, а также текущая эмоция.
                 # [en] A dedicated decision log: which level (reflex/instinct/…)
-                #      and rule picked the action.
+                #      and rule picked the action, plus the current emotion.
+                decision_data: Dict[str, Any] = {
+                    "action": action_kind,
+                    "level": getattr(decision, "source_level", None),
+                    "rule": getattr(decision, "rule_id", None),
+                    # [ru] Здоровье бота, принявшего решение.
+                    # [en] Health of the bot that made the decision.
+                    "health": round(self._bot_health(bot), 2),
+                }
+                emotion, intensity = self._bot_emotion_state(bot)
+                if emotion:
+                    decision_data["emotion"] = emotion
+                    decision_data["emotion_intensity"] = round(intensity, 3)
                 self.log(
                     "decision",
                     self._bot_id(bot),
                     "decide",
-                    action=action_kind,
-                    level=getattr(decision, "source_level", None),
-                    rule=getattr(decision, "rule_id", None),
+                    **decision_data,
                 )
             if was_alive and not self._bot_alive(bot):
                 self.log("bot", self._bot_id(bot), "died", step=self.step_index)

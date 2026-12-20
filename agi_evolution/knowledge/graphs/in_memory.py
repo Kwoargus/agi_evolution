@@ -25,8 +25,16 @@ class InMemoryKnowledgeProvider:
     [en] Simple local knowledge graph.
     """
 
-    def __init__(self, entries: Optional[List[Dict[str, Any]]] = None) -> None:
+    def __init__(
+        self,
+        entries: Optional[List[Dict[str, Any]]] = None,
+        *,
+        emotion_graph: Any = None,
+    ) -> None:
         self.entries: List[Dict[str, Any]] = list(entries or [])
+        # [ru] Двудольный граф «события -> эмоциональные реакции» (GraphRAG).
+        # [en] Bipartite "events -> emotional reactions" graph (GraphRAG).
+        self.emotion_graph = emotion_graph
 
     def add(self, task: str, action: str, *, tags: Optional[List[str]] = None, params: Optional[Dict[str, Any]] = None, score: float = 1.0) -> None:
         self.entries.append({

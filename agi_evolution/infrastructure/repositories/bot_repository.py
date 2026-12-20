@@ -6,7 +6,8 @@
 The domain layer depends on the repository interface, not on psycopg2.
 ``InMemoryBotRepository`` is used in tests; ``PostgresBotRepository`` is the
 production adapter. Schema DDL lives in
-``agi_evolution/infrastructure/persistence/migrations/0002_bot_tables.sql``.
+``agi_evolution/infrastructure/persistence/migrations/*.sql`` and is applied
+as an ordered list of additive, idempotent migrations.
 """
 
 from __future__ import annotations
@@ -14,12 +15,34 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agi_evolution.domain.values.action import ActionResult
 from agi_evolution.domain.entities.genome import BotGenome
+
+
+MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "persistence" / "migrations"
+
+
+def apply_schema_migrations(conn: Any, schema: str = "agi_evolution") -> None:
+    """[ru] Создать схему и применить все SQL-миграции по порядку."""
+    """[en] Create the schema and apply every SQL migration in sorted order."""
+    from psycopg2 import sql
+
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", schema) is None:
+        raise ValueError(f"invalid PostgreSQL schema name: {schema!r}")
+    with conn.cursor() as cur:
+        cur.execute(
+            sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(sql.Identifier(schema))
+        )
+        for sql_path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+            ddl = sql_path.read_text(encoding="utf-8")
+            if schema != "agi_evolution":
+                ddl = ddl.replace("agi_evolution.", f"{schema}.")
+            cur.execute(ddl)
 
 
 class InMemoryBotRepository:
@@ -181,39 +204,16 @@ class PostgresBotRepository:
             self._conn = None
 
     def ensure_schema(self) -> None:
-        """Create the configured schema and apply the additive bot DDL.
+        """Create the configured schema and apply the additive DDL migrations.
 
-        The migration file is written against the default ``agi_evolution``
+        Migration files are written against the default ``agi_evolution``
         schema. For disposable test schemas the qualified table names are
         rewritten to ``self.schema``. The schema name is validated as a plain
         SQL identifier before interpolation.
         """
-        import re
-
-        from psycopg2 import sql
-
-        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", self.schema) is None:
-            raise ValueError(f"invalid PostgreSQL schema name: {self.schema!r}")
-
-        sql_path = (
-            Path(__file__).resolve().parents[1]
-            / "persistence"
-            / "migrations"
-            / "0002_bot_tables.sql"
-        )
-        ddl = sql_path.read_text(encoding="utf-8")
-        if self.schema != "agi_evolution":
-            ddl = ddl.replace("agi_evolution.", f"{self.schema}.")
-
         conn = self.connect()
         try:
-            with conn.cursor() as cur:
-                cur.execute(
-                    sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(
-                        sql.Identifier(self.schema)
-                    )
-                )
-                cur.execute(ddl)
+            apply_schema_migrations(conn, self.schema)
             conn.commit()
         except Exception:
             conn.rollback()
@@ -233,8 +233,8 @@ class PostgresBotRepository:
                 f"""
                 INSERT INTO {self.schema}.bot_genomes
                     (genome_id, schema_version, params, reflex_rules, instinct_patterns,
-                     skills, predictor, lineage, content_hash)
-                VALUES (%s::uuid, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s)
+                     skills, predictor, emotion_predictor, lineage, content_hash)
+                VALUES (%s::uuid, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s)
                 ON CONFLICT (genome_id) DO UPDATE SET
                     schema_version = EXCLUDED.schema_version,
                     params = EXCLUDED.params,
@@ -242,6 +242,7 @@ class PostgresBotRepository:
                     instinct_patterns = EXCLUDED.instinct_patterns,
                     skills = EXCLUDED.skills,
                     predictor = EXCLUDED.predictor,
+                    emotion_predictor = EXCLUDED.emotion_predictor,
                     lineage = EXCLUDED.lineage,
                     content_hash = EXCLUDED.content_hash
                 """,
@@ -253,6 +254,7 @@ class PostgresBotRepository:
                     Json(payload["instinct_patterns"]),
                     Json(payload["skills"]),
                     Json(payload["predictor"]),
+                    Json(payload.get("emotion_predictor") or {}),
                     Json(payload["lineage"]),
                     genome.content_hash(),
                 ),
@@ -352,7 +354,7 @@ class PostgresBotRepository:
                 SELECT b.bot_id, b.full_name, b.genome_id, b.generation, b.parent_a, b.parent_b,
                        b.status, b.created_at,
                        g.schema_version, g.params, g.reflex_rules, g.instinct_patterns,
-                       g.skills, g.predictor, g.lineage, g.content_hash
+                       g.skills, g.predictor, g.emotion_predictor, g.lineage, g.content_hash
                 FROM {self.schema}.bots b
                 JOIN {self.schema}.bot_genomes g ON g.genome_id = b.genome_id
                 WHERE b.bot_id = %s
@@ -394,6 +396,7 @@ class PostgresBotRepository:
                 "instinct_patterns": row["instinct_patterns"],
                 "skills": row["skills"],
                 "predictor": row["predictor"] or {},
+                "emotion_predictor": row["emotion_predictor"] or {},
                 "lineage": row["lineage"],
             },
             "skills": skills,

@@ -26,6 +26,7 @@ class ThinkingSkill(Skill):
         super().__init__(spec, genome, **options)
         self.provider: Optional[KnowledgeProvider] = options.get("knowledge")
         self.last_trace: Dict[str, Any] = {}
+        self.last_hypothesis: Any = None
 
     def propose(
         self,
@@ -63,11 +64,54 @@ class ThinkingSkill(Skill):
         candidates = self.provider.retrieve(task, perception, limit=limit) if self.provider else []
         analogies = self.provider.analogize(task, candidates, limit=analogy_limit) if self.provider else []
         action = self.provider.predict(task, analogies, perception) if self.provider else None
+        hypothesis_summary: Optional[Dict[str, Any]] = None
+        hypothesize = getattr(self.provider, "hypothesize", None) if self.provider else None
+        if callable(hypothesize):
+            try:
+                hypothesis = hypothesize(task, perception)
+            except TypeError:
+                hypothesis = hypothesize(task)
+            if hypothesis is not None:
+                self.last_hypothesis = hypothesis
+                metadata = getattr(hypothesis, "metadata", None) or {}
+                score = float(getattr(hypothesis, "predicted_score", 0.0) or 0.0)
+                node_names = metadata.get("node_names")
+                if not node_names and hasattr(hypothesis, "node_names"):
+                    node_names = hypothesis.node_names()
+                hypothesis_summary = {
+                    "id": getattr(hypothesis, "id", None),
+                    "score": round(score, 6),
+                    "node_names": list(node_names or []),
+                    "edge_types": list(metadata.get("edge_types") or []),
+                    "components": {
+                        key: round(float(value), 6)
+                        for key, value in (metadata.get("components") or {}).items()
+                        if isinstance(value, (int, float))
+                    },
+                    "description": str(getattr(hypothesis, "description", "") or ""),
+                }
+                if action is None:
+                    action = Action(
+                        kind="investigate",
+                        params={
+                            "reason": "hypothesis_found",
+                            "task": task,
+                            "hypothesis_id": hypothesis_summary["id"],
+                            "hypothesis_score": hypothesis_summary["score"],
+                        },
+                    )
+        else:
+            self.last_hypothesis = None
         if action is None:
             action = Action(kind="investigate", params={"reason": "no_applicable_knowledge", "task": task})
             confidence = 0.35
         else:
             confidence = min(1.0, 0.45 + 0.1 * len(analogies))
+            if hypothesis_summary:
+                confidence = min(
+                    1.0,
+                    confidence + 0.2 * max(0.0, min(1.0, hypothesis_summary["score"])),
+                )
 
         self.last_trace = {
             "activated": True,
@@ -85,6 +129,8 @@ class ThinkingSkill(Skill):
             "forced": bool(force),
             "best_existing": round(best_existing, 4),
         }
+        if hypothesis_summary is not None:
+            self.last_trace["hypothesis"] = hypothesis_summary
         intellectual = float(self.genome.get("intellectual_level", 1.0))
         priority = min(1.2, 0.55 + 0.1 * max(0.0, intellectual))
         return Proposal(
@@ -101,3 +147,4 @@ class ThinkingSkill(Skill):
 
     def reset(self) -> None:
         self.last_trace = {}
+        self.last_hypothesis = None
