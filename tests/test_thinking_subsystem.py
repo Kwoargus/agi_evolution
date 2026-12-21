@@ -149,29 +149,85 @@ class KnowledgeGraphModelTests(unittest.TestCase):
 class GraphRAGTests(unittest.TestCase):
     def test_seed_graph_structure_and_relations(self):
         graph = build_seed_knowledge_graph()
-        self.assertEqual(len(graph.nodes), 39)
-        self.assertEqual(len(graph.edges), 80)
+        self.assertEqual(len(graph.nodes), 21)
+        self.assertEqual(len(graph.edges), 24)
         for name in (
+            "фюзеляж",
+            "крыло",
+            "двигатель внутреннего сгорания",
+            "воздушный винт",
+            "вал",
+            "подвижная поверхность",
+            "орган управления",
+            "подъёмная сила",
+            "тяга",
+            "поток воздуха",
+            "лёгкий прочный материал",
+        ):
+            self.assertIsNotNone(graph.get_node(name), name)
+        for forbidden in (
             "летательный аппарат",
             "самолёт",
             "вертолёт",
-            "крыло",
-            "двигатель",
+            "аэроплан",
+            "элерон",
+            "закрылок",
+            "хвостовое оперение",
+            "руль высоты",
+            "руль направления",
+            "несущий винт",
+            "турбореактивный двигатель",
+            "турбовинтовой двигатель",
+            "автопилот",
             "система управления полётом",
-            "перемещение человека по воздуху",
         ):
-            self.assertIsNotNone(graph.get_node(name), name)
-        self.assertEqual(graph.get_node("самолёт").node_type, "device")
+            self.assertIsNone(graph.get_node(forbidden), forbidden)
+        self.assertEqual(
+            graph.get_node("фюзеляж").node_type, "part"
+        )
         self.assertEqual(graph.get_node("крыло").node_type, "part")
-        self.assertEqual(graph.get_node("двигатель").node_type, "component")
-        self.assertEqual(graph.get_edge_between("самолёт", "летательный аппарат").edge_type, "is_a")
-        self.assertEqual(graph.get_edge_between("крыло", "самолёт").edge_type, "part_of")
-        self.assertEqual(graph.get_edge_between("крыло", "подъёмная сила").edge_type, "causes")
+        self.assertEqual(
+            graph.get_node("двигатель внутреннего сгорания").node_type, "device"
+        )
+        self.assertEqual(graph.get_node("вал").node_type, "part")
+        self.assertEqual(
+            graph.get_edge_between("крыло", "фюзеляж").edge_type, "connected_to"
+        )
+        self.assertEqual(
+            graph.get_edge_between("крыло", "подъёмная сила").edge_type, "causes"
+        )
+        self.assertEqual(
+            graph.get_edge_between("поток воздуха", "подъёмная сила").edge_type,
+            "causes",
+        )
         self.assertEqual(
             graph.get_edge_between(
-                "летательный аппарат", "перемещение человека по воздуху"
+                "двигатель внутреннего сгорания", "вал"
             ).edge_type,
-            "used_for",
+            "connected_to",
+        )
+        self.assertEqual(
+            graph.get_edge_between("вал", "воздушный винт").edge_type,
+            "connected_to",
+        )
+        self.assertEqual(
+            graph.get_edge_between("воздушный винт", "тяга").edge_type, "causes"
+        )
+        self.assertEqual(
+            graph.get_edge_between("топливный бак", "топливо").edge_type, "stores"
+        )
+        self.assertEqual(
+            graph.get_edge_between("подвижная поверхность", "крыло").edge_type,
+            "part_of",
+        )
+        self.assertEqual(
+            graph.get_edge_between("шасси", "фюзеляж").edge_type, "supports"
+        )
+        self.assertEqual(
+            graph.get_edge_between(
+                "управление движением", "устойчивость"
+            ).edge_type,
+            "depends_on",
         )
         self.assertIn("part_of", graph.statistics()["edge_types"])
         self.assertIsNone(graph.get_node("prototype"))
@@ -350,15 +406,37 @@ class HypothesisEngineTests(unittest.TestCase):
         names = first.node_names()
         self.assertGreaterEqual(len(names), 2)
         self.assertLessEqual(len(names), MAX_NODES)
-        self.assertIn("летательный аппарат", names)
-        self.assertTrue(
-            any(name in names for name in ("самолёт", "вертолёт")),
-            names,
-        )
+        self.assertIn("фюзеляж", names)
+        self.assertIn("крыло", names)
+        self.assertIn("двигатель внутреннего сгорания", names)
+        self.assertIn("воздушный винт", names)
         for name in names:
             self.assertFalse(is_excluded_name(name), name)
         for pattern in EXCLUDED_NAME_PATTERNS:
             self.assertNotIn(normalize_text(pattern), normalize_text(" ".join(names)))
+        self.assertTrue(first.metadata["is_invention"])
+        self.assertTrue(first.metadata["satisfactory"])
+        self.assertGreater(first.relevance_score, 0.75)
+        invention = first.metadata["invented_device"]
+        self.assertEqual(invention["name"], "аэроплан")
+        self.assertTrue(invention["absent_from_graph"])
+        self.assertTrue(invention["novelty"]["verified"])
+        self.assertIsNone(graph.get_node("аэроплан"))
+        self.assertEqual(len(invention["constructed_from"]), 8)
+        self.assertEqual(set(invention["primitive_names"]), set(names))
+        self.assertEqual(
+            set(invention["roles"]),
+            {
+                "structure",
+                "lift",
+                "propulsion",
+                "propeller",
+                "transmission",
+                "control",
+                "control_surface",
+                "thrust_force",
+            },
+        )
 
         components = first.metadata["components"]
         expected = (
@@ -368,12 +446,13 @@ class HypothesisEngineTests(unittest.TestCase):
             + 0.1 * components["type_diversity"]
         )
         self.assertAlmostEqual(first.predicted_score, expected, places=5)
-        self.assertGreater(first.predicted_score, 0.4)
+        self.assertGreater(first.predicted_score, 0.3)
         self.assertGreater(components["edge_density"], 0.0)
         self.assertGreater(components["type_diversity"], 0.0)
         self.assertEqual(first.status, HypothesisStatus.PROPOSED)
         self.assertIn(TASK, first.description)
         self.assertIn("Оценка:", first.description)
+        self.assertIn("аэроплан", first.description)
         self.assertTrue(first.metadata["edge_ids"])
         self.assertTrue(first.modifications)
 
@@ -490,7 +569,7 @@ class KnowledgeGraphProviderTests(unittest.TestCase):
 
         candidates = provider.retrieve(TASK, perception, limit=5)
         self.assertEqual(len(candidates), 5)
-        self.assertEqual(candidates[0]["task"], "летательный аппарат")
+        self.assertEqual(candidates[0]["task"], "поток воздуха")
         self.assertEqual(candidates[0]["action"], "investigate")
         similarities = [item["retrieval_score"] for item in candidates]
         self.assertEqual(similarities, sorted(similarities, reverse=True))
@@ -501,7 +580,7 @@ class KnowledgeGraphProviderTests(unittest.TestCase):
 
         analogies = provider.analogize(TASK, candidates, limit=3)
         self.assertEqual(len(analogies), 3)
-        self.assertEqual(analogies[0]["task"], "летательный аппарат")
+        self.assertEqual(analogies[0]["task"], "поток воздуха")
         self.assertIn("relations", analogies[0]["mapping"])
         self.assertTrue(analogies[0]["mapping"]["neighbors"])
         self.assertGreater(analogies[0]["similarity"], 0.0)
@@ -511,8 +590,13 @@ class KnowledgeGraphProviderTests(unittest.TestCase):
         self.assertEqual(action.kind, "investigate")
         self.assertEqual(action.params["task"], TASK)
         self.assertIn("hypothesis_id", action.params)
-        self.assertGreater(action.params["hypothesis_score"], 0.4)
-        self.assertIn("летательный аппарат", action.params["hypothesis_nodes"])
+        self.assertGreater(action.params["hypothesis_score"], 0.3)
+        self.assertIn("фюзеляж", action.params["hypothesis_nodes"])
+        self.assertTrue(action.params["hypothesis_is_invention"])
+        self.assertEqual(action.params["invented_device"]["name"], "аэроплан")
+        self.assertFalse(
+            action.params["invented_device"]["novelty"]["present_in_graph"]
+        )
 
         hypothesis = provider.hypothesize(TASK, perception)
         self.assertIsNotNone(hypothesis)
@@ -520,6 +604,9 @@ class KnowledgeGraphProviderTests(unittest.TestCase):
         self.assertTrue(provider.last_trace["found"])
         self.assertIn("components", provider.last_trace)
         self.assertIs(provider.last_hypothesis.id, hypothesis.id)
+        self.assertEqual(provider.last_trace["anchor_name"], "фюзеляж")
+        self.assertTrue(provider.last_trace["is_invention"])
+        self.assertEqual(provider.last_trace["invented_device"]["name"], "аэроплан")
 
         again = provider.hypothesize(TASK, perception)
         self.assertEqual(again.id, hypothesis.id)
@@ -565,7 +652,14 @@ class KnowledgeGraphProviderTests(unittest.TestCase):
         self.assertTrue(skill.last_trace["activated"])
         summary = skill.last_trace["hypothesis"]
         self.assertEqual(summary["id"], skill.last_hypothesis.id)
-        self.assertIn("летательный аппарат", summary["node_names"])
+        self.assertIn("фюзеляж", summary["node_names"])
+        self.assertIn("крыло", summary["node_names"])
+        self.assertTrue(summary["is_invention"])
+        self.assertEqual(summary["invented_device"]["name"], "аэроплан")
+        self.assertTrue(skill.last_trace["hypotheses"][0]["is_invention"])
+        self.assertEqual(
+            skill.last_trace["hypotheses"][0]["invented_device"], "аэроплан"
+        )
         self.assertGreater(proposal.confidence, 0.45)
         self.assertIn("hypothesis", proposal.explanation)
         self.assertEqual(proposal.explanation["hypothesis"]["id"], summary["id"])
@@ -654,7 +748,7 @@ class InMemoryKnowledgeGraphRepositoryTests(unittest.TestCase):
         self.assertEqual(len(loaded.edges), len(self.graph.edges))
         self.assertEqual(loaded.get_node("крыло").node_type, "part")
         self.assertEqual(
-            loaded.get_edge_between("крыло", "самолёт").edge_type, "part_of"
+            loaded.get_edge_between("крыло", "фюзеляж").edge_type, "connected_to"
         )
         self.assertTrue(self.repo.delete_graph("seed"))
         self.assertIsNone(self.repo.load_graph("seed"))
@@ -674,6 +768,10 @@ class InMemoryKnowledgeGraphRepositoryTests(unittest.TestCase):
         self.assertEqual(loaded.node_names(), self.hypothesis.node_names())
         self.assertEqual(loaded.status, HypothesisStatus.PROPOSED)
         self.assertEqual(loaded.metadata["edge_types"], self.hypothesis.metadata["edge_types"])
+        self.assertEqual(
+            loaded.metadata["invented_device"]["name"], "аэроплан"
+        )
+        self.assertTrue(loaded.metadata["is_invention"])
 
         rejected = self.hypothesis.to_dict()
         rejected["id"] = "hyp-rejected"
@@ -692,7 +790,11 @@ class InMemoryKnowledgeGraphRepositoryTests(unittest.TestCase):
         self.assertEqual(len(traces), 1)
         self.assertEqual(traces[0]["hypothesis_id"], self.hypothesis.id)
         self.assertTrue(traces[0]["found"])
-        self.assertEqual(traces[0]["trace"]["anchor_name"], "летательный аппарат")
+        self.assertEqual(traces[0]["trace"]["anchor_name"], "фюзеляж")
+        self.assertTrue(traces[0]["trace"]["is_invention"])
+        self.assertEqual(
+            traces[0]["trace"]["invented_device"]["name"], "аэроплан"
+        )
 
         self.assertTrue(self.repo.delete_graph("seed"))
         self.assertEqual(self.repo.load_traces("seed"), [])

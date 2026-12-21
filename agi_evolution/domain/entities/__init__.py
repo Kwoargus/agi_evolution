@@ -13,6 +13,11 @@ from agi_evolution.domain.entities.knowledge_hypothesis import (
     Hypothesis,
     HypothesisStatus,
 )
+from agi_evolution.domain.entities.knowledge_task import (
+    TaskEntity,
+    TaskRelation,
+    TaskUnderstanding,
+)
 
 __all__ = [
     "BotGenome",
@@ -25,4 +30,7 @@ __all__ = [
     "Combination",
     "Hypothesis",
     "HypothesisStatus",
+    "TaskEntity",
+    "TaskRelation",
+    "TaskUnderstanding",
 ]

@@ -30,9 +30,11 @@ from agi_evolution.domain.entities.knowledge_graph import (
     normalize_text,
 )
 from agi_evolution.domain.entities.knowledge_hypothesis import Hypothesis
+from agi_evolution.domain.entities.knowledge_task import TaskUnderstanding
 from agi_evolution.domain.values.action import Action, Perception
 from agi_evolution.knowledge.graphrag import build_seed_knowledge_graph
-from agi_evolution.knowledge.hypotheses import HypothesisEngine
+from agi_evolution.knowledge.hypotheses import HypothesisEngine, select_best_hypothesis
+from agi_evolution.knowledge.keyword import keyword_search_nodes
 
 
 def _text_tokens(text: Any) -> set:
@@ -82,8 +84,12 @@ class KnowledgeGraphProvider:
             self.graph, **(hypothesis_engine_options or {})
         )
         self.last_hypothesis: Optional[Hypothesis] = None
+        self.last_hypotheses: List[Hypothesis] = []
+        self.last_understanding: Optional[TaskUnderstanding] = None
         self.last_trace: Dict[str, Any] = {}
+        self.last_retrieval_trace: Dict[str, Any] = {}
         self._hypothesis_cache: Dict[str, Hypothesis] = {}
+        self._hypotheses_cache: Dict[str, List[Hypothesis]] = {}
         self._hypothesis_traces: Dict[str, Dict[str, Any]] = {}
         for entry in entries or []:
             if isinstance(entry, dict):
@@ -131,6 +137,7 @@ class KnowledgeGraphProvider:
             entry_score=float(score),
         )
         self._hypothesis_cache.clear()
+        self._hypotheses_cache.clear()
         self._hypothesis_traces.clear()
         return node
 
@@ -182,6 +189,24 @@ class KnowledgeGraphProvider:
     def _rank_nodes(self, task: str, limit: int) -> List[Any]:
         query = embed_text(task)
         excluded = self.engine.excluded_name_patterns
+        keyword_matches = keyword_search_nodes(
+            self.graph,
+            task,
+            limit=max(1, int(limit)) * 4,
+            excluded_patterns=excluded or None,
+        )
+        keyword_ids = {node.id for node, _ in keyword_matches}
+        # [ru] Неудачный keyword-поиск отключается и не сужает кандидатов.
+        # [en] Failed keyword search is disabled and does not narrow candidates.
+        keyword_active = bool(keyword_ids)
+        self.last_retrieval_trace: Dict[str, Any] = {
+            "task": task,
+            "keyword_active": keyword_active,
+            "keyword_disabled": not keyword_active,
+            "keyword_matches": [
+                node.name for node, _ in keyword_matches
+            ],
+        }
         scored: List[tuple] = []
         for node in self.graph.nodes.values():
             if self.graph._excluded(node.name, excluded):
@@ -191,11 +216,20 @@ class KnowledgeGraphProvider:
                 score_scale = float(node.metadata.get("entry_score", 1.0))
             except (TypeError, ValueError):
                 score_scale = 1.0
-            scored.append((-(similarity * score_scale), -similarity, node.id, node, similarity, score_scale))
-        scored.sort(key=lambda item: item[:3])
+            keyword_bonus = 1.0 if node.id in keyword_ids else 0.0
+            scored.append((
+                -(similarity * score_scale),
+                -similarity,
+                -keyword_bonus,
+                node.id,
+                node,
+                similarity,
+                score_scale,
+            ))
+        scored.sort(key=lambda item: item[:4])
         return [
             (node, similarity, score_scale)
-            for _, _, _, node, similarity, score_scale in scored[: max(1, int(limit))]
+            for _, _, _, _, node, similarity, score_scale in scored[: max(1, int(limit))]
         ]
 
     # --------------------------------------------------------------- retrieval
@@ -210,7 +244,10 @@ class KnowledgeGraphProvider:
         query = _task_text(task, perception)
         if not query or not self.graph.nodes:
             return []
-        ranked = self._rank_nodes(query, limit)
+        understanding = self.understand(query)
+        effective = understanding.clarified_task or query
+        ranked = self._rank_nodes(effective, limit)
+        self.last_retrieval_trace["understanding"] = understanding.summary()
         return [
             self._candidate(node, similarity, score_scale=score_scale)
             for node, similarity, score_scale in ranked
@@ -322,35 +359,132 @@ class KnowledgeGraphProvider:
         return analogies[: max(1, int(limit))]
 
     # -------------------------------------------------------------- hypothesis
+    def understand(
+        self,
+        task: str,
+        perception: Optional[Perception] = None,
+    ) -> TaskUnderstanding:
+        """[ru] Понимание задачи: сущности, связи, корректировки и вопросы."""
+        """[en] Understand the task: entities, relations, corrections/questions."""
+        text = _task_text(task, perception)
+        understanding = self.engine.understanding_engine.understand(text)
+        self.last_understanding = understanding
+        if understanding.questions:
+            self.last_trace = {
+                "found": False,
+                "reason": "needs_user_input",
+                "task": text,
+                "clarified_task": understanding.clarified_task,
+                "understanding": understanding.summary(),
+            }
+        return understanding
+
+    def _remember_hypotheses(
+        self,
+        text: str,
+        hypotheses: List[Hypothesis],
+        best: Optional[Hypothesis],
+        trace: Dict[str, Any],
+    ) -> None:
+        self.last_hypotheses = list(hypotheses)
+        self.last_hypothesis = best
+        self.last_trace = copy.deepcopy(trace)
+        if len(self._hypotheses_cache) >= 64:
+            oldest = next(iter(self._hypotheses_cache))
+            self._hypotheses_cache.pop(oldest, None)
+            self._hypothesis_cache.pop(oldest, None)
+            self._hypothesis_traces.pop(oldest, None)
+        self._hypotheses_cache[text] = copy.deepcopy(list(hypotheses))
+        if best is not None:
+            self._hypothesis_cache[text] = copy.deepcopy(best)
+        self._hypothesis_traces[text] = copy.deepcopy(trace)
+
     def hypothesize(
         self,
         task: str,
         perception: Optional[Perception] = None,
     ) -> Optional[Hypothesis]:
-        """[ru] Найти гипотезу для текста задачи по графу знаний."""
-        """[en] Find a hypothesis for the task text using the knowledge graph."""
+        """[ru] Найти лучшую гипотезу для текста задачи по графу знаний."""
+        """[en] Find the best hypothesis for the task text using the graph."""
         text = _task_text(task, perception)
         if not text:
             self.last_hypothesis = None
+            self.last_hypotheses = []
             self.last_trace = {"found": False, "reason": "empty_task", "task": ""}
             return None
         if text in self._hypothesis_cache:
+            hypotheses = self._hypotheses_cache.get(text, [])
             hypothesis = copy.deepcopy(self._hypothesis_cache[text])
+            self.last_hypotheses = copy.deepcopy(hypotheses)
             self.last_hypothesis = hypothesis
             self.last_trace = copy.deepcopy(self._hypothesis_traces.get(text, {}))
             return hypothesis
         hypothesis = self.engine.generate_hypothesis(text)
+        hypotheses = list(self.engine.last_hypotheses)
         trace = copy.deepcopy(self.engine.last_trace)
-        self.last_hypothesis = hypothesis
-        self.last_trace = trace
-        if len(self._hypothesis_cache) >= 64:
-            oldest = next(iter(self._hypothesis_cache))
-            self._hypothesis_cache.pop(oldest, None)
-            self._hypothesis_traces.pop(oldest, None)
         if hypothesis is not None:
-            self._hypothesis_cache[text] = copy.deepcopy(hypothesis)
-            self._hypothesis_traces[text] = copy.deepcopy(trace)
+            self._remember_hypotheses(text, hypotheses, hypothesis, trace)
+        else:
+            self.last_hypothesis = None
+            self.last_hypotheses = list(hypotheses)
+            self.last_trace = trace
         return hypothesis
+
+    def hypotheses(
+        self,
+        task: str,
+        perception: Optional[Perception] = None,
+        *,
+        satisfactory_only: bool = False,
+    ) -> List[Hypothesis]:
+        """[ru] Список гипотез для задачи (опционально только >0.75)."""
+        """[en] Hypothesis list for the task (optionally satisfactory only)."""
+        text = _task_text(task, perception)
+        if not text:
+            self.last_hypotheses = []
+            self.last_hypothesis = None
+            self.last_trace = {"found": False, "reason": "empty_task", "task": ""}
+            return []
+        if text in self._hypotheses_cache:
+            hypotheses = copy.deepcopy(self._hypotheses_cache[text])
+            self.last_hypotheses = list(hypotheses)
+            if hypotheses:
+                self.last_hypothesis = select_best_hypothesis(
+                    hypotheses,
+                    threshold=float(
+                        getattr(self.engine, "relevance_threshold", 0.75)
+                    ),
+                )
+            self.last_trace = copy.deepcopy(self._hypothesis_traces.get(text, {}))
+        else:
+            hypotheses = self.engine.generate_hypotheses(text)
+            trace = copy.deepcopy(self.engine.last_trace)
+            best = None
+            if hypotheses:
+                best = select_best_hypothesis(
+                    hypotheses,
+                    threshold=float(
+                        getattr(self.engine, "relevance_threshold", 0.75)
+                    ),
+                )
+            self._remember_hypotheses(text, hypotheses, best, trace)
+        if satisfactory_only:
+            threshold = float(getattr(self.engine, "relevance_threshold", 0.75))
+            return [
+                item
+                for item in self.last_hypotheses
+                if float(item.relevance_score) > threshold
+            ]
+        return list(self.last_hypotheses)
+
+    def satisfactory_hypotheses(
+        self,
+        task: str,
+        perception: Optional[Perception] = None,
+    ) -> List[Hypothesis]:
+        """[ru] Только удовлетворительные гипотезы (релевантность > 0.75)."""
+        """[en] Only satisfactory hypotheses (relevance > 0.75)."""
+        return self.hypotheses(task, perception, satisfactory_only=True)
 
     def search(self, task: str) -> Optional[Hypothesis]:
         return self.hypothesize(task)
@@ -383,14 +517,30 @@ class KnowledgeGraphProvider:
             params.setdefault("node_name", best["task"])
         hypothesis = self.hypothesize(params["task"], perception)
         if hypothesis is not None:
+            metadata = hypothesis.metadata or {}
             params["hypothesis_id"] = hypothesis.id
             params["hypothesis_score"] = round(float(hypothesis.predicted_score), 6)
+            params["hypothesis_relevance_score"] = round(
+                float(getattr(hypothesis, "relevance_score", 0.0) or 0.0), 6
+            )
+            params["hypothesis_satisfactory"] = bool(
+                metadata.get("satisfactory", False)
+            )
             params["hypothesis_description"] = hypothesis.description
-            metadata = hypothesis.metadata or {}
             params["hypothesis_nodes"] = list(
                 metadata.get("node_names") or hypothesis.node_names()
             )
             params["hypothesis_edge_types"] = list(metadata.get("edge_types") or [])
+            params["hypothesis_is_invention"] = bool(
+                metadata.get("is_invention")
+                or metadata.get("invented_device")
+                or metadata.get("invention")
+            )
+            invention = metadata.get("invented_device") or metadata.get("invention")
+            if isinstance(invention, dict):
+                params["invented_device"] = copy.deepcopy(invention)
+                params["invention"] = copy.deepcopy(invention)
+            params["hypothesis_count"] = len(self.last_hypotheses)
         return Action(kind=kind, params=params)
 
 

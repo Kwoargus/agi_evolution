@@ -104,14 +104,22 @@ class PostgresKnowledgeGraphRepositoryTests(unittest.TestCase):
         self.assertEqual(wing.node_type, "part")
         self.assertEqual(wing.description, graph.get_node("крыло").description)
         self.assertIn("подъёмная сила", wing.properties)
-        self.assertEqual(loaded.get_edge_between("крыло", "самолёт").edge_type, "part_of")
         self.assertEqual(
-            loaded.get_edge_between("самолёт", "летательный аппарат").edge_type,
-            "is_a",
+            loaded.get_edge_between("крыло", "фюзеляж").edge_type, "connected_to"
         )
         self.assertEqual(
-            loaded.get_edge_between("летательный аппарат", "перемещение человека по воздуху").edge_type,
-            "used_for",
+            loaded.get_edge_between("крыло", "подъёмная сила").edge_type,
+            "causes",
+        )
+        self.assertEqual(
+            loaded.get_edge_between("поток воздуха", "подъёмная сила").edge_type,
+            "causes",
+        )
+        self.assertEqual(
+            loaded.get_edge_between(
+                "управление движением", "устойчивость"
+            ).edge_type,
+            "depends_on",
         )
         self.assertEqual(loaded.statistics()["edge_types"], graph.statistics()["edge_types"])
 
@@ -158,6 +166,10 @@ class PostgresKnowledgeGraphRepositoryTests(unittest.TestCase):
             hypothesis.metadata["components"],
         )
         self.assertAlmostEqual(loaded.created_at, hypothesis.created_at, places=6)
+        self.assertTrue(loaded.metadata["is_invention"])
+        self.assertEqual(
+            loaded.metadata["invented_device"]["name"], "аэроплан"
+        )
 
         rejected = hypothesis.to_dict()
         rejected["id"] = "hyp-rejected"
@@ -191,7 +203,11 @@ class PostgresKnowledgeGraphRepositoryTests(unittest.TestCase):
         self.assertAlmostEqual(
             traces[0]["score"], float(engine.last_trace["score"]), places=9
         )
-        self.assertEqual(traces[0]["trace"]["anchor_name"], "летательный аппарат")
+        self.assertEqual(traces[0]["trace"]["anchor_name"], "фюзеляж")
+        self.assertTrue(traces[0]["trace"]["is_invention"])
+        self.assertEqual(
+            traces[0]["trace"]["invented_device"]["name"], "аэроплан"
+        )
 
         # [ru] Удаление графа очищает и гипотезы, и трассировки.
         # [en] Deleting the graph removes its hypotheses and traces too.

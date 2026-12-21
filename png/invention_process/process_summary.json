@@ -1,0 +1,4641 @@
+{
+  "task": "Разработать устройство для перемещения человека по воздуху в выбранном направлении",
+  "source": "PostgreSQL:default",
+  "graph": {
+    "input_nodes": 1434,
+    "input_edges": 640,
+    "nodes": 1434,
+    "edges": 640,
+    "overlay_primitives": []
+  },
+  "threshold": 0.75,
+  "enumeration": {
+    "platform_kinds": [
+      "balloon",
+      "kite",
+      "large_kite"
+    ],
+    "motor_kinds": [
+      "none",
+      "horse_team",
+      "steam_engine",
+      "rubber_motor",
+      "ice"
+    ],
+    "propulsor_kinds": [
+      "none",
+      "propeller"
+    ],
+    "candidates": 24,
+    "satisfactory": 1
+  },
+  "candidates_count": 24,
+  "satisfactory_count": 1,
+  "understanding": {
+    "task": "Разработать устройство для перемещения человека по воздуху в выбранном направлении",
+    "clarified_task": "Разработать устройство для перемещения человека по воздуху в выбранном направлении",
+    "entities": [
+      {
+        "name": "тяга",
+        "node_id": "node-96b8432d71bc8aaa",
+        "node_type": "mechanism",
+        "similarity": 0.4130291046323719,
+        "properties": [
+          "движение",
+          "сила"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "управление движением",
+        "node_id": "node-29f0b02054bce12c",
+        "node_type": "mechanism",
+        "similarity": 0.40192314159477166,
+        "properties": [
+          "управление",
+          "направление",
+          "ориентация"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "кресло",
+        "node_id": "node-756fb87c69a99764",
+        "node_type": "part",
+        "similarity": 0.3516242461263764,
+        "properties": [
+          "размещение человека",
+          "кресло"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "вал",
+        "node_id": "node-ba6b045ce48f58c3",
+        "node_type": "part",
+        "similarity": 0.34534372901752275,
+        "properties": [
+          "вращение",
+          "передача работы"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "орган управления",
+        "node_id": "node-0d35915674b46245",
+        "node_type": "part",
+        "similarity": 0.28692380315547944,
+        "properties": [
+          "рычаг",
+          "педаль",
+          "управление"
+        ],
+        "source": "semantic"
+      }
+    ],
+    "entity_names": [
+      "тяга",
+      "управление движением",
+      "кресло",
+      "вал",
+      "орган управления"
+    ],
+    "relations": [
+      {
+        "source": "тяга",
+        "target": "управление движением",
+        "edge_type": "related_to",
+        "weight": 0.8,
+        "description": "тяга разгоняет устройство для управляемого перемещения человека по воздуху, а управление движением задаёт направление устройства для управляемого перемещения человека по воздуху",
+        "similarity": 0.44795358143891834,
+        "edge_id": "edge-dcfa760baa53c39e"
+      },
+      {
+        "source": "орган управления",
+        "target": "управление движением",
+        "edge_type": "connected_to",
+        "weight": 0.85,
+        "description": "орган управления передаёт команды человека на управление движением устройства устройства для управляемого перемещения человека по воздуху",
+        "similarity": 0.34843466028343234,
+        "edge_id": "edge-51ce6728dd76c3ae"
+      }
+    ],
+    "relation_types": [
+      "related_to",
+      "connected_to"
+    ],
+    "corrections": [],
+    "questions": [],
+    "needs_user_input": false,
+    "metadata": {
+      "semantic_entity_ids": [
+        "node-96b8432d71bc8aaa",
+        "node-29f0b02054bce12c",
+        "node-756fb87c69a99764",
+        "node-ba6b045ce48f58c3",
+        "node-0d35915674b46245",
+        "node-e13b9fa1f75693e2",
+        "node-555190f78891106e",
+        "node-2748d94d0d36ce94",
+        "node-82b7f46e8d8b483d",
+        "c12e30cb-43e4-4fb4-9f66-2fe35b064e40",
+        "node-f8e7b82ca9750ec9",
+        "node-2ed1ab43b2caa053",
+        "1aeb15da-6922-45eb-bf8d-735508a90467",
+        "node-0887c618f4f51400",
+        "46b3accc-6b6a-4c95-9912-ae46e1c279df"
+      ],
+      "keyword_matches": [
+        {
+          "node_id": "node-96b8432d71bc8aaa",
+          "name": "тяга",
+          "overlap": 0.833333
+        },
+        {
+          "node_id": "node-29f0b02054bce12c",
+          "name": "управление движением",
+          "overlap": 0.666667
+        },
+        {
+          "node_id": "node-555190f78891106e",
+          "name": "лёгкий прочный материал",
+          "overlap": 0.5
+        },
+        {
+          "node_id": "node-5e40f4ded0fe7b31",
+          "name": "подвижная поверхность",
+          "overlap": 0.5
+        },
+        {
+          "node_id": "node-0d35915674b46245",
+          "name": "орган управления",
+          "overlap": 0.5
+        },
+        {
+          "node_id": "node-f8e7b82ca9750ec9",
+          "name": "тяга управления",
+          "overlap": 0.5
+        },
+        {
+          "node_id": "node-0023c44853d0c00b",
+          "name": "подъёмная сила",
+          "overlap": 0.5
+        },
+        {
+          "node_id": "node-e13b9fa1f75693e2",
+          "name": "поток воздуха",
+          "overlap": 0.5
+        }
+      ],
+      "keyword_search_disabled": false,
+      "entity_count": 5,
+      "relation_count": 2,
+      "entity_min_similarity": 0.12,
+      "edge_min_similarity": 0.05,
+      "search_method": "semantic+keyword"
+    }
+  },
+  "role_search": {
+    "task": "Разработать устройство для перемещения человека по воздуху в выбранном направлении",
+    "clarified_task": "Разработать устройство для перемещения человека по воздуху в выбранном направлении",
+    "understanding": {
+      "task": "Разработать устройство для перемещения человека по воздуху в выбранном направлении",
+      "clarified_task": "Разработать устройство для перемещения человека по воздуху в выбранном направлении",
+      "entities": [
+        {
+          "name": "тяга",
+          "node_id": "node-96b8432d71bc8aaa",
+          "node_type": "mechanism",
+          "similarity": 0.4130291046323719,
+          "properties": [
+            "движение",
+            "сила"
+          ],
+          "source": "semantic"
+        },
+        {
+          "name": "управление движением",
+          "node_id": "node-29f0b02054bce12c",
+          "node_type": "mechanism",
+          "similarity": 0.40192314159477166,
+          "properties": [
+            "управление",
+            "направление",
+            "ориентация"
+          ],
+          "source": "semantic"
+        },
+        {
+          "name": "кресло",
+          "node_id": "node-756fb87c69a99764",
+          "node_type": "part",
+          "similarity": 0.3516242461263764,
+          "properties": [
+            "размещение человека",
+            "кресло"
+          ],
+          "source": "semantic"
+        },
+        {
+          "name": "вал",
+          "node_id": "node-ba6b045ce48f58c3",
+          "node_type": "part",
+          "similarity": 0.34534372901752275,
+          "properties": [
+            "вращение",
+            "передача работы"
+          ],
+          "source": "semantic"
+        },
+        {
+          "name": "орган управления",
+          "node_id": "node-0d35915674b46245",
+          "node_type": "part",
+          "similarity": 0.28692380315547944,
+          "properties": [
+            "рычаг",
+            "педаль",
+            "управление"
+          ],
+          "source": "semantic"
+        }
+      ],
+      "entity_names": [
+        "тяга",
+        "управление движением",
+        "кресло",
+        "вал",
+        "орган управления"
+      ],
+      "relations": [
+        {
+          "source": "тяга",
+          "target": "управление движением",
+          "edge_type": "related_to",
+          "weight": 0.8,
+          "description": "тяга разгоняет устройство для управляемого перемещения человека по воздуху, а управление движением задаёт направление устройства для управляемого перемещения человека по воздуху",
+          "similarity": 0.44795358143891834,
+          "edge_id": "edge-dcfa760baa53c39e"
+        },
+        {
+          "source": "орган управления",
+          "target": "управление движением",
+          "edge_type": "connected_to",
+          "weight": 0.85,
+          "description": "орган управления передаёт команды человека на управление движением устройства устройства для управляемого перемещения человека по воздуху",
+          "similarity": 0.34843466028343234,
+          "edge_id": "edge-51ce6728dd76c3ae"
+        }
+      ],
+      "relation_types": [
+        "related_to",
+        "connected_to"
+      ],
+      "corrections": [],
+      "questions": [],
+      "needs_user_input": false,
+      "metadata": {
+        "semantic_entity_ids": [
+          "node-96b8432d71bc8aaa",
+          "node-29f0b02054bce12c",
+          "node-756fb87c69a99764",
+          "node-ba6b045ce48f58c3",
+          "node-0d35915674b46245",
+          "node-e13b9fa1f75693e2",
+          "node-555190f78891106e",
+          "node-2748d94d0d36ce94",
+          "node-82b7f46e8d8b483d",
+          "c12e30cb-43e4-4fb4-9f66-2fe35b064e40",
+          "node-f8e7b82ca9750ec9",
+          "node-2ed1ab43b2caa053",
+          "1aeb15da-6922-45eb-bf8d-735508a90467",
+          "node-0887c618f4f51400",
+          "46b3accc-6b6a-4c95-9912-ae46e1c279df"
+        ],
+        "keyword_matches": [
+          {
+            "node_id": "node-96b8432d71bc8aaa",
+            "name": "тяга",
+            "overlap": 0.833333
+          },
+          {
+            "node_id": "node-29f0b02054bce12c",
+            "name": "управление движением",
+            "overlap": 0.666667
+          },
+          {
+            "node_id": "node-555190f78891106e",
+            "name": "лёгкий прочный материал",
+            "overlap": 0.5
+          },
+          {
+            "node_id": "node-5e40f4ded0fe7b31",
+            "name": "подвижная поверхность",
+            "overlap": 0.5
+          },
+          {
+            "node_id": "node-0d35915674b46245",
+            "name": "орган управления",
+            "overlap": 0.5
+          },
+          {
+            "node_id": "node-f8e7b82ca9750ec9",
+            "name": "тяга управления",
+            "overlap": 0.5
+          },
+          {
+            "node_id": "node-0023c44853d0c00b",
+            "name": "подъёмная сила",
+            "overlap": 0.5
+          },
+          {
+            "node_id": "node-e13b9fa1f75693e2",
+            "name": "поток воздуха",
+            "overlap": 0.5
+          }
+        ],
+        "keyword_search_disabled": false,
+        "entity_count": 5,
+        "relation_count": 2,
+        "entity_min_similarity": 0.12,
+        "edge_min_similarity": 0.05,
+        "search_method": "semantic+keyword"
+      }
+    },
+    "resolved": {
+      "balloon": {
+        "primitive_key": "balloon",
+        "role": "platform",
+        "kind": "balloon",
+        "canonical_name": "воздушный шар",
+        "name": "воздушный шар",
+        "node_id": "node-80436101bda1ceaf",
+        "node_type": "device",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "оболочка",
+          "подъёмная сила",
+          "корзина",
+          "человек на борту"
+        ]
+      },
+      "horse_team": {
+        "primitive_key": "horse_team",
+        "role": "motor",
+        "kind": "horse_team",
+        "canonical_name": "конная упряжка",
+        "name": "конная упряжка",
+        "node_id": "node-b4777016a8b4285c",
+        "node_type": "mechanism",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "наземная тяга",
+          "лошади",
+          "трос",
+          "без подъёма в воздух"
+        ]
+      },
+      "steam_engine": {
+        "primitive_key": "steam_engine",
+        "role": "motor",
+        "kind": "steam_engine",
+        "canonical_name": "паровой двигатель",
+        "name": "паровой двигатель",
+        "node_id": "node-83f4880917ef646f",
+        "node_type": "mechanism",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "котёл",
+          "пар",
+          "вращение вала",
+          "большая масса"
+        ]
+      },
+      "kite": {
+        "primitive_key": "kite",
+        "role": "platform",
+        "kind": "kite",
+        "canonical_name": "воздушный змей",
+        "name": "воздушный змей",
+        "node_id": "node-d2e1292836a06e7b",
+        "node_type": "device",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "лёгкая несущая поверхность",
+          "обтекание воздухом",
+          "подъёмная сила"
+        ]
+      },
+      "large_kite": {
+        "primitive_key": "large_kite",
+        "role": "platform",
+        "kind": "large_kite",
+        "canonical_name": "большой воздушный змей",
+        "name": "большой воздушный змей",
+        "node_id": "node-d9ff5604dc91f378",
+        "node_type": "device",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "большая площадь",
+          "несущая поверхность",
+          "дополнительная масса"
+        ]
+      },
+      "rubber_motor": {
+        "primitive_key": "rubber_motor",
+        "role": "motor",
+        "kind": "rubber_motor",
+        "canonical_name": "резиномотор",
+        "name": "резиномотор",
+        "node_id": "node-1f0c3d53cecaa501",
+        "node_type": "mechanism",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "резиновая лента",
+          "малая масса",
+          "короткий запас энергии"
+        ]
+      },
+      "ice": {
+        "primitive_key": "ice",
+        "role": "motor",
+        "kind": "ice",
+        "canonical_name": "двигатель внутреннего сгорания",
+        "name": "двигатель внутреннего сгорания",
+        "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "node_type": "device",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "тип топлива",
+          "мощность",
+          "эффективность",
+          "скорость вращения"
+        ]
+      },
+      "propeller": {
+        "primitive_key": "propeller",
+        "role": "propulsor",
+        "kind": "propeller",
+        "canonical_name": "воздушный винт",
+        "name": "Винт воздушный",
+        "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+        "node_type": "part",
+        "similarity": 1.0,
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "properties": [
+          "Вращение",
+          "Толкание воздуха",
+          "Формирование воздушной струи",
+          "Разгон летательного аппарата"
+        ]
+      }
+    },
+    "missing": [],
+    "candidates": {
+      "platform": [
+        {
+          "primitive_key": "balloon",
+          "role": "platform",
+          "kind": "balloon",
+          "canonical_name": "воздушный шар",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "node_type": "device",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "оболочка",
+            "подъёмная сила",
+            "корзина",
+            "человек на борту"
+          ]
+        },
+        {
+          "primitive_key": "kite",
+          "role": "platform",
+          "kind": "kite",
+          "canonical_name": "воздушный змей",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "node_type": "device",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "лёгкая несущая поверхность",
+            "обтекание воздухом",
+            "подъёмная сила"
+          ]
+        },
+        {
+          "primitive_key": "large_kite",
+          "role": "platform",
+          "kind": "large_kite",
+          "canonical_name": "большой воздушный змей",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "node_type": "device",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "большая площадь",
+            "несущая поверхность",
+            "дополнительная масса"
+          ]
+        }
+      ],
+      "motor": [
+        {
+          "primitive_key": "horse_team",
+          "role": "motor",
+          "kind": "horse_team",
+          "canonical_name": "конная упряжка",
+          "name": "конная упряжка",
+          "node_id": "node-b4777016a8b4285c",
+          "node_type": "mechanism",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "наземная тяга",
+            "лошади",
+            "трос",
+            "без подъёма в воздух"
+          ]
+        },
+        {
+          "primitive_key": "ice",
+          "role": "motor",
+          "kind": "ice",
+          "canonical_name": "двигатель внутреннего сгорания",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "node_type": "device",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "тип топлива",
+            "мощность",
+            "эффективность",
+            "скорость вращения"
+          ]
+        },
+        {
+          "primitive_key": "rubber_motor",
+          "role": "motor",
+          "kind": "rubber_motor",
+          "canonical_name": "резиномотор",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "node_type": "mechanism",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "резиновая лента",
+            "малая масса",
+            "короткий запас энергии"
+          ]
+        },
+        {
+          "primitive_key": "steam_engine",
+          "role": "motor",
+          "kind": "steam_engine",
+          "canonical_name": "паровой двигатель",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "node_type": "mechanism",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "котёл",
+            "пар",
+            "вращение вала",
+            "большая масса"
+          ]
+        }
+      ],
+      "propulsor": [
+        {
+          "primitive_key": "propeller",
+          "role": "propulsor",
+          "kind": "propeller",
+          "canonical_name": "воздушный винт",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "node_type": "part",
+          "similarity": 1.0,
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "properties": [
+            "Вращение",
+            "Толкание воздуха",
+            "Формирование воздушной струи",
+            "Разгон летательного аппарата"
+          ]
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "balloon": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "воздушный шар",
+      "node_id": "node-80436101bda1ceaf",
+      "similarity": 1.0,
+      "adopted": true
+    },
+    "horse_team": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "конная упряжка",
+      "node_id": "node-b4777016a8b4285c",
+      "similarity": 1.0,
+      "adopted": true
+    },
+    "steam_engine": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "паровой двигатель",
+      "node_id": "node-83f4880917ef646f",
+      "similarity": 1.0,
+      "adopted": true
+    },
+    "kite": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "воздушный змей",
+      "node_id": "node-d2e1292836a06e7b",
+      "similarity": 1.0,
+      "adopted": true
+    },
+    "large_kite": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "большой воздушный змей",
+      "node_id": "node-d9ff5604dc91f378",
+      "similarity": 1.0,
+      "adopted": true
+    },
+    "rubber_motor": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "резиномотор",
+      "node_id": "node-1f0c3d53cecaa501",
+      "similarity": 1.0,
+      "adopted": true
+    },
+    "ice": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "двигатель внутреннего сгорания",
+      "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+      "similarity": 1.0,
+      "adopted": true
+    },
+    "propeller": {
+      "source": "graph_lookup",
+      "source_title": "точное совпадение имени в графе",
+      "name": "Винт воздушный",
+      "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+      "similarity": 1.0,
+      "adopted": true
+    }
+  },
+  "best": {
+    "id": "agg-d8b33b6f68955ae3",
+    "enumeration_index": 16,
+    "platform": "kite",
+    "motor": "ice",
+    "has_propeller": true,
+    "primitive_keys": [
+      "kite",
+      "ice",
+      "propeller"
+    ],
+    "node_ids": [
+      "node-d2e1292836a06e7b",
+      "664056ab-5c48-421c-8ca4-d600e83f1079",
+      "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+    ],
+    "node_names": [
+      "воздушный змей",
+      "двигатель внутреннего сгорания",
+      "Винт воздушный"
+    ],
+    "roles": {
+      "platform": "воздушный змей",
+      "motor": "двигатель внутреннего сгорания",
+      "propeller": "воздушный винт"
+    },
+    "links": [
+      {
+        "source": "двигатель внутреннего сгорания",
+        "target": "воздушный винт",
+        "relation": "вращает вал"
+      },
+      {
+        "source": "двигатель внутреннего сгорания",
+        "target": "воздушный змей",
+        "relation": "установлен на"
+      },
+      {
+        "source": "воздушный винт",
+        "target": "воздушный змей",
+        "relation": "создаёт тягу для"
+      }
+    ],
+    "score": 0.8602,
+    "threshold": 0.75,
+    "satisfactory": true,
+    "verdict": "Перспективный агрегат: лёгкий змей, ДВС и воздушный винт дают подъёмную силу и управляемую тягу при приемлемой массе.",
+    "reason": "ДВС обладает высокой удельной мощностью, винт преобразует вращение вала в тягу, а лёгкая несущая поверхность змея не перегружает аппарат.",
+    "breakdown": {
+      "lift": 0.59,
+      "power": 0.95,
+      "drive": 0.95,
+      "compatibility": 0.98,
+      "control": 0.45
+    },
+    "weighted": {
+      "lift": 0.0944,
+      "power": 0.228,
+      "drive": 0.247,
+      "compatibility": 0.2548,
+      "control": 0.036
+    },
+    "combination_label": "воздушный змей + двигатель внутреннего сгорания + воздушный винт",
+    "description": "воздушный змей + двигатель внутреннего сгорания + воздушный винт; двигатель внутреннего сгорания приводит воздушный винт, создающий тягу для несущей схемы «воздушный змей»",
+    "missing_components": [],
+    "step": 16,
+    "provenance": {
+      "kite": {
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "name": "воздушный змей",
+        "node_id": "node-d2e1292836a06e7b",
+        "similarity": 1.0,
+        "adopted": true
+      },
+      "ice": {
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "name": "двигатель внутреннего сгорания",
+        "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "similarity": 1.0,
+        "adopted": true
+      },
+      "propeller": {
+        "source": "graph_lookup",
+        "source_title": "точное совпадение имени в графе",
+        "name": "Винт воздушный",
+        "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+        "similarity": 1.0,
+        "adopted": true
+      }
+    }
+  },
+  "process_frames": [
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_00_understanding.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_00b_role_search.png"
+  ],
+  "frames": [
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_01_agg-e4e826c23f553a81.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_02_agg-e4fedc5dd7c74a3a.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_03_agg-5057d8437a698b04.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_04_agg-009fc40e3be2dc00.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_05_agg-a32078ba0d40ae9f.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_06_agg-ce287cc3458efc10.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_07_agg-02245c526b249792.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_08_agg-e428e2c92559db47.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_09_agg-bd997d496071dc95.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_10_agg-0b0ffbca5a21f4be.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_11_agg-0f2fc0b38b056767.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_12_agg-928a235bf1f8743e.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_13_agg-8c3234dd146e44aa.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_14_agg-136b09ee8aa14c80.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_15_agg-6e7cc683951dc2f0.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_16_agg-d8b33b6f68955ae3.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_17_agg-e7c6befe4d03336d.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_18_agg-e50223c224a22fee.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_19_agg-d5300ec487a18778.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_20_agg-73fb6d9b9ff23b88.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_21_agg-80824582eb84503a.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_22_agg-c9de7b4f7857b2cc.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_23_agg-c91e2a6d71175576.png",
+    "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_24_agg-8bf8d47eadd62ac3.png"
+  ],
+  "final_frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/final_solution.png",
+  "contact_sheet": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/contact_sheet.png",
+  "gif": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/invention_process.gif",
+  "candidates": [
+    {
+      "id": "agg-e4e826c23f553a81",
+      "enumeration_index": 1,
+      "platform": "balloon",
+      "motor": "none",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf"
+      ],
+      "node_names": [
+        "воздушный шар"
+      ],
+      "roles": {
+        "platform": "воздушный шар"
+      },
+      "links": [],
+      "score": 0.113,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.",
+      "reason": "Агрегат не создаёт собственной тяги и может только парить или удерживаться потоком воздуха.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.05,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.013,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар",
+      "description": "воздушный шар; только несущая схема без двигателя",
+      "missing_components": [
+        "силовая установка",
+        "воздушный движитель"
+      ],
+      "step": 1,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e4fedc5dd7c74a3a",
+      "enumeration_index": 2,
+      "platform": "balloon",
+      "motor": "horse_team",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "horse_team"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-b4777016a8b4285c"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "конная упряжка"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "конная упряжка"
+      },
+      "links": [
+        {
+          "source": "конная упряжка",
+          "target": "воздушный шар",
+          "relation": "тянет по земле"
+        }
+      ],
+      "score": 0.1588,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: лошади могут тянуть шар только по земле, а в воздухе он остаётся неуправляемым.",
+      "reason": "Наземная упряжка не поднимается в воздух и не создаёт тягу для полёта; у шара нет движителя и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.18,
+        "drive": 0.04,
+        "compatibility": 0.02,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0432,
+        "drive": 0.0104,
+        "compatibility": 0.0052,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + конная упряжка",
+      "description": "воздушный шар + конная упряжка; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 2,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "horse_team": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "конная упряжка",
+          "node_id": "node-b4777016a8b4285c",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-5057d8437a698b04",
+      "enumeration_index": 3,
+      "platform": "balloon",
+      "motor": "steam_engine",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "steam_engine"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-83f4880917ef646f"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "паровой двигатель"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "паровой двигатель"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.338,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: паровой двигатель тяжёл для аэростата и без винта не даёт управляемой тяги.",
+      "reason": "Паровая установка добавляет большую массу, а движитель отсутствует — шар не получает направленного движения.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.32,
+        "drive": 0.1,
+        "compatibility": 0.52,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0768,
+        "drive": 0.026,
+        "compatibility": 0.1352,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + паровой двигатель",
+      "description": "воздушный шар + паровой двигатель; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 3,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-009fc40e3be2dc00",
+      "enumeration_index": 4,
+      "platform": "balloon",
+      "motor": "steam_engine",
+      "has_propeller": true,
+      "primitive_keys": [
+        "balloon",
+        "steam_engine",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-83f4880917ef646f",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "паровой двигатель",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "паровой двигатель",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный шар",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.507,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.32,
+        "drive": 0.95,
+        "compatibility": 0.32,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0768,
+        "drive": 0.247,
+        "compatibility": 0.0832,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + паровой двигатель + воздушный винт",
+      "description": "воздушный шар + паровой двигатель + воздушный винт; паровой двигатель приводит воздушный винт, создающий тягу для несущей схемы «воздушный шар»",
+      "missing_components": [],
+      "step": 4,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-a32078ba0d40ae9f",
+      "enumeration_index": 5,
+      "platform": "balloon",
+      "motor": "rubber_motor",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "rubber_motor"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-1f0c3d53cecaa501"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "резиномотор"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "резиномотор"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.2684,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.42,
+        "drive": 0.1,
+        "compatibility": 0.16,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.1008,
+        "drive": 0.026,
+        "compatibility": 0.0416,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + резиномотор",
+      "description": "воздушный шар + резиномотор; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 5,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-ce287cc3458efc10",
+      "enumeration_index": 6,
+      "platform": "balloon",
+      "motor": "rubber_motor",
+      "has_propeller": true,
+      "primitive_keys": [
+        "balloon",
+        "rubber_motor",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-1f0c3d53cecaa501",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "резиномотор",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "резиномотор",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "резиномотор",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный шар",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.505,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.42,
+        "drive": 0.95,
+        "compatibility": 0.22,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.1008,
+        "drive": 0.247,
+        "compatibility": 0.0572,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + резиномотор + воздушный винт",
+      "description": "воздушный шар + резиномотор + воздушный винт; резиномотор приводит воздушный винт, создающий тягу для несущей схемы «воздушный шар»",
+      "missing_components": [],
+      "step": 6,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-02245c526b249792",
+      "enumeration_index": 7,
+      "platform": "balloon",
+      "motor": "ice",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "ice"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "664056ab-5c48-421c-8ca4-d600e83f1079"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "двигатель внутреннего сгорания"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "двигатель внутреннего сгорания"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.4164,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.95,
+        "drive": 0.1,
+        "compatibility": 0.24,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.228,
+        "drive": 0.026,
+        "compatibility": 0.0624,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + двигатель внутреннего сгорания",
+      "description": "воздушный шар + двигатель внутреннего сгорания; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 7,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e428e2c92559db47",
+      "enumeration_index": 8,
+      "platform": "balloon",
+      "motor": "ice",
+      "has_propeller": true,
+      "primitive_keys": [
+        "balloon",
+        "ice",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "двигатель внутреннего сгорания",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "двигатель внутреннего сгорания",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный шар",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.679,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.95,
+        "drive": 0.95,
+        "compatibility": 0.4,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.228,
+        "drive": 0.247,
+        "compatibility": 0.104,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + двигатель внутреннего сгорания + воздушный винт",
+      "description": "воздушный шар + двигатель внутреннего сгорания + воздушный винт; двигатель внутреннего сгорания приводит воздушный винт, создающий тягу для несущей схемы «воздушный шар»",
+      "missing_components": [],
+      "step": 8,
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-bd997d496071dc95",
+      "enumeration_index": 9,
+      "platform": "kite",
+      "motor": "none",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b"
+      ],
+      "node_names": [
+        "воздушный змей"
+      ],
+      "roles": {
+        "platform": "воздушный змей"
+      },
+      "links": [],
+      "score": 0.1434,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.",
+      "reason": "Агрегат не создаёт собственной тяги и может только парить или удерживаться потоком воздуха.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.05,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.013,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей",
+      "description": "воздушный змей; только несущая схема без двигателя",
+      "missing_components": [
+        "силовая установка",
+        "воздушный движитель"
+      ],
+      "step": 9,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-0b0ffbca5a21f4be",
+      "enumeration_index": 10,
+      "platform": "kite",
+      "motor": "horse_team",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "horse_team"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-b4777016a8b4285c"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "конная упряжка"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "конная упряжка"
+      },
+      "links": [
+        {
+          "source": "конная упряжка",
+          "target": "воздушный змей",
+          "relation": "тянет по земле"
+        }
+      ],
+      "score": 0.2048,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.18,
+        "drive": 0.04,
+        "compatibility": 0.08,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0432,
+        "drive": 0.0104,
+        "compatibility": 0.0208,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + конная упряжка",
+      "description": "воздушный змей + конная упряжка; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 10,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "horse_team": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "конная упряжка",
+          "node_id": "node-b4777016a8b4285c",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-0f2fc0b38b056767",
+      "enumeration_index": 11,
+      "platform": "kite",
+      "motor": "steam_engine",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "steam_engine"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-83f4880917ef646f"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "паровой двигатель"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "паровой двигатель"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.2332,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: паровой двигатель слишком тяжёл для воздушного змея.",
+      "reason": "Малая несущая способность змея несовместима с массой котла и машины; к тому же нет воздушного винта.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.32,
+        "drive": 0.1,
+        "compatibility": 0.0,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0768,
+        "drive": 0.026,
+        "compatibility": 0.0,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + паровой двигатель",
+      "description": "воздушный змей + паровой двигатель; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 11,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-928a235bf1f8743e",
+      "enumeration_index": 12,
+      "platform": "kite",
+      "motor": "steam_engine",
+      "has_propeller": true,
+      "primitive_keys": [
+        "kite",
+        "steam_engine",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-83f4880917ef646f",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "паровой двигатель",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "паровой двигатель",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.462,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.32,
+        "drive": 0.95,
+        "compatibility": 0.03,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0768,
+        "drive": 0.247,
+        "compatibility": 0.0078,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + паровой двигатель + воздушный винт",
+      "description": "воздушный змей + паровой двигатель + воздушный винт; паровой двигатель приводит воздушный винт, создающий тягу для несущей схемы «воздушный змей»",
+      "missing_components": [],
+      "step": 12,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-8c3234dd146e44aa",
+      "enumeration_index": 13,
+      "platform": "kite",
+      "motor": "rubber_motor",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "rubber_motor"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-1f0c3d53cecaa501"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "резиномотор"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "резиномотор"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.382,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.42,
+        "drive": 0.1,
+        "compatibility": 0.48,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.1008,
+        "drive": 0.026,
+        "compatibility": 0.1248,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + резиномотор",
+      "description": "воздушный змей + резиномотор; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 13,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-136b09ee8aa14c80",
+      "enumeration_index": 14,
+      "platform": "kite",
+      "motor": "rubber_motor",
+      "has_propeller": true,
+      "primitive_keys": [
+        "kite",
+        "rubber_motor",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-1f0c3d53cecaa501",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "резиномотор",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "резиномотор",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "резиномотор",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.6446,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно: сочетание примитивов не проходит порог реализуемости.",
+      "reason": "Суммарная оценка подъёма, тяги, передачи работы и совместимости ниже требуемого порога.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.42,
+        "drive": 0.95,
+        "compatibility": 0.64,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.1008,
+        "drive": 0.247,
+        "compatibility": 0.1664,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + резиномотор + воздушный винт",
+      "description": "воздушный змей + резиномотор + воздушный винт; резиномотор приводит воздушный винт, создающий тягу для несущей схемы «воздушный змей»",
+      "missing_components": [],
+      "step": 14,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-6e7cc683951dc2f0",
+      "enumeration_index": 15,
+      "platform": "kite",
+      "motor": "ice",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "ice"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "664056ab-5c48-421c-8ca4-d600e83f1079"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "двигатель внутреннего сгорания"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "двигатель внутреннего сгорания"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.4754,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.95,
+        "drive": 0.1,
+        "compatibility": 0.35,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.228,
+        "drive": 0.026,
+        "compatibility": 0.091,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + двигатель внутреннего сгорания",
+      "description": "воздушный змей + двигатель внутреннего сгорания; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 15,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-d8b33b6f68955ae3",
+      "enumeration_index": 16,
+      "platform": "kite",
+      "motor": "ice",
+      "has_propeller": true,
+      "primitive_keys": [
+        "kite",
+        "ice",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "двигатель внутреннего сгорания",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "двигатель внутреннего сгорания",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.8602,
+      "threshold": 0.75,
+      "satisfactory": true,
+      "verdict": "Перспективный агрегат: лёгкий змей, ДВС и воздушный винт дают подъёмную силу и управляемую тягу при приемлемой массе.",
+      "reason": "ДВС обладает высокой удельной мощностью, винт преобразует вращение вала в тягу, а лёгкая несущая поверхность змея не перегружает аппарат.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.95,
+        "drive": 0.95,
+        "compatibility": 0.98,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.228,
+        "drive": 0.247,
+        "compatibility": 0.2548,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + двигатель внутреннего сгорания + воздушный винт",
+      "description": "воздушный змей + двигатель внутреннего сгорания + воздушный винт; двигатель внутреннего сгорания приводит воздушный винт, создающий тягу для несущей схемы «воздушный змей»",
+      "missing_components": [],
+      "step": 16,
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e7c6befe4d03336d",
+      "enumeration_index": 17,
+      "platform": "large_kite",
+      "motor": "none",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378"
+      ],
+      "node_names": [
+        "большой воздушный змей"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей"
+      },
+      "links": [],
+      "score": 0.158,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.",
+      "reason": "Агрегат не создаёт собственной тяги и может только парить или удерживаться потоком воздуха.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.06,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.0156,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей",
+      "description": "большой воздушный змей; только несущая схема без двигателя",
+      "missing_components": [
+        "силовая установка",
+        "воздушный движитель"
+      ],
+      "step": 17,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e50223c224a22fee",
+      "enumeration_index": 18,
+      "platform": "large_kite",
+      "motor": "horse_team",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "horse_team"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-b4777016a8b4285c"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "конная упряжка"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "конная упряжка"
+      },
+      "links": [
+        {
+          "source": "конная упряжка",
+          "target": "большой воздушный змей",
+          "relation": "тянет по земле"
+        }
+      ],
+      "score": 0.222,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.18,
+        "drive": 0.04,
+        "compatibility": 0.1,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0432,
+        "drive": 0.0104,
+        "compatibility": 0.026,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + конная упряжка",
+      "description": "большой воздушный змей + конная упряжка; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 18,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "horse_team": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "конная упряжка",
+          "node_id": "node-b4777016a8b4285c",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-d5300ec487a18778",
+      "enumeration_index": 19,
+      "platform": "large_kite",
+      "motor": "steam_engine",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "steam_engine"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-83f4880917ef646f"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "паровой двигатель"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "паровой двигатель"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.3076,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.32,
+        "drive": 0.1,
+        "compatibility": 0.24,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0768,
+        "drive": 0.026,
+        "compatibility": 0.0624,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + паровой двигатель",
+      "description": "большой воздушный змей + паровой двигатель; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 19,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-73fb6d9b9ff23b88",
+      "enumeration_index": 20,
+      "platform": "large_kite",
+      "motor": "steam_engine",
+      "has_propeller": true,
+      "primitive_keys": [
+        "large_kite",
+        "steam_engine",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-83f4880917ef646f",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "паровой двигатель",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "паровой двигатель",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "паровой двигатель",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "большой воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.5806,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.32,
+        "drive": 0.95,
+        "compatibility": 0.44,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0768,
+        "drive": 0.247,
+        "compatibility": 0.1144,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + паровой двигатель + воздушный винт",
+      "description": "большой воздушный змей + паровой двигатель + воздушный винт; паровой двигатель приводит воздушный винт, создающий тягу для несущей схемы «большой воздушный змей»",
+      "missing_components": [],
+      "step": 20,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-80824582eb84503a",
+      "enumeration_index": 21,
+      "platform": "large_kite",
+      "motor": "rubber_motor",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "rubber_motor"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-1f0c3d53cecaa501"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "резиномотор"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "резиномотор"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.472,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: резиномотора хватит лишь на короткий рывок, и он не передаёт работу движителю.",
+      "reason": "Запас энергии резиновой ленты мал, а без воздушного винта вращение мотора не превращается в тягу.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.42,
+        "drive": 0.1,
+        "compatibility": 0.78,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.1008,
+        "drive": 0.026,
+        "compatibility": 0.2028,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + резиномотор",
+      "description": "большой воздушный змей + резиномотор; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 21,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-c9de7b4f7857b2cc",
+      "enumeration_index": 22,
+      "platform": "large_kite",
+      "motor": "rubber_motor",
+      "has_propeller": true,
+      "primitive_keys": [
+        "large_kite",
+        "rubber_motor",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-1f0c3d53cecaa501",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "резиномотор",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "резиномотор",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "резиномотор",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "большой воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.6514,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно: сочетание примитивов не проходит порог реализуемости.",
+      "reason": "Суммарная оценка подъёма, тяги, передачи работы и совместимости ниже требуемого порога.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.42,
+        "drive": 0.95,
+        "compatibility": 0.62,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.1008,
+        "drive": 0.247,
+        "compatibility": 0.1612,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + резиномотор + воздушный винт",
+      "description": "большой воздушный змей + резиномотор + воздушный винт; резиномотор приводит воздушный винт, создающий тягу для несущей схемы «большой воздушный змей»",
+      "missing_components": [],
+      "step": 22,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-c91e2a6d71175576",
+      "enumeration_index": 23,
+      "platform": "large_kite",
+      "motor": "ice",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "ice"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "664056ab-5c48-421c-8ca4-d600e83f1079"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "двигатель внутреннего сгорания"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "двигатель внутреннего сгорания"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.5394,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.95,
+        "drive": 0.1,
+        "compatibility": 0.55,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.228,
+        "drive": 0.026,
+        "compatibility": 0.143,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + двигатель внутреннего сгорания",
+      "description": "большой воздушный змей + двигатель внутреннего сгорания; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 23,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-8bf8d47eadd62ac3",
+      "enumeration_index": 24,
+      "platform": "large_kite",
+      "motor": "ice",
+      "has_propeller": true,
+      "primitive_keys": [
+        "large_kite",
+        "ice",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "двигатель внутреннего сгорания",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "двигатель внутреннего сгорания",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "большой воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.7266,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно: сочетание примитивов не проходит порог реализуемости.",
+      "reason": "Суммарная оценка подъёма, тяги, передачи работы и совместимости ниже требуемого порога.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.95,
+        "drive": 0.95,
+        "compatibility": 0.42,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.228,
+        "drive": 0.247,
+        "compatibility": 0.1092,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + двигатель внутреннего сгорания + воздушный винт",
+      "description": "большой воздушный змей + двигатель внутреннего сгорания + воздушный винт; двигатель внутреннего сгорания приводит воздушный винт, создающий тягу для несущей схемы «большой воздушный змей»",
+      "missing_components": [],
+      "step": 24,
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "agg-e4e826c23f553a81",
+      "enumeration_index": 1,
+      "platform": "balloon",
+      "motor": "none",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf"
+      ],
+      "node_names": [
+        "воздушный шар"
+      ],
+      "roles": {
+        "platform": "воздушный шар"
+      },
+      "links": [],
+      "score": 0.113,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.",
+      "reason": "Агрегат не создаёт собственной тяги и может только парить или удерживаться потоком воздуха.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.05,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.013,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар",
+      "description": "воздушный шар; только несущая схема без двигателя",
+      "missing_components": [
+        "силовая установка",
+        "воздушный движитель"
+      ],
+      "step": 1,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_01_agg-e4e826c23f553a81.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e4fedc5dd7c74a3a",
+      "enumeration_index": 2,
+      "platform": "balloon",
+      "motor": "horse_team",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "horse_team"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-b4777016a8b4285c"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "конная упряжка"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "конная упряжка"
+      },
+      "links": [
+        {
+          "source": "конная упряжка",
+          "target": "воздушный шар",
+          "relation": "тянет по земле"
+        }
+      ],
+      "score": 0.1588,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: лошади могут тянуть шар только по земле, а в воздухе он остаётся неуправляемым.",
+      "reason": "Наземная упряжка не поднимается в воздух и не создаёт тягу для полёта; у шара нет движителя и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.18,
+        "drive": 0.04,
+        "compatibility": 0.02,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0432,
+        "drive": 0.0104,
+        "compatibility": 0.0052,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + конная упряжка",
+      "description": "воздушный шар + конная упряжка; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 2,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_02_agg-e4fedc5dd7c74a3a.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "horse_team": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "конная упряжка",
+          "node_id": "node-b4777016a8b4285c",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-5057d8437a698b04",
+      "enumeration_index": 3,
+      "platform": "balloon",
+      "motor": "steam_engine",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "steam_engine"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-83f4880917ef646f"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "паровой двигатель"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "паровой двигатель"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.338,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: паровой двигатель тяжёл для аэростата и без винта не даёт управляемой тяги.",
+      "reason": "Паровая установка добавляет большую массу, а движитель отсутствует — шар не получает направленного движения.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.32,
+        "drive": 0.1,
+        "compatibility": 0.52,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0768,
+        "drive": 0.026,
+        "compatibility": 0.1352,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + паровой двигатель",
+      "description": "воздушный шар + паровой двигатель; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 3,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_03_agg-5057d8437a698b04.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-009fc40e3be2dc00",
+      "enumeration_index": 4,
+      "platform": "balloon",
+      "motor": "steam_engine",
+      "has_propeller": true,
+      "primitive_keys": [
+        "balloon",
+        "steam_engine",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-83f4880917ef646f",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "паровой двигатель",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "паровой двигатель",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный шар",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.507,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.32,
+        "drive": 0.95,
+        "compatibility": 0.32,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.0768,
+        "drive": 0.247,
+        "compatibility": 0.0832,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + паровой двигатель + воздушный винт",
+      "description": "воздушный шар + паровой двигатель + воздушный винт; паровой двигатель приводит воздушный винт, создающий тягу для несущей схемы «воздушный шар»",
+      "missing_components": [],
+      "step": 4,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_04_agg-009fc40e3be2dc00.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-a32078ba0d40ae9f",
+      "enumeration_index": 5,
+      "platform": "balloon",
+      "motor": "rubber_motor",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "rubber_motor"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-1f0c3d53cecaa501"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "резиномотор"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "резиномотор"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.2684,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.42,
+        "drive": 0.1,
+        "compatibility": 0.16,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.1008,
+        "drive": 0.026,
+        "compatibility": 0.0416,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + резиномотор",
+      "description": "воздушный шар + резиномотор; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 5,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_05_agg-a32078ba0d40ae9f.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-ce287cc3458efc10",
+      "enumeration_index": 6,
+      "platform": "balloon",
+      "motor": "rubber_motor",
+      "has_propeller": true,
+      "primitive_keys": [
+        "balloon",
+        "rubber_motor",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "node-1f0c3d53cecaa501",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "резиномотор",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "резиномотор",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "резиномотор",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный шар",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.505,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.42,
+        "drive": 0.95,
+        "compatibility": 0.22,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.1008,
+        "drive": 0.247,
+        "compatibility": 0.0572,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + резиномотор + воздушный винт",
+      "description": "воздушный шар + резиномотор + воздушный винт; резиномотор приводит воздушный винт, создающий тягу для несущей схемы «воздушный шар»",
+      "missing_components": [],
+      "step": 6,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_06_agg-ce287cc3458efc10.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-02245c526b249792",
+      "enumeration_index": 7,
+      "platform": "balloon",
+      "motor": "ice",
+      "has_propeller": false,
+      "primitive_keys": [
+        "balloon",
+        "ice"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "664056ab-5c48-421c-8ca4-d600e83f1079"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "двигатель внутреннего сгорания"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "двигатель внутреннего сгорания"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.4164,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.95,
+        "drive": 0.1,
+        "compatibility": 0.24,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.228,
+        "drive": 0.026,
+        "compatibility": 0.0624,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + двигатель внутреннего сгорания",
+      "description": "воздушный шар + двигатель внутреннего сгорания; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 7,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_07_agg-02245c526b249792.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e428e2c92559db47",
+      "enumeration_index": 8,
+      "platform": "balloon",
+      "motor": "ice",
+      "has_propeller": true,
+      "primitive_keys": [
+        "balloon",
+        "ice",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-80436101bda1ceaf",
+        "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный шар",
+        "двигатель внутреннего сгорания",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный шар",
+        "motor": "двигатель внутреннего сгорания",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный шар",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный шар",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.679,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.55,
+        "power": 0.95,
+        "drive": 0.95,
+        "compatibility": 0.4,
+        "control": 0.15
+      },
+      "weighted": {
+        "lift": 0.088,
+        "power": 0.228,
+        "drive": 0.247,
+        "compatibility": 0.104,
+        "control": 0.012
+      },
+      "combination_label": "воздушный шар + двигатель внутреннего сгорания + воздушный винт",
+      "description": "воздушный шар + двигатель внутреннего сгорания + воздушный винт; двигатель внутреннего сгорания приводит воздушный винт, создающий тягу для несущей схемы «воздушный шар»",
+      "missing_components": [],
+      "step": 8,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_08_agg-e428e2c92559db47.png",
+      "provenance": {
+        "balloon": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный шар",
+          "node_id": "node-80436101bda1ceaf",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-bd997d496071dc95",
+      "enumeration_index": 9,
+      "platform": "kite",
+      "motor": "none",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b"
+      ],
+      "node_names": [
+        "воздушный змей"
+      ],
+      "roles": {
+        "platform": "воздушный змей"
+      },
+      "links": [],
+      "score": 0.1434,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.",
+      "reason": "Агрегат не создаёт собственной тяги и может только парить или удерживаться потоком воздуха.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.05,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.013,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей",
+      "description": "воздушный змей; только несущая схема без двигателя",
+      "missing_components": [
+        "силовая установка",
+        "воздушный движитель"
+      ],
+      "step": 9,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_09_agg-bd997d496071dc95.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-0b0ffbca5a21f4be",
+      "enumeration_index": 10,
+      "platform": "kite",
+      "motor": "horse_team",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "horse_team"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-b4777016a8b4285c"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "конная упряжка"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "конная упряжка"
+      },
+      "links": [
+        {
+          "source": "конная упряжка",
+          "target": "воздушный змей",
+          "relation": "тянет по земле"
+        }
+      ],
+      "score": 0.2048,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.18,
+        "drive": 0.04,
+        "compatibility": 0.08,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0432,
+        "drive": 0.0104,
+        "compatibility": 0.0208,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + конная упряжка",
+      "description": "воздушный змей + конная упряжка; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 10,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_10_agg-0b0ffbca5a21f4be.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "horse_team": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "конная упряжка",
+          "node_id": "node-b4777016a8b4285c",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-0f2fc0b38b056767",
+      "enumeration_index": 11,
+      "platform": "kite",
+      "motor": "steam_engine",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "steam_engine"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-83f4880917ef646f"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "паровой двигатель"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "паровой двигатель"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.2332,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: паровой двигатель слишком тяжёл для воздушного змея.",
+      "reason": "Малая несущая способность змея несовместима с массой котла и машины; к тому же нет воздушного винта.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.32,
+        "drive": 0.1,
+        "compatibility": 0.0,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0768,
+        "drive": 0.026,
+        "compatibility": 0.0,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + паровой двигатель",
+      "description": "воздушный змей + паровой двигатель; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 11,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_11_agg-0f2fc0b38b056767.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-928a235bf1f8743e",
+      "enumeration_index": 12,
+      "platform": "kite",
+      "motor": "steam_engine",
+      "has_propeller": true,
+      "primitive_keys": [
+        "kite",
+        "steam_engine",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-83f4880917ef646f",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "паровой двигатель",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "паровой двигатель",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.462,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.32,
+        "drive": 0.95,
+        "compatibility": 0.03,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.0768,
+        "drive": 0.247,
+        "compatibility": 0.0078,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + паровой двигатель + воздушный винт",
+      "description": "воздушный змей + паровой двигатель + воздушный винт; паровой двигатель приводит воздушный винт, создающий тягу для несущей схемы «воздушный змей»",
+      "missing_components": [],
+      "step": 12,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_12_agg-928a235bf1f8743e.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-8c3234dd146e44aa",
+      "enumeration_index": 13,
+      "platform": "kite",
+      "motor": "rubber_motor",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "rubber_motor"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-1f0c3d53cecaa501"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "резиномотор"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "резиномотор"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.382,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.42,
+        "drive": 0.1,
+        "compatibility": 0.48,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.1008,
+        "drive": 0.026,
+        "compatibility": 0.1248,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + резиномотор",
+      "description": "воздушный змей + резиномотор; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 13,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_13_agg-8c3234dd146e44aa.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-136b09ee8aa14c80",
+      "enumeration_index": 14,
+      "platform": "kite",
+      "motor": "rubber_motor",
+      "has_propeller": true,
+      "primitive_keys": [
+        "kite",
+        "rubber_motor",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "node-1f0c3d53cecaa501",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "резиномотор",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "резиномотор",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "резиномотор",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.6446,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно: сочетание примитивов не проходит порог реализуемости.",
+      "reason": "Суммарная оценка подъёма, тяги, передачи работы и совместимости ниже требуемого порога.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.42,
+        "drive": 0.95,
+        "compatibility": 0.64,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.1008,
+        "drive": 0.247,
+        "compatibility": 0.1664,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + резиномотор + воздушный винт",
+      "description": "воздушный змей + резиномотор + воздушный винт; резиномотор приводит воздушный винт, создающий тягу для несущей схемы «воздушный змей»",
+      "missing_components": [],
+      "step": 14,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_14_agg-136b09ee8aa14c80.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-6e7cc683951dc2f0",
+      "enumeration_index": 15,
+      "platform": "kite",
+      "motor": "ice",
+      "has_propeller": false,
+      "primitive_keys": [
+        "kite",
+        "ice"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "664056ab-5c48-421c-8ca4-d600e83f1079"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "двигатель внутреннего сгорания"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "двигатель внутреннего сгорания"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.4754,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.95,
+        "drive": 0.1,
+        "compatibility": 0.35,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.228,
+        "drive": 0.026,
+        "compatibility": 0.091,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + двигатель внутреннего сгорания",
+      "description": "воздушный змей + двигатель внутреннего сгорания; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 15,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_15_agg-6e7cc683951dc2f0.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-d8b33b6f68955ae3",
+      "enumeration_index": 16,
+      "platform": "kite",
+      "motor": "ice",
+      "has_propeller": true,
+      "primitive_keys": [
+        "kite",
+        "ice",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d2e1292836a06e7b",
+        "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "воздушный змей",
+        "двигатель внутреннего сгорания",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "воздушный змей",
+        "motor": "двигатель внутреннего сгорания",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.8602,
+      "threshold": 0.75,
+      "satisfactory": true,
+      "verdict": "Перспективный агрегат: лёгкий змей, ДВС и воздушный винт дают подъёмную силу и управляемую тягу при приемлемой массе.",
+      "reason": "ДВС обладает высокой удельной мощностью, винт преобразует вращение вала в тягу, а лёгкая несущая поверхность змея не перегружает аппарат.",
+      "breakdown": {
+        "lift": 0.59,
+        "power": 0.95,
+        "drive": 0.95,
+        "compatibility": 0.98,
+        "control": 0.45
+      },
+      "weighted": {
+        "lift": 0.0944,
+        "power": 0.228,
+        "drive": 0.247,
+        "compatibility": 0.2548,
+        "control": 0.036
+      },
+      "combination_label": "воздушный змей + двигатель внутреннего сгорания + воздушный винт",
+      "description": "воздушный змей + двигатель внутреннего сгорания + воздушный винт; двигатель внутреннего сгорания приводит воздушный винт, создающий тягу для несущей схемы «воздушный змей»",
+      "missing_components": [],
+      "step": 16,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_16_agg-d8b33b6f68955ae3.png",
+      "provenance": {
+        "kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "воздушный змей",
+          "node_id": "node-d2e1292836a06e7b",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e7c6befe4d03336d",
+      "enumeration_index": 17,
+      "platform": "large_kite",
+      "motor": "none",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378"
+      ],
+      "node_names": [
+        "большой воздушный змей"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей"
+      },
+      "links": [],
+      "score": 0.158,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.",
+      "reason": "Агрегат не создаёт собственной тяги и может только парить или удерживаться потоком воздуха.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.06,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0,
+        "drive": 0.0,
+        "compatibility": 0.0156,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей",
+      "description": "большой воздушный змей; только несущая схема без двигателя",
+      "missing_components": [
+        "силовая установка",
+        "воздушный движитель"
+      ],
+      "step": 17,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_17_agg-e7c6befe4d03336d.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-e50223c224a22fee",
+      "enumeration_index": 18,
+      "platform": "large_kite",
+      "motor": "horse_team",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "horse_team"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-b4777016a8b4285c"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "конная упряжка"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "конная упряжка"
+      },
+      "links": [
+        {
+          "source": "конная упряжка",
+          "target": "большой воздушный змей",
+          "relation": "тянет по земле"
+        }
+      ],
+      "score": 0.222,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.18,
+        "drive": 0.04,
+        "compatibility": 0.1,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0432,
+        "drive": 0.0104,
+        "compatibility": 0.026,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + конная упряжка",
+      "description": "большой воздушный змей + конная упряжка; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 18,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_18_agg-e50223c224a22fee.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "horse_team": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "конная упряжка",
+          "node_id": "node-b4777016a8b4285c",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-d5300ec487a18778",
+      "enumeration_index": 19,
+      "platform": "large_kite",
+      "motor": "steam_engine",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "steam_engine"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-83f4880917ef646f"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "паровой двигатель"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "паровой двигатель"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.3076,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.32,
+        "drive": 0.1,
+        "compatibility": 0.24,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0768,
+        "drive": 0.026,
+        "compatibility": 0.0624,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + паровой двигатель",
+      "description": "большой воздушный змей + паровой двигатель; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 19,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_19_agg-d5300ec487a18778.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-73fb6d9b9ff23b88",
+      "enumeration_index": 20,
+      "platform": "large_kite",
+      "motor": "steam_engine",
+      "has_propeller": true,
+      "primitive_keys": [
+        "large_kite",
+        "steam_engine",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-83f4880917ef646f",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "паровой двигатель",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "паровой двигатель",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "паровой двигатель",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "паровой двигатель",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "большой воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.5806,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.",
+      "reason": "Несущая схема и силовая установка плохо сочетаются по массе, тяге и управляемости.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.32,
+        "drive": 0.95,
+        "compatibility": 0.44,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.0768,
+        "drive": 0.247,
+        "compatibility": 0.1144,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + паровой двигатель + воздушный винт",
+      "description": "большой воздушный змей + паровой двигатель + воздушный винт; паровой двигатель приводит воздушный винт, создающий тягу для несущей схемы «большой воздушный змей»",
+      "missing_components": [],
+      "step": 20,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_20_agg-73fb6d9b9ff23b88.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "steam_engine": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "паровой двигатель",
+          "node_id": "node-83f4880917ef646f",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-80824582eb84503a",
+      "enumeration_index": 21,
+      "platform": "large_kite",
+      "motor": "rubber_motor",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "rubber_motor"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-1f0c3d53cecaa501"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "резиномотор"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "резиномотор"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.472,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Маловероятно: резиномотора хватит лишь на короткий рывок, и он не передаёт работу движителю.",
+      "reason": "Запас энергии резиновой ленты мал, а без воздушного винта вращение мотора не превращается в тягу.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.42,
+        "drive": 0.1,
+        "compatibility": 0.78,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.1008,
+        "drive": 0.026,
+        "compatibility": 0.2028,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + резиномотор",
+      "description": "большой воздушный змей + резиномотор; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 21,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_21_agg-80824582eb84503a.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-c9de7b4f7857b2cc",
+      "enumeration_index": 22,
+      "platform": "large_kite",
+      "motor": "rubber_motor",
+      "has_propeller": true,
+      "primitive_keys": [
+        "large_kite",
+        "rubber_motor",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "node-1f0c3d53cecaa501",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "резиномотор",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "резиномотор",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "резиномотор",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "резиномотор",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "большой воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.6514,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно: сочетание примитивов не проходит порог реализуемости.",
+      "reason": "Суммарная оценка подъёма, тяги, передачи работы и совместимости ниже требуемого порога.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.42,
+        "drive": 0.95,
+        "compatibility": 0.62,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.1008,
+        "drive": 0.247,
+        "compatibility": 0.1612,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + резиномотор + воздушный винт",
+      "description": "большой воздушный змей + резиномотор + воздушный винт; резиномотор приводит воздушный винт, создающий тягу для несущей схемы «большой воздушный змей»",
+      "missing_components": [],
+      "step": 22,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_22_agg-c9de7b4f7857b2cc.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "rubber_motor": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "резиномотор",
+          "node_id": "node-1f0c3d53cecaa501",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-c91e2a6d71175576",
+      "enumeration_index": 23,
+      "platform": "large_kite",
+      "motor": "ice",
+      "has_propeller": false,
+      "primitive_keys": [
+        "large_kite",
+        "ice"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "664056ab-5c48-421c-8ca4-d600e83f1079"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "двигатель внутреннего сгорания"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "двигатель внутреннего сгорания"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        }
+      ],
+      "score": 0.5394,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.",
+      "reason": "Отсутствует движитель, поэтому вращение вала не разгоняет аппарат в выбранном направлении.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.95,
+        "drive": 0.1,
+        "compatibility": 0.55,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.228,
+        "drive": 0.026,
+        "compatibility": 0.143,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + двигатель внутреннего сгорания",
+      "description": "большой воздушный змей + двигатель внутреннего сгорания; силовая установка без воздушного винта",
+      "missing_components": [
+        "воздушный движитель"
+      ],
+      "step": 23,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_23_agg-c91e2a6d71175576.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    },
+    {
+      "id": "agg-8bf8d47eadd62ac3",
+      "enumeration_index": 24,
+      "platform": "large_kite",
+      "motor": "ice",
+      "has_propeller": true,
+      "primitive_keys": [
+        "large_kite",
+        "ice",
+        "propeller"
+      ],
+      "node_ids": [
+        "node-d9ff5604dc91f378",
+        "664056ab-5c48-421c-8ca4-d600e83f1079",
+        "4a581c8d-630d-4ab6-9ace-8d20f7812d56"
+      ],
+      "node_names": [
+        "большой воздушный змей",
+        "двигатель внутреннего сгорания",
+        "Винт воздушный"
+      ],
+      "roles": {
+        "platform": "большой воздушный змей",
+        "motor": "двигатель внутреннего сгорания",
+        "propeller": "воздушный винт"
+      },
+      "links": [
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "воздушный винт",
+          "relation": "вращает вал"
+        },
+        {
+          "source": "двигатель внутреннего сгорания",
+          "target": "большой воздушный змей",
+          "relation": "установлен на"
+        },
+        {
+          "source": "воздушный винт",
+          "target": "большой воздушный змей",
+          "relation": "создаёт тягу для"
+        }
+      ],
+      "score": 0.7266,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Недостаточно: сочетание примитивов не проходит порог реализуемости.",
+      "reason": "Суммарная оценка подъёма, тяги, передачи работы и совместимости ниже требуемого порога.",
+      "breakdown": {
+        "lift": 0.68,
+        "power": 0.95,
+        "drive": 0.95,
+        "compatibility": 0.42,
+        "control": 0.42
+      },
+      "weighted": {
+        "lift": 0.1088,
+        "power": 0.228,
+        "drive": 0.247,
+        "compatibility": 0.1092,
+        "control": 0.0336
+      },
+      "combination_label": "большой воздушный змей + двигатель внутреннего сгорания + воздушный винт",
+      "description": "большой воздушный змей + двигатель внутреннего сгорания + воздушный винт; двигатель внутреннего сгорания приводит воздушный винт, создающий тягу для несущей схемы «большой воздушный змей»",
+      "missing_components": [],
+      "step": 24,
+      "frame": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/invention_process/step_24_agg-8bf8d47eadd62ac3.png",
+      "provenance": {
+        "large_kite": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "большой воздушный змей",
+          "node_id": "node-d9ff5604dc91f378",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "ice": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "двигатель внутреннего сгорания",
+          "node_id": "664056ab-5c48-421c-8ca4-d600e83f1079",
+          "similarity": 1.0,
+          "adopted": true
+        },
+        "propeller": {
+          "source": "graph_lookup",
+          "source_title": "точное совпадение имени в графе",
+          "name": "Винт воздушный",
+          "node_id": "4a581c8d-630d-4ab6-9ace-8d20f7812d56",
+          "similarity": 1.0,
+          "adopted": true
+        }
+      }
+    }
+  ]
+}

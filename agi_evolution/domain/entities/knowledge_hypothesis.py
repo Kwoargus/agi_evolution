@@ -142,16 +142,10 @@ class Combination:
         return " ".join(part for part in parts if part)
 
     def _compute_embedding(self, dim: int = EMBEDDING_DIM) -> List[float]:
-        node_vectors = [
-            list(node.embedding)
-            for node in self.nodes
-            if getattr(node, "embedding", None)
-        ]
-        if node_vectors:
-            averaged = _average_vectors(node_vectors)
-            if averaged:
-                self.embedding = averaged
-                return self.embedding
+        # [ru] Эмбеддинг комбинации строится по конкатенации описаний и
+        #     параметров узлов/связей, а не по усреднению векторов компонентов.
+        # [en] Combination embedding comes from concatenated descriptions and
+        #     parameters, not from an averaged component vector.
         self.embedding = embed_text(self.embedding_text(), dim)
         return self.embedding
 
@@ -229,6 +223,7 @@ class Hypothesis:
     description: str = ""
     predicted_score: float = 0.0
     actual_score: float = 0.0
+    relevance_score: float = 0.0
     status: HypothesisStatus = HypothesisStatus.PROPOSED
     test_results: List[Dict[str, Any]] = field(default_factory=list)
     embedding: Optional[List[float]] = None
@@ -264,6 +259,22 @@ class Hypothesis:
             self.actual_score = float(self.actual_score)
         except (TypeError, ValueError):
             self.actual_score = 0.0
+        try:
+            self.relevance_score = float(self.relevance_score)
+        except (TypeError, ValueError):
+            self.relevance_score = 0.0
+        # [ru] Совместимость со старыми записями: релевантность могла быть
+        #     сохранена только в metadata.
+        # [en] Backward compatibility: relevance may live only in metadata.
+        if not self.relevance_score:
+            try:
+                self.relevance_score = float(
+                    self.metadata.get("relevance_score", 0.0) or 0.0
+                )
+            except (TypeError, ValueError):
+                self.relevance_score = 0.0
+        elif "relevance_score" not in self.metadata:
+            self.metadata["relevance_score"] = self.relevance_score
         try:
             self.created_at = float(self.created_at)
         except (TypeError, ValueError):
@@ -322,6 +333,7 @@ class Hypothesis:
             "description": self.description,
             "predicted_score": self.predicted_score,
             "actual_score": self.actual_score,
+            "relevance_score": self.relevance_score,
             "status": self.status.value,
             "test_results": copy.deepcopy(self.test_results),
             "embedding": list(self.embedding or []),
@@ -348,6 +360,10 @@ class Hypothesis:
             description=str(payload.get("description") or ""),
             predicted_score=payload.get("predicted_score", 0.0),
             actual_score=payload.get("actual_score", 0.0),
+            relevance_score=payload.get(
+                "relevance_score",
+                (payload.get("metadata") or {}).get("relevance_score", 0.0),
+            ),
             status=payload.get("status", HypothesisStatus.PROPOSED),
             test_results=list(payload.get("test_results") or []),
             embedding=payload.get("embedding"),

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Перебор агрегатов — воздушный змей + двигатель внутреннего сгорания + воздушный винт</title>
+<style>
+  body { margin: 0; padding: 24px; background: #081f36; color: #e9f4ff;
+         font-family: system-ui, -apple-system, "DejaVu Sans", sans-serif; }
+  h1, h2 { color: #4fc3f7; }
+  a { color: #8fd3ff; }
+  .panel { background: #0d2f4f; border: 1px solid #1c4d77; border-radius: 12px;
+            padding: 16px; margin-bottom: 18px; }
+  .task { font-size: 1.1rem; color: #ffd166; }
+  .muted { color: #8fb3d9; font-size: 0.88rem; }
+  .hero img { max-width: 100%; border-radius: 8px; border: 1px solid #1c4d77; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+           gap: 14px; }
+  .card { display: block; text-decoration: none; color: inherit; background: #0b2945;
+           border: 1px solid #1c4d77; border-radius: 10px; overflow: hidden; }
+  .card:hover { border-color: #4fc3f7; }
+  .card img { width: 100%; display: block; }
+  .card-body { padding: 10px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px;
+            font-size: 0.78rem; background: #10395e; }
+  .badge.good { color: #72e08a; border: 1px solid #72e08a; }
+  .badge.warn { color: #ffb86c; border: 1px solid #ffb86c; }
+  .badge.muted { color: #8fb3d9; border: 1px solid #1c4d77; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; color: #d6ecff; }
+  th { color: #8fb3d9; font-weight: 500; }
+</style>
+</head>
+<body>
+<h1>Итеративный перебор агрегатов узлов графа знаний</h1>
+<div class="panel">
+  <div class="task">Задача: Разработать устройство для перемещения человека по воздуху в выбранном направлении</div>
+  <p>Лучший агрегат: <b>воздушный змей + двигатель внутреннего сгорания + воздушный винт</b> ·
+     оценка реализуемости <b>0.8602</b> ·
+     порог 0.75 ·
+     проверено кандидатов 24,
+     прошли порог 1.</p>
+  <p class="muted">Граф: 1434 → 1434 узлов
+     (рабочая копия с overlay-примитивами: —),
+     связей 640 · источник: PostgreSQL:default</p>
+  <p class="muted">Пространство перебора: несущие схемы balloon, kite, large_kite;
+     силовые установки none, horse_team, steam_engine, rubber_motor, ice;
+     движитель — воздушный винт у механических моторов.</p>
+</div>
+<div class="panel">
+  <h2>Этапы работы конвейера</h2>
+  <p class="muted">Сначала бот понимает задачу (сущности и связи), затем ищет
+     узлы-кандидаты в графе знаний по ролям агрегата, и лишь затем перебирает
+     комбинации.</p>
+  <div class="grid">
+    
+            <a class="card" href="step_00_understanding.png" target="_blank">
+              <img src="step_00_understanding.png" alt="Понимание задачи" loading="lazy">
+              <div class="card-body">
+                <div><b>Этап 1</b> · понимание задачи</div>
+                <div class="muted" style="margin-top:5px;">5 сущностей ·
+                     2 связей · вопросы: нет</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_00b_role_search.png" target="_blank">
+              <img src="step_00b_role_search.png" alt="Поиск узлов" loading="lazy">
+              <div class="card-body">
+                <div><b>Этап 2</b> · поиск узлов-кандидатов</div>
+                <div class="muted" style="margin-top:5px;">8 ролей сопоставлено ·
+                     0 из словаря примитивов</div>
+              </div>
+            </a>
+            
+  </div>
+</div>
+<div class="panel hero">
+  <h2>Итоговый выбор</h2>
+  <a href="final_solution.png" target="_blank"><img src="final_solution.png" alt="Лучший агрегат"></a>
+  <p class="muted">Перспективный агрегат: лёгкий змей, ДВС и воздушный винт дают подъёмную силу и управляемую тягу при приемлемой массе.</p>
+  <table>
+    <tr><th>Компонент</th><th>Оценка</th><th>Вес</th><th>Вклад</th></tr>
+    <tr><td>несущая схема / подъём</td><td>0.590</td><td>0.16</td><td>0.0944</td></tr><tr><td>силовая установка</td><td>0.950</td><td>0.24</td><td>0.2280</td></tr><tr><td>передача работы движителю</td><td>0.950</td><td>0.26</td><td>0.2470</td></tr><tr><td>совместимость и практичность</td><td>0.980</td><td>0.26</td><td>0.2548</td></tr><tr><td>управляемость</td><td>0.450</td><td>0.08</td><td>0.0360</td></tr>
+  </table>
+</div>
+<div class="panel">
+  <h2>Анимация перебора</h2>
+  <a href="invention_process.gif" target="_blank"><img src="invention_process.gif" alt="Анимация перебора" style="max-width: 100%;"></a>
+  <p class="muted">Последовательность проверенных кандидатов, затем итоговый выбор.
+     Если анимация не видна — откройте <a href="invention_process.gif">invention_process.gif</a>.</p>
+</div>
+<div class="panel">
+  <h2>Общий лист кандидатов</h2>
+  <a href="contact_sheet.png" target="_blank"><img src="contact_sheet.png" alt="Общий лист" style="max-width: 100%; border-radius: 8px;"></a>
+</div>
+<div class="panel">
+  <h2>Проверенные комбинации</h2>
+  <div class="grid">
+    
+            <a class="card" href="step_01_agg-e4e826c23f553a81.png" target="_blank">
+              <img src="step_01_agg-e4e826c23f553a81.png" alt="Кандидат 1" loading="lazy">
+              <div class="card-body">
+                <div><b>#01</b> · <span class="badge warn">0.1130</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар</div>
+                <div class="muted" style="margin-top:5px;">Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_02_agg-e4fedc5dd7c74a3a.png" target="_blank">
+              <img src="step_02_agg-e4fedc5dd7c74a3a.png" alt="Кандидат 2" loading="lazy">
+              <div class="card-body">
+                <div><b>#02</b> · <span class="badge warn">0.1588</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар + конная упряжка</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: лошади могут тянуть шар только по земле, а в воздухе он остаётся неуправляемым.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_03_agg-5057d8437a698b04.png" target="_blank">
+              <img src="step_03_agg-5057d8437a698b04.png" alt="Кандидат 3" loading="lazy">
+              <div class="card-body">
+                <div><b>#03</b> · <span class="badge warn">0.3380</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар + паровой двигатель</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: паровой двигатель тяжёл для аэростата и без винта не даёт управляемой тяги.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_04_agg-009fc40e3be2dc00.png" target="_blank">
+              <img src="step_04_agg-009fc40e3be2dc00.png" alt="Кандидат 4" loading="lazy">
+              <div class="card-body">
+                <div><b>#04</b> · <span class="badge warn">0.5070</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар + паровой двигатель + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_05_agg-a32078ba0d40ae9f.png" target="_blank">
+              <img src="step_05_agg-a32078ba0d40ae9f.png" alt="Кандидат 5" loading="lazy">
+              <div class="card-body">
+                <div><b>#05</b> · <span class="badge warn">0.2684</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар + резиномотор</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_06_agg-ce287cc3458efc10.png" target="_blank">
+              <img src="step_06_agg-ce287cc3458efc10.png" alt="Кандидат 6" loading="lazy">
+              <div class="card-body">
+                <div><b>#06</b> · <span class="badge warn">0.5050</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар + резиномотор + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_07_agg-02245c526b249792.png" target="_blank">
+              <img src="step_07_agg-02245c526b249792.png" alt="Кандидат 7" loading="lazy">
+              <div class="card-body">
+                <div><b>#07</b> · <span class="badge warn">0.4164</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар + двигатель внутреннего сгорания</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_08_agg-e428e2c92559db47.png" target="_blank">
+              <img src="step_08_agg-e428e2c92559db47.png" alt="Кандидат 8" loading="lazy">
+              <div class="card-body">
+                <div><b>#08</b> · <span class="badge warn">0.6790</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный шар + двигатель внутреннего сгорания + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_09_agg-bd997d496071dc95.png" target="_blank">
+              <img src="step_09_agg-bd997d496071dc95.png" alt="Кандидат 9" loading="lazy">
+              <div class="card-body">
+                <div><b>#09</b> · <span class="badge warn">0.1434</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей</div>
+                <div class="muted" style="margin-top:5px;">Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_10_agg-0b0ffbca5a21f4be.png" target="_blank">
+              <img src="step_10_agg-0b0ffbca5a21f4be.png" alt="Кандидат 10" loading="lazy">
+              <div class="card-body">
+                <div><b>#10</b> · <span class="badge warn">0.2048</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей + конная упряжка</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_11_agg-0f2fc0b38b056767.png" target="_blank">
+              <img src="step_11_agg-0f2fc0b38b056767.png" alt="Кандидат 11" loading="lazy">
+              <div class="card-body">
+                <div><b>#11</b> · <span class="badge warn">0.2332</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей + паровой двигатель</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: паровой двигатель слишком тяжёл для воздушного змея.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_12_agg-928a235bf1f8743e.png" target="_blank">
+              <img src="step_12_agg-928a235bf1f8743e.png" alt="Кандидат 12" loading="lazy">
+              <div class="card-body">
+                <div><b>#12</b> · <span class="badge warn">0.4620</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей + паровой двигатель + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_13_agg-8c3234dd146e44aa.png" target="_blank">
+              <img src="step_13_agg-8c3234dd146e44aa.png" alt="Кандидат 13" loading="lazy">
+              <div class="card-body">
+                <div><b>#13</b> · <span class="badge warn">0.3820</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей + резиномотор</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_14_agg-136b09ee8aa14c80.png" target="_blank">
+              <img src="step_14_agg-136b09ee8aa14c80.png" alt="Кандидат 14" loading="lazy">
+              <div class="card-body">
+                <div><b>#14</b> · <span class="badge warn">0.6446</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей + резиномотор + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Недостаточно: сочетание примитивов не проходит порог реализуемости.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_15_agg-6e7cc683951dc2f0.png" target="_blank">
+              <img src="step_15_agg-6e7cc683951dc2f0.png" alt="Кандидат 15" loading="lazy">
+              <div class="card-body">
+                <div><b>#15</b> · <span class="badge warn">0.4754</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей + двигатель внутреннего сгорания</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_16_agg-d8b33b6f68955ae3.png" target="_blank">
+              <img src="step_16_agg-d8b33b6f68955ae3.png" alt="Кандидат 16" loading="lazy">
+              <div class="card-body">
+                <div><b>#16</b> · <span class="badge good">0.8602</span>
+                     <span class="badge muted">прошёл порог</span></div>
+                <div style="margin-top:5px;font-weight:600;">воздушный змей + двигатель внутреннего сгорания + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Перспективный агрегат: лёгкий змей, ДВС и воздушный винт дают подъёмную силу и управляемую тягу при приемлемой массе.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_17_agg-e7c6befe4d03336d.png" target="_blank">
+              <img src="step_17_agg-e7c6befe4d03336d.png" alt="Кандидат 17" loading="lazy">
+              <div class="card-body">
+                <div><b>#17</b> · <span class="badge warn">0.1580</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей</div>
+                <div class="muted" style="margin-top:5px;">Недостаточно для полёта: есть несущая схема, но нет силовой установки и движителя.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_18_agg-e50223c224a22fee.png" target="_blank">
+              <img src="step_18_agg-e50223c224a22fee.png" alt="Кандидат 18" loading="lazy">
+              <div class="card-body">
+                <div><b>#18</b> · <span class="badge warn">0.2220</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей + конная упряжка</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_19_agg-d5300ec487a18778.png" target="_blank">
+              <img src="step_19_agg-d5300ec487a18778.png" alt="Кандидат 19" loading="lazy">
+              <div class="card-body">
+                <div><b>#19</b> · <span class="badge warn">0.3076</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей + паровой двигатель</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_20_agg-73fb6d9b9ff23b88.png" target="_blank">
+              <img src="step_20_agg-73fb6d9b9ff23b88.png" alt="Кандидат 20" loading="lazy">
+              <div class="card-body">
+                <div><b>#20</b> · <span class="badge warn">0.5806</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей + паровой двигатель + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: компоновка слишком тяжела или плохо управляема для устойчивого полёта.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_21_agg-80824582eb84503a.png" target="_blank">
+              <img src="step_21_agg-80824582eb84503a.png" alt="Кандидат 21" loading="lazy">
+              <div class="card-body">
+                <div><b>#21</b> · <span class="badge warn">0.4720</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей + резиномотор</div>
+                <div class="muted" style="margin-top:5px;">Маловероятно: резиномотора хватит лишь на короткий рывок, и он не передаёт работу движителю.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_22_agg-c9de7b4f7857b2cc.png" target="_blank">
+              <img src="step_22_agg-c9de7b4f7857b2cc.png" alt="Кандидат 22" loading="lazy">
+              <div class="card-body">
+                <div><b>#22</b> · <span class="badge warn">0.6514</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей + резиномотор + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Недостаточно: сочетание примитивов не проходит порог реализуемости.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_23_agg-c91e2a6d71175576.png" target="_blank">
+              <img src="step_23_agg-c91e2a6d71175576.png" alt="Кандидат 23" loading="lazy">
+              <div class="card-body">
+                <div><b>#23</b> · <span class="badge warn">0.5394</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей + двигатель внутреннего сгорания</div>
+                <div class="muted" style="margin-top:5px;">Слабо: энергия двигателя не преобразуется воздушным винтом в тягу.</div>
+              </div>
+            </a>
+            
+            <a class="card" href="step_24_agg-8bf8d47eadd62ac3.png" target="_blank">
+              <img src="step_24_agg-8bf8d47eadd62ac3.png" alt="Кандидат 24" loading="lazy">
+              <div class="card-body">
+                <div><b>#24</b> · <span class="badge warn">0.7266</span>
+                     <span class="badge muted">ниже порога</span></div>
+                <div style="margin-top:5px;font-weight:600;">большой воздушный змей + двигатель внутреннего сгорания + воздушный винт</div>
+                <div class="muted" style="margin-top:5px;">Недостаточно: сочетание примитивов не проходит порог реализуемости.</div>
+              </div>
+            </a>
+            
+  </div>
+</div>
+</body>
+</html>
