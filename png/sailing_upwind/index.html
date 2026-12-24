@@ -1,0 +1,276 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<title>Лодка против ветра — Парусное судно + Жёсткий парус + Шверт + Лавирование</title><style>
+body{margin:0;padding:24px;background:#07223a;color:#e9f4ff;font-family:system-ui,"DejaVu Sans",sans-serif}
+h1,h2{color:#4fc3f7} a{color:#8fd3ff}
+.panel{background:#0d3352;border:1px solid #1c4d77;border-radius:12px;padding:16px;margin-bottom:18px}
+.task{font-size:1.1rem;color:#ffd166} .muted{color:#8fb3d9;font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:#0b2945;border:1px solid #1c4d77;border-radius:10px;overflow:hidden}
+.card:hover{border-color:#4fc3f7} .card img{width:100%;display:block} .card-body{padding:10px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;background:#10395e}
+.badge.good{color:#72e08a;border:1px solid #72e08a} .badge.warn{color:#ffb86c;border:1px solid #ffb86c}
+.badge.muted{color:#8fb3d9;border:1px solid #1c4d77}
+</style></head><body>
+<h1>Движение парусного судна против ветра</h1>
+<div class="panel">
+  <div class="task">Задача: Обеспечить движение парусного судна против ветра — курсом под углом к направлению ветра (в бейдевинд), с продвижением к наветренной цели</div>
+  <p>Лучшая гипотеза: <b>Парусное судно + Жёсткий парус + Шверт + Лавирование</b> ·
+     оценка <b>0.8547</b> ·
+     семантика 0.726 ·
+     порог 0.75 ·
+     проверено 24, прошли порог 16.</p>
+  <p class="muted">Механизм: Подъёмная сила паруса даёт продольную составляющую, киль гасит боковой дрейф, а движение галсами позволяет идти к наветренной цели под углом к ветру.</p>
+  <p class="muted">Граф: PostgreSQL:sailing · узлов 782 ·
+     гипотеза сохранена в БД: graph_id=sailing, hypothesis_id=hyp-sail-00029df3fcc9c697</p>
+</div>
+<div class="panel"><h2>Этапы</h2><div class="grid">
+  <a class="card" href="step_00_understanding.png" target="_blank"><img src="step_00_understanding.png" alt="Понимание"><div class="card-body"><b>Этап 1</b> · понимание задачи</div></a>
+  <a class="card" href="step_00b_role_search.png" target="_blank"><img src="step_00b_role_search.png" alt="Поиск аналогов"><div class="card-body"><b>Этап 2</b> · поиск узлов-аналогов</div></a>
+</div></div>
+<div class="panel"><h2>Лучшая гипотеза</h2>
+  <a href="final_solution.png" target="_blank"><img src="final_solution.png" style="max-width:100%;border-radius:8px;border:1px solid #1c4d77"></a>
+  <p class="muted">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</p></div>
+<div class="panel"><h2>Анимация</h2>
+  <a href="sailing_process.gif" target="_blank"><img src="sailing_process.gif" style="max-width:100%"></a></div>
+<div class="panel"><h2>Все гипотезы</h2><div class="grid">
+            <a class="card" href="step_01_sail-00029df3fcc9c697.png" target="_blank">
+              <img src="step_01_sail-00029df3fcc9c697.png" alt="Гипотеза 1" loading="lazy">
+              <div class="card-body">
+                <div><b>#01</b>
+                  <span class="badge good">0.8547</span>
+                  <span class="badge muted">сем. 0.726</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Жёсткий парус + Шверт + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_02_sail-78f06c825112cec7.png" target="_blank">
+              <img src="step_02_sail-78f06c825112cec7.png" alt="Гипотеза 2" loading="lazy">
+              <div class="card-body">
+                <div><b>#02</b>
+                  <span class="badge warn">0.7284</span>
+                  <span class="badge muted">сем. 0.706</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Жёсткий парус + Шверт</div>
+                <div class="muted" style="margin-top:5px;">Частичное решение: судно идёт под углом к ветру, но не может систематически продвигаться против ветра без лавировки.</div>
+              </div>
+            </a>
+            <a class="card" href="step_03_sail-b07dc441dfa36056.png" target="_blank">
+              <img src="step_03_sail-b07dc441dfa36056.png" alt="Гипотеза 3" loading="lazy">
+              <div class="card-body">
+                <div><b>#03</b>
+                  <span class="badge warn">0.5941</span>
+                  <span class="badge muted">сем. 0.734</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Жёсткий парус + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Неустойчиво: без киля судно дрейфует под ветер, манёвр не удерживает курс.</div>
+              </div>
+            </a>
+            <a class="card" href="step_04_sail-1d21326b59a004cd.png" target="_blank">
+              <img src="step_04_sail-1d21326b59a004cd.png" alt="Гипотеза 4" loading="lazy">
+              <div class="card-body">
+                <div><b>#04</b>
+                  <span class="badge warn">0.5436</span>
+                  <span class="badge muted">сем. 0.713</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Жёсткий парус</div>
+                <div class="muted" style="margin-top:5px;">Слабое решение: не хватает критических ролей, продвижение к ветру невозможно.</div>
+              </div>
+            </a>
+            <a class="card" href="step_05_sail-8e57c811199a59b4.png" target="_blank">
+              <img src="step_05_sail-8e57c811199a59b4.png" alt="Гипотеза 5" loading="lazy">
+              <div class="card-body">
+                <div><b>#05</b>
+                  <span class="badge warn">0.4936</span>
+                  <span class="badge muted">сем. 0.717</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Шверт + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Нет решения: отсутствует источник движущей силы (парус).</div>
+              </div>
+            </a>
+            <a class="card" href="step_06_sail-a512e00e9827acd5.png" target="_blank">
+              <img src="step_06_sail-a512e00e9827acd5.png" alt="Гипотеза 6" loading="lazy">
+              <div class="card-body">
+                <div><b>#06</b>
+                  <span class="badge warn">0.4758</span>
+                  <span class="badge muted">сем. 0.695</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Шверт</div>
+                <div class="muted" style="margin-top:5px;">Нет решения: отсутствует источник движущей силы (парус).</div>
+              </div>
+            </a>
+            <a class="card" href="step_07_sail-acc6576af662f446.png" target="_blank">
+              <img src="step_07_sail-acc6576af662f446.png" alt="Гипотеза 7" loading="lazy">
+              <div class="card-body">
+                <div><b>#07</b>
+                  <span class="badge warn">0.4011</span>
+                  <span class="badge muted">сем. 0.725</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Нет решения: отсутствует источник движущей силы (парус).</div>
+              </div>
+            </a>
+            <a class="card" href="step_08_sail-f587ef57ef9a0e12.png" target="_blank">
+              <img src="step_08_sail-f587ef57ef9a0e12.png" alt="Гипотеза 8" loading="lazy">
+              <div class="card-body">
+                <div><b>#08</b>
+                  <span class="badge warn">0.3751</span>
+                  <span class="badge muted">сем. 0.703</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно</div>
+                <div class="muted" style="margin-top:5px;">Нет решения: отсутствует источник движущей силы (парус).</div>
+              </div>
+            </a>
+            <a class="card" href="step_09_sail-8367b820d9388bab.png" target="_blank">
+              <img src="step_09_sail-8367b820d9388bab.png" alt="Гипотеза 9" loading="lazy">
+              <div class="card-body">
+                <div><b>#09</b>
+                  <span class="badge good">0.8540</span>
+                  <span class="badge muted">сем. 0.725</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Спиннакер + Шверт + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_10_sail-9c6b274d9a8ab022.png" target="_blank">
+              <img src="step_10_sail-9c6b274d9a8ab022.png" alt="Гипотеза 10" loading="lazy">
+              <div class="card-body">
+                <div><b>#10</b>
+                  <span class="badge good">0.8529</span>
+                  <span class="badge muted">сем. 0.722</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Жёсткий парус + Шверт + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_11_sail-afe573ed2fd90436.png" target="_blank">
+              <img src="step_11_sail-afe573ed2fd90436.png" alt="Гипотеза 11" loading="lazy">
+              <div class="card-body">
+                <div><b>#11</b>
+                  <span class="badge good">0.8516</span>
+                  <span class="badge muted">сем. 0.719</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Спиннакер + Шверт + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_12_sail-a3a5196c77d55a9e.png" target="_blank">
+              <img src="step_12_sail-a3a5196c77d55a9e.png" alt="Гипотеза 12" loading="lazy">
+              <div class="card-body">
+                <div><b>#12</b>
+                  <span class="badge good">0.8503</span>
+                  <span class="badge muted">сем. 0.716</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Жёсткий парус + Шверт + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_13_sail-38ac195d202c2e92.png" target="_blank">
+              <img src="step_13_sail-38ac195d202c2e92.png" alt="Гипотеза 13" loading="lazy">
+              <div class="card-body">
+                <div><b>#13</b>
+                  <span class="badge good">0.8503</span>
+                  <span class="badge muted">сем. 0.716</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Спиннакер + Шверт + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_14_sail-aed41940782ecedc.png" target="_blank">
+              <img src="step_14_sail-aed41940782ecedc.png" alt="Гипотеза 14" loading="lazy">
+              <div class="card-body">
+                <div><b>#14</b>
+                  <span class="badge good">0.8500</span>
+                  <span class="badge muted">сем. 0.715</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Спиннакер + Шверт + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_15_sail-994c5141bb9af237.png" target="_blank">
+              <img src="step_15_sail-994c5141bb9af237.png" alt="Гипотеза 15" loading="lazy">
+              <div class="card-body">
+                <div><b>#15</b>
+                  <span class="badge good">0.8499</span>
+                  <span class="badge muted">сем. 0.715</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Жёсткий парус + Шверт + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_16_sail-8742d6bb838c24f2.png" target="_blank">
+              <img src="step_16_sail-8742d6bb838c24f2.png" alt="Гипотеза 16" loading="lazy">
+              <div class="card-body">
+                <div><b>#16</b>
+                  <span class="badge good">0.8491</span>
+                  <span class="badge muted">сем. 0.713</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Жёсткий парус + Киль + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_17_sail-7270309582bd6de3.png" target="_blank">
+              <img src="step_17_sail-7270309582bd6de3.png" alt="Гипотеза 17" loading="lazy">
+              <div class="card-body">
+                <div><b>#17</b>
+                  <span class="badge good">0.8487</span>
+                  <span class="badge muted">сем. 0.712</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Жёсткий парус + Киль + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_18_sail-5fe460369f20d62c.png" target="_blank">
+              <img src="step_18_sail-5fe460369f20d62c.png" alt="Гипотеза 18" loading="lazy">
+              <div class="card-body">
+                <div><b>#18</b>
+                  <span class="badge good">0.8486</span>
+                  <span class="badge muted">сем. 0.712</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Жёсткий парус + Киль + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_19_sail-77b50140b3274091.png" target="_blank">
+              <img src="step_19_sail-77b50140b3274091.png" alt="Гипотеза 19" loading="lazy">
+              <div class="card-body">
+                <div><b>#19</b>
+                  <span class="badge good">0.8485</span>
+                  <span class="badge muted">сем. 0.712</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Спиннакер + Киль + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_20_sail-fce5ec737a5605b7.png" target="_blank">
+              <img src="step_20_sail-fce5ec737a5605b7.png" alt="Гипотеза 20" loading="lazy">
+              <div class="card-body">
+                <div><b>#20</b>
+                  <span class="badge good">0.8481</span>
+                  <span class="badge muted">сем. 0.711</span></div>
+                <div style="margin-top:5px;font-weight:600;">Корпус + Спиннакер + Киль + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_21_sail-2b4436201f8134bc.png" target="_blank">
+              <img src="step_21_sail-2b4436201f8134bc.png" alt="Гипотеза 21" loading="lazy">
+              <div class="card-body">
+                <div><b>#21</b>
+                  <span class="badge good">0.8468</span>
+                  <span class="badge muted">сем. 0.708</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Спиннакер + Киль + Лавирование</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_22_sail-fec2855dfae57424.png" target="_blank">
+              <img src="step_22_sail-fec2855dfae57424.png" alt="Гипотеза 22" loading="lazy">
+              <div class="card-body">
+                <div><b>#22</b>
+                  <span class="badge good">0.8464</span>
+                  <span class="badge muted">сем. 0.707</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Жёсткий парус + Киль + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_23_sail-607279b52c2e0ac5.png" target="_blank">
+              <img src="step_23_sail-607279b52c2e0ac5.png" alt="Гипотеза 23" loading="lazy">
+              <div class="card-body">
+                <div><b>#23</b>
+                  <span class="badge good">0.8443</span>
+                  <span class="badge muted">сем. 0.702</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Спиннакер + Киль + Лавировка</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: парус как аэродинамическое крыло, киль как гидродинамический профиль, лавировка для продвижения к ветру.</div>
+              </div>
+            </a>
+            <a class="card" href="step_24_sail-95a98d89c4f7334c.png" target="_blank">
+              <img src="step_24_sail-95a98d89c4f7334c.png" alt="Гипотеза 24" loading="lazy">
+              <div class="card-body">
+                <div><b>#24</b>
+                  <span class="badge warn">0.7278</span>
+                  <span class="badge muted">сем. 0.704</span></div>
+                <div style="margin-top:5px;font-weight:600;">Парусное судно + Спиннакер + Шверт</div>
+                <div class="muted" style="margin-top:5px;">Частичное решение: судно идёт под углом к ветру, но не может систематически продвигаться против ветра без лавировки.</div>
+              </div>
+            </a></div></div>
+</body></html>

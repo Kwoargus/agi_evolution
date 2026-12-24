@@ -1,0 +1,219 @@
+Файлов к обработке: 57; модель: qwen3.8-flash-next-iq3_xxs; цель: graph_id=sailing
+[start] aerodynamics/aerodinamicheskiy_profil (3014 симв.)
+[start] aerodynamics/aerodinamika (46108 симв.)
+[start] aerodynamics/airfoil_en (16378 симв.)
+[start] aerodynamics/angle_of_attack_en (7545 симв.)
+[start] aerodynamics/bernoulli_en (22733 симв.)
+[start] aerodynamics/effekt_magnusa (4135 симв.)
+    чанк 1/1: +14 сущ, +12 связей (155.4s)
+[done 1/57] aerodynamics/effekt_magnusa: 14 сущ, 12 связей
+[start] aerodynamics/induced_drag_en (10187 симв.)
+    чанк 1/1: +14 сущ, +14 связей (181.6s)
+[done 2/57] aerodynamics/aerodinamicheskiy_profil: 14 сущ, 14 связей
+[start] aerodynamics/kutta_joukowski_en (12601 симв.)
+    чанк 1/1: +12 сущ, +15 связей (285.8s)
+[done 3/57] aerodynamics/angle_of_attack_en: 12 сущ, 15 связей
+[start] aerodynamics/lift_en (48659 симв.)
+    чанк 1/5: +14 сущ, +15 связей (334.2s)
+    чанк 1/2: +14 сущ, +14 связей (431.6s)
+    чанк 1/1: +14 сущ, +18 связей (376.0s)
+[done 4/57] aerodynamics/induced_drag_en: 14 сущ, 18 связей
+[start] aerodynamics/podyomnaya_sila (3864 симв.)
+    чанк 1/5: +14 сущ, +14 связей (308.7s)
+    чанк 1/2: +14 сущ, +16 связей (420.8s)
+    чанк 2/5: +14 сущ, +14 связей (362.2s)
+    чанк 2/2: +14 сущ, +14 связей (363.0s)
+[done 5/57] aerodynamics/airfoil_en: 28 сущ, 28 связей
+[start] aerodynamics/ugol_ataki (1030 симв.)
+[cache] aerodynamics/ugol_ataki: 8 сущностей, 8 связей
+[done 6/57] aerodynamics/ugol_ataki: 8 сущ, 8 связей
+[start] aerodynamics/zakon_bernulli (11174 симв.)
+    чанк 2/2: +8 сущ, +8 связей (241.1s)
+[done 7/57] aerodynamics/kutta_joukowski_en: 22 сущ, 24 связей
+[start] hydrodynamics/boundary_layer_en (30043 симв.)
+    чанк 2/5: +14 сущ, +14 связей (280.3s)
+    чанк 1/1: +14 сущ, +14 связей (368.7s)
+[done 8/57] aerodynamics/podyomnaya_sila: 14 сущ, 14 связей
+[start] hydrodynamics/chislo_reyboldsa (4074 симв.)
+    чанк 3/5: +12 сущ, +10 связей (321.6s)
+    чанк 1/1: +14 сущ, +14 связей (345.5s)
+[done 9/57] aerodynamics/zakon_bernulli: 14 сущ, 14 связей
+[start] hydrodynamics/drag_coefficient_en (10632 симв.)
+    чанк 1/2: +14 сущ, +14 связей (1163.0s)
+    чанк 1/3: +14 сущ, +18 связей (352.9s)
+    чанк 3/5: +14 сущ, +16 связей (449.5s)
+    чанк 4/5: +14 сущ, +14 связей (415.8s)
+    чанк 1/1: +14 сущ, +16 связей (321.3s)
+[done 10/57] hydrodynamics/drag_coefficient_en: 14 сущ, 16 связей
+[start] hydrodynamics/drag_en (26599 симв.)
+    чанк 2/2: +14 сущ, +14 связей (355.2s)
+[done 11/57] aerodynamics/bernoulli_en: 28 сущ, 28 связей
+[start] hydrodynamics/gidrodinamika (13888 симв.)
+    чанк 4/5: +14 сущ, +12 связей (360.0s)
+    чанк 2/3: +14 сущ, +14 связей (533.5s)
+    чанк 1/1: +12 сущ, +14 связей (878.8s)
+[done 12/57] hydrodynamics/chislo_reyboldsa: 12 сущ, 14 связей
+[start] hydrodynamics/hydrodynamics_en (23673 симв.)
+    чанк 1/3: +14 сущ, +18 связей (331.5s)
+    чанк 5/5: +5 сущ, +7 связей (415.8s)
+[done 13/57] aerodynamics/aerodinamika: 59 сущ, 60 связей
+[start] hydrodynamics/lobovoe_soprotivlenie (6426 симв.)
+    чанк 5/5: +8 сущ, +8 связей (246.5s)
+[done 14/57] aerodynamics/lift_en: 64 сущ, 64 связей
+[start] hydrodynamics/pogranichny_sloy (5049 симв.)
+    чанк 1/2: +14 сущ, +14 связей (508.6s)
+    чанк 1/3: +14 сущ, +14 связей (284.4s)
+    чанк 2/3: +14 сущ, +14 связей (332.0s)
+    чанк 3/3: +14 сущ, +14 связей (467.1s)
+[done 15/57] hydrodynamics/boundary_layer_en: 42 сущ, 46 связей
+[start] hydrodynamics/potential_flow_en (20814 симв.)
+    чанк 1/1: +12 сущ, +11 связей (326.3s)
+[done 16/57] hydrodynamics/pogranichny_sloy: 12 сущ, 11 связей
+[start] hydrodynamics/uravnenie_navie_stoksa (44916 симв.)
+    чанк 2/2: +14 сущ, +14 связей (318.1s)
+[done 17/57] hydrodynamics/gidrodinamika: 28 сущ, 28 связей
+[start] hydrodynamics/vyazkost (13601 симв.)
+    чанк 1/1: +14 сущ, +18 связей (524.8s)
+[done 18/57] hydrodynamics/lobovoe_soprotivlenie: 14 сущ, 18 связей
+[start] hydrodynamics/zakon_arhimeda (6711 симв.)
+    чанк 3/3: +10 сущ, +11 связей (297.9s)
+[done 19/57] hydrodynamics/drag_en: 38 сущ, 43 связей
+[start] hydrodynamics/zakon_stoksa (2922 симв.)
+    чанк 1/2: +14 сущ, +14 связей (368.4s)
+    чанк 1/1: +14 сущ, +14 связей (209.9s)
+[done 20/57] hydrodynamics/zakon_arhimeda: 14 сущ, 14 связей
+[start] mechanics/free_body_diagram_en (12974 симв.)
+    чанк 2/3: +14 сущ, +11 связей (545.5s)
+    чанк 1/2: +14 сущ, +14 связей (334.5s)
+    чанк 1/1: +14 сущ, +18 связей (353.3s)
+[done 21/57] hydrodynamics/zakon_stoksa: 14 сущ, 18 связей
+[start] mechanics/moment_sily (10471 симв.)
+    чанк 2/2: +9 сущ, +9 связей (213.9s)
+[done 22/57] hydrodynamics/vyazkost: 23 сущ, 23 связей
+[start] mechanics/net_force_en (11987 симв.)
+    чанк 2/2: +14 сущ, +14 связей (366.0s)
+[done 23/57] hydrodynamics/potential_flow_en: 28 сущ, 28 связей
+[start] mechanics/newtons_laws_en (55684 симв.)
+    чанк 1/2: +14 сущ, +18 связей (414.0s)
+    чанк 1/1: +14 сущ, +14 связей (367.0s)
+[done 24/57] mechanics/moment_sily: 14 сущ, 14 связей
+[start] mechanics/parallelogram_of_force_en (4674 симв.)
+    чанк 1/4: +14 сущ, +14 связей (926.4s)
+    чанк 3/3: +5 сущ, +4 связей (595.1s)
+[done 25/57] hydrodynamics/hydrodynamics_en: 33 сущ, 29 связей
+[start] mechanics/sila (32760 симв.)
+    чанк 1/1: +14 сущ, +14 связей (327.8s)
+[done 26/57] mechanics/net_force_en: 14 сущ, 14 связей
+[start] mechanics/slozhenie_vektorov (14091 симв.)
+    чанк 2/2: +6 сущ, +6 связей (325.5s)
+[done 27/57] mechanics/free_body_diagram_en: 20 сущ, 24 связей
+[start] mechanics/statika (6460 симв.)
+[cache] mechanics/statika: 14 сущностей, 18 связей
+[done 28/57] mechanics/statika: 14 сущ, 18 связей
+[start] mechanics/vector_en (40244 симв.)
+    чанк 1/5: +14 сущ, +18 связей (411.3s)
+    чанк 1/1: +12 сущ, +14 связей (316.3s)
+[done 29/57] mechanics/parallelogram_of_force_en: 12 сущ, 14 связей
+[start] mechanics/vektor (11417 симв.)
+    чанк 2/4: +14 сущ, +14 связей (331.0s)
+    чанк 1/4: +14 сущ, +14 связей (268.2s)
+    чанк 1/3: +14 сущ, +16 связей (428.7s)
+    чанк 1/2: +14 сущ, +16 связей (550.3s)
+    чанк 2/5: +14 сущ, +14 связей (460.8s)
+    чанк 2/2: +4 сущ, +3 связей (76.9s)
+[done 30/57] mechanics/slozhenie_vektorov: 18 сущ, 19 связей
+[start] mechanics/zakony_nyutona (14110 симв.)
+    чанк 3/4: +14 сущ, +14 связей (388.4s)
+    чанк 2/4: +14 сущ, +18 связей (391.7s)
+    чанк 3/5: +14 сущ, +10 связей (292.7s)
+    чанк 2/3: +14 сущ, +15 связей (567.1s)
+    чанк 4/4: +14 сущ, +12 связей (393.2s)
+[done 31/57] hydrodynamics/uravnenie_navie_stoksa: 56 сущ, 54 связей
+[start] sailing/apparent_wind_en (7309 симв.)
+    чанк 1/2: +14 сущ, +16 связей (501.6s)
+    чанк 1/1: +14 сущ, +18 связей (939.5s)
+[done 32/57] mechanics/vektor: 14 сущ, 18 связей
+[start] sailing/centerboard_en (4802 симв.)
+    чанк 3/4: +12 сущ, +15 связей (510.1s)
+    чанк 3/3: +14 сущ, +14 связей (386.5s)
+[done 33/57] mechanics/sila: 42 сущ, 45 связей
+[start] sailing/forces_on_sails_en (37923 симв.)
+    чанк 1/1: +14 сущ, +16 связей (349.1s)
+[done 34/57] sailing/apparent_wind_en: 14 сущ, 16 связей
+[start] sailing/gik (2339 симв.)
+    чанк 4/5: +14 сущ, +14 связей (590.7s)
+    чанк 1/1: +14 сущ, +16 связей (367.7s)
+[done 35/57] sailing/centerboard_en: 14 сущ, 16 связей
+[start] sailing/istinny_veter (800 симв.)
+    чанк 2/2: +11 сущ, +12 связей (530.0s)
+[done 36/57] mechanics/zakony_nyutona: 25 сущ, 28 связей
+[start] sailing/keel_en (5562 симв.)
+    чанк 1/1: +12 сущ, +12 связей (270.2s)
+[done 37/57] sailing/gik: 12 сущ, 12 связей
+[start] sailing/kil (1837 симв.)
+    чанк 4/4: +14 сущ, +18 связей (429.8s)
+[done 38/57] mechanics/vector_en: 54 сущ, 65 связей
+[start] sailing/kurs_otnositelno_vetra (6887 симв.)
+    чанк 1/1: +6 сущ, +5 связей (191.5s)
+[done 39/57] sailing/istinny_veter: 6 сущ, 5 связей
+[start] sailing/lavirovka (4897 симв.)
+    чанк 1/4: +14 сущ, +18 связей (476.4s)
+    чанк 1/1: +14 сущ, +13 связей (178.4s)
+[done 40/57] sailing/kil: 14 сущ, 13 связей
+[start] sailing/overshtag (2103 симв.)
+[cache] sailing/overshtag: 10 сущностей, 14 связей
+[done 41/57] sailing/overshtag: 10 сущ, 14 связей
+[start] sailing/parus (12632 симв.)
+    чанк 1/1: +14 сущ, +14 связей (316.7s)
+[done 42/57] sailing/keel_en: 14 сущ, 14 связей
+[start] sailing/parusnoe_sudno (28152 симв.)
+    чанк 5/5: +14 сущ, +14 связей (542.6s)
+[done 43/57] mechanics/newtons_laws_en: 70 сущ, 70 связей
+[start] sailing/point_of_sail_en (11361 симв.)
+    чанк 1/1: +12 сущ, +12 связей (354.0s)
+[done 44/57] sailing/lavirovka: 12 сущ, 12 связей
+[start] sailing/rul (626 симв.)
+    чанк 1/1: +14 сущ, +14 связей (469.7s)
+[done 45/57] sailing/kurs_otnositelno_vetra: 14 сущ, 14 связей
+[start] sailing/sail_en (25291 симв.)
+    чанк 1/2: +14 сущ, +18 связей (418.3s)
+    чанк 2/4: +14 сущ, +18 связей (479.6s)
+    чанк 1/1: +10 сущ, +9 связей (312.5s)
+[done 46/57] sailing/rul: 10 сущ, 9 связей
+[start] sailing/sailing_faster_than_wind_en (11803 симв.)
+    чанк 1/1: +14 сущ, +18 связей (401.4s)
+[done 47/57] sailing/point_of_sail_en: 14 сущ, 18 связей
+[start] sailing/shvert (4154 симв.)
+    чанк 1/3: +14 сущ, +15 связей (481.7s)
+    чанк 2/2: +9 сущ, +10 связей (289.1s)
+[done 48/57] sailing/parus: 23 сущ, 28 связей
+[start] sailing/staksel (2812 симв.)
+    чанк 1/3: +14 сущ, +16 связей (458.3s)
+    чанк 3/4: +14 сущ, +18 связей (416.2s)
+    чанк 1/1: +14 сущ, +18 связей (371.3s)
+[done 49/57] sailing/sailing_faster_than_wind_en: 14 сущ, 18 связей
+[start] sailing/tacking_en (8293 симв.)
+    чанк 1/1: +14 сущ, +14 связей (383.9s)
+[done 50/57] sailing/shvert: 14 сущ, 14 связей
+[start] sailing/vympelny_veter (1111 симв.)
+    чанк 1/1: +13 сущ, +12 связей (301.7s)
+[done 51/57] sailing/staksel: 13 сущ, 12 связей
+[start] sailing/yahta (5338 симв.)
+    чанк 2/3: +14 сущ, +17 связей (462.4s)
+    чанк 1/1: +8 сущ, +7 связей (201.9s)
+[done 52/57] sailing/vympelny_veter: 8 сущ, 7 связей
+    чанк 2/3: +14 сущ, +14 связей (411.4s)
+    чанк 4/4: +14 сущ, +14 связей (304.8s)
+[done 53/57] sailing/forces_on_sails_en: 56 сущ, 68 связей
+    чанк 1/1: +14 сущ, +14 связей (364.7s)
+[done 54/57] sailing/tacking_en: 14 сущ, 14 связей
+    чанк 3/3: +8 сущ, +7 связей (128.8s)
+[done 55/57] sailing/sail_en: 36 сущ, 37 связей
+    чанк 1/1: +14 сущ, +14 связей (318.8s)
+[done 56/57] sailing/yahta: 14 сущ, 14 связей
+    чанк 3/3: +14 сущ, +18 связей (309.7s)
+[done 57/57] sailing/parusnoe_sudno: 42 сущ, 50 связей
+Объединено: 765 сущностей, 1299 связей
+Итоговый граф: 782 узлов, 1293 связей
+Граф сохранён в PostgreSQL: schema=agi_evolution, graph_id=sailing
+Ошибок при извлечении: 0

@@ -1,0 +1,208 @@
+{
+  "entities": [
+    {
+      "name": "Стаксель",
+      "node_type": "part",
+      "description": "Треугольный косой парус на штаге",
+      "properties": [
+        "треугольный",
+        "косой",
+        "на штаге"
+      ]
+    },
+    {
+      "name": "Штаг",
+      "node_type": "part",
+      "description": "Снасть стоячего такелажа для мачты",
+      "properties": [
+        "стоячий",
+        "поддерживает мачту"
+      ]
+    },
+    {
+      "name": "Кливер",
+      "node_type": "part",
+      "description": "Парус на бушприте над нижней шкаториной",
+      "properties": [
+        "на бушприте",
+        "треугольный"
+      ]
+    },
+    {
+      "name": "Бушприт",
+      "node_type": "part",
+      "description": "Выносная снасть в носу судна",
+      "properties": [
+        "в носу",
+        "выносной"
+      ]
+    },
+    {
+      "name": "Мачта",
+      "node_type": "part",
+      "description": "Вертикальная стойка для парусов",
+      "properties": [
+        "вертикальная",
+        "несущая"
+      ]
+    },
+    {
+      "name": "Стаксель-штаг",
+      "node_type": "part",
+      "description": "Снасть для подъема стакселя",
+      "properties": [
+        "натянутый",
+        "стоячий"
+      ]
+    },
+    {
+      "name": "Стаксель-фал",
+      "node_type": "part",
+      "description": "Снасть для поднимания стакселя",
+      "properties": [
+        "подъемный",
+        "бегучий"
+      ]
+    },
+    {
+      "name": "Стаксель-нирал",
+      "node_type": "part",
+      "description": "Снасть для спуска стакселя",
+      "properties": [
+        "спусковой",
+        "бегучий"
+      ]
+    },
+    {
+      "name": "Генуя",
+      "node_type": "part",
+      "description": "Стаксель свыше 100% площади",
+      "properties": [
+        "большой",
+        "за мачту"
+      ]
+    },
+    {
+      "name": "Дрифтер",
+      "node_type": "part",
+      "description": "Большой стаксель для слабого ветра",
+      "properties": [
+        "для лавировки",
+        "слабый ветер"
+      ]
+    },
+    {
+      "name": "Предкрылок",
+      "node_type": "concept",
+      "description": "Режим работы паруса, увеличивающий силу",
+      "properties": [
+        "аэродинамический",
+        "увеличивает силу"
+      ]
+    },
+    {
+      "name": "Подъёмная сила",
+      "node_type": "quantity",
+      "description": "Сила, создаваемая парусом",
+      "properties": [
+        "аэродинамическая",
+        "зависит от потока"
+      ]
+    },
+    {
+      "name": "Фордевинд",
+      "node_type": "concept",
+      "description": "Курс попутного ветра",
+      "properties": [
+        "попутный",
+        "курс"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Стаксель",
+      "target": "Штаг",
+      "edge_type": "connected_to",
+      "description": "Ставится передней шкаториной на штаг",
+      "weight": 1.0
+    },
+    {
+      "source": "Стаксель",
+      "target": "Мачта",
+      "edge_type": "connected_to",
+      "description": "Поднимается между мачтами или перед ней",
+      "weight": 0.8
+    },
+    {
+      "source": "Кливер",
+      "target": "Бушприт",
+      "edge_type": "connected_to",
+      "description": "Поднимается по лееру на бушприте",
+      "weight": 1.0
+    },
+    {
+      "source": "Стаксель",
+      "target": "Стаксель-штаг",
+      "edge_type": "uses",
+      "description": "Поднимается по стаксель-штагу",
+      "weight": 1.0
+    },
+    {
+      "source": "Стаксель",
+      "target": "Стаксель-фал",
+      "edge_type": "uses",
+      "description": "Поднимается с помощью фала",
+      "weight": 1.0
+    },
+    {
+      "source": "Стаксель",
+      "target": "Стаксель-нирал",
+      "edge_type": "uses",
+      "description": "Спускается с помощью нирала",
+      "weight": 1.0
+    },
+    {
+      "source": "Генуя",
+      "target": "Стаксель",
+      "edge_type": "part_of",
+      "description": "Является разновидностью стакселя",
+      "weight": 1.0
+    },
+    {
+      "source": "Дрифтер",
+      "target": "Стаксель",
+      "edge_type": "part_of",
+      "description": "Является разновидностью стакселя",
+      "weight": 1.0
+    },
+    {
+      "source": "Стаксель",
+      "target": "Предкрылок",
+      "edge_type": "related_to",
+      "description": "Работает в режиме предкрылка",
+      "weight": 0.9
+    },
+    {
+      "source": "Предкрылок",
+      "target": "Подъёмная сила",
+      "edge_type": "causes",
+      "description": "Увеличивает подъёмную силу основного паруса",
+      "weight": 1.0
+    },
+    {
+      "source": "Стаксель",
+      "target": "Фордевинд",
+      "edge_type": "used_for",
+      "description": "Ставится на курсе фордевинд",
+      "weight": 0.7
+    },
+    {
+      "source": "Кливер",
+      "target": "Стаксель",
+      "edge_type": "related_to",
+      "description": "Сходны по виду и назначению",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,401 @@
+[
+  {
+    "topic": "sailing",
+    "title": "Парусное судно",
+    "file": "sailing/parusnoe_sudno.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Парус",
+    "file": "sailing/parus.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Курс относительно ветра",
+    "file": "sailing/kurs_otnositelno_vetra.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Лавировка",
+    "file": "sailing/lavirovka.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Оверштаг",
+    "file": "sailing/overshtag.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Вымпельный ветер",
+    "file": "sailing/vympelny_veter.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Истинный ветер",
+    "file": "sailing/istinny_veter.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Яхта",
+    "file": "sailing/yahta.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Киль",
+    "file": "sailing/kil.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Шверт",
+    "file": "sailing/shvert.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Руль",
+    "file": "sailing/rul.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Стаксель",
+    "file": "sailing/staksel.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Гик",
+    "file": "sailing/gik.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Forces on sails",
+    "file": "sailing/forces_on_sails_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Point of sail",
+    "file": "sailing/point_of_sail_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Sailing faster than the wind",
+    "file": "sailing/sailing_faster_than_wind_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Apparent wind",
+    "file": "sailing/apparent_wind_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Tacking (sailing)",
+    "file": "sailing/tacking_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Sail",
+    "file": "sailing/sail_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Keel",
+    "file": "sailing/keel_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "sailing",
+    "title": "Centerboard",
+    "file": "sailing/centerboard_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Гидродинамика",
+    "file": "hydrodynamics/gidrodinamika.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Лобовое сопротивление",
+    "file": "hydrodynamics/lobovoe_soprotivlenie.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Пограничный слой",
+    "file": "hydrodynamics/pogranichny_sloy.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Закон Архимеда",
+    "file": "hydrodynamics/zakon_arhimeda.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Закон Стокса",
+    "file": "hydrodynamics/zakon_stoksa.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Число Рейнольдса",
+    "file": "hydrodynamics/chislo_reyboldsa.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Вязкость",
+    "file": "hydrodynamics/vyazkost.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Уравнение Навье — Стокса",
+    "file": "hydrodynamics/uravnenie_navie_stoksa.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Drag (physics)",
+    "file": "hydrodynamics/drag_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Drag coefficient",
+    "file": "hydrodynamics/drag_coefficient_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Potential flow",
+    "file": "hydrodynamics/potential_flow_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Boundary layer",
+    "file": "hydrodynamics/boundary_layer_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "hydrodynamics",
+    "title": "Hydrodynamics",
+    "file": "hydrodynamics/hydrodynamics_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Аэродинамика",
+    "file": "aerodynamics/aerodinamika.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Подъёмная сила",
+    "file": "aerodynamics/podyomnaya_sila.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Аэродинамический профиль",
+    "file": "aerodynamics/aerodinamicheskiy_profil.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Угол атаки",
+    "file": "aerodynamics/ugol_ataki.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Закон Бернулли",
+    "file": "aerodynamics/zakon_bernulli.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Эффект Магнуса",
+    "file": "aerodynamics/effekt_magnusa.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Lift (force)",
+    "file": "aerodynamics/lift_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Airfoil",
+    "file": "aerodynamics/airfoil_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Angle of attack",
+    "file": "aerodynamics/angle_of_attack_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Induced drag",
+    "file": "aerodynamics/induced_drag_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Kutta–Joukowski theorem",
+    "file": "aerodynamics/kutta_joukowski_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "aerodynamics",
+    "title": "Bernoulli's principle",
+    "file": "aerodynamics/bernoulli_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Сила",
+    "file": "mechanics/sila.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Евклидов вектор",
+    "file": "mechanics/vektor.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Законы Ньютона",
+    "file": "mechanics/zakony_nyutona.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Сложение векторов",
+    "file": "mechanics/slozhenie_vektorov.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Статика",
+    "file": "mechanics/statika.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Момент силы",
+    "file": "mechanics/moment_sily.md",
+    "language": "ru",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Net force",
+    "file": "mechanics/net_force_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Euclidean vector",
+    "file": "mechanics/vector_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Parallelogram of force",
+    "file": "mechanics/parallelogram_of_force_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Newton's laws of motion",
+    "file": "mechanics/newtons_laws_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  },
+  {
+    "topic": "mechanics",
+    "title": "Free body diagram",
+    "file": "mechanics/free_body_diagram_en.md",
+    "language": "en",
+    "status": "skipped (exists)"
+  }
+]

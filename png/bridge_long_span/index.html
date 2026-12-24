@@ -1,0 +1,156 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<title>Мост сверхбольшого пролёта — Страховочный пилон + Канаты + Натяжные устройства + Ванта + Вантово-балочное пролетное строение</title><style>
+body{margin:0;padding:24px;background:#07223a;color:#e9f4ff;font-family:system-ui,"DejaVu Sans",sans-serif}
+h1,h2{color:#4fc3f7} a{color:#8fd3ff}
+.panel{background:#0d3352;border:1px solid #1c4d77;border-radius:12px;padding:16px;margin-bottom:18px}
+.task{font-size:1.1rem;color:#ffd166} .muted{color:#8fb3d9;font-size:.88rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:#0b2945;border:1px solid #1c4d77;border-radius:10px;overflow:hidden}
+.card:hover{border-color:#4fc3f7} .card img{width:100%;display:block} .card-body{padding:10px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;background:#10395e}
+.badge.good{color:#72e08a;border:1px solid #72e08a} .badge.warn{color:#ffb86c;border:1px solid #ffb86c}
+.badge.muted{color:#8fb3d9;border:1px solid #1c4d77}
+</style></head><body>
+<h1>Мост сверхбольшого пролёта на несущих канатах</h1>
+<div class="panel">
+  <div class="task">Задача: Разработать конструкцию моста сверхбольшого пролёта: два береговых пилона поддерживают два толстых несущих каната, концы канатов закреплены в натяжителях на берегах, а к несущим канатам с регулярным шагом прикреплены ванты-подвески, поддерживающие полотно пролёта</div>
+  <p>Лучшая гипотеза: <b>Страховочный пилон + Канаты + Натяжные устройства + Ванта + Вантово-балочное пролетное строение</b> ·
+     оценка <b>0.8066</b> ·
+     семантика 0.607 ·
+     порог 0.75 ·
+     проверено 24, прошли порог 1.</p>
+  <p class="muted">Механизм: Нагрузка полотна → ванты-подвески → несущий канат (растяжение) → пилон (сжатие) → береговой анкер и фундамент. Провис каната задаёт горизонтальную распорную силу, которую принимает анкер.</p>
+  <p class="muted">Граф: /media/af/Samsung128/PythonProjects/agi_evolution_ds/Docs/bridges/_extracted/bridges_graph.json · узлов 120 ·
+     рёбер 204</p>
+</div>
+<div class="panel"><h2>Этапы</h2><div class="grid">
+  <a class="card" href="step_00_understanding.png" target="_blank"><img src="step_00_understanding.png" alt="Понимание"><div class="card-body"><b>Этап 1</b> · понимание задачи</div></a>
+  <a class="card" href="step_00b_role_search.png" target="_blank"><img src="step_00b_role_search.png" alt="Поиск аналогов"><div class="card-body"><b>Этап 2</b> · поиск узлов-аналогов</div></a>
+</div></div>
+<div class="panel"><h2>Лучшая гипотеза</h2>
+  <a href="final_solution.png" target="_blank"><img src="final_solution.png" style="max-width:100%;border-radius:8px;border:1px solid #1c4d77"></a>
+  <p class="muted">Работоспособное решение: висячий мост сверхбольшого пролёта. Полотно держат ванты-подвески, подвески — два несущих каната, канаты через пилоны замкнуты на береговые натяжители.</p></div>
+<div class="panel"><h2>Анимация</h2>
+  <a href="bridge_process.gif" target="_blank"><img src="bridge_process.gif" style="max-width:100%"></a></div>
+<div class="panel"><h2>Все варианты</h2><div class="grid">
+            <a class="card" href="step_01_bridge-303b8cee1983b47a.png" target="_blank">
+              <img src="step_01_bridge-303b8cee1983b47a.png" alt="Вариант 1" loading="lazy">
+              <div class="card-body">
+                <div><b>#01</b>
+                  <span class="badge good">0.8066</span>
+                  <span class="badge muted">сем. 0.607</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Канаты + Натяжные устройства + Ванта + Вантово-балочное пролетное строение</div>
+                <div class="muted" style="margin-top:5px;">Работоспособное решение: висячий мост сверхбольшого пролёта. Полотно держат ванты-подвески, подвески — два несущих каната, канаты через пилоны замкнуты на береговые натяжители.</div>
+              </div>
+            </a>
+            <a class="card" href="step_02_bridge-74bc16e29419dcf5.png" target="_blank">
+              <img src="step_02_bridge-74bc16e29419dcf5.png" alt="Вариант 2" loading="lazy">
+              <div class="card-body">
+                <div><b>#02</b>
+                  <span class="badge warn">0.7035</span>
+                  <span class="badge muted">сем. 0.577</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Преднапряженные тросы + Натяжные устройства + Ванта</div>
+                <div class="muted" style="margin-top:5px;">Слабое решение: не хватает критических ролей — висячий пролёт не собрать.</div>
+              </div>
+            </a>
+            <a class="card" href="step_03_bridge-2fdd9eea6aba0b65.png" target="_blank">
+              <img src="step_03_bridge-2fdd9eea6aba0b65.png" alt="Вариант 3" loading="lazy">
+              <div class="card-body">
+                <div><b>#03</b>
+                  <span class="badge warn">0.5954</span>
+                  <span class="badge muted">сем. 0.593</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Канаты + Натяжные устройства + Вантово-балочное пролетное строение</div>
+                <div class="muted" style="margin-top:5px;">Частичное решение: несущие канаты натянуты между пилонами и анкерами, но нет подвесок — полотно не на чем держать.</div>
+              </div>
+            </a>
+            <a class="card" href="step_04_bridge-d43f7d7cdab815b6.png" target="_blank">
+              <img src="step_04_bridge-d43f7d7cdab815b6.png" alt="Вариант 4" loading="lazy">
+              <div class="card-body">
+                <div><b>#04</b>
+                  <span class="badge warn">0.5234</span>
+                  <span class="badge muted">сем. 0.620</span></div>
+                <div style="margin-top:5px;font-weight:600;">Канаты + Натяжные устройства + Ванта + Вантово-балочное пролетное строение</div>
+                <div class="muted" style="margin-top:5px;">Слабое решение: не хватает критических ролей — висячий пролёт не собрать.</div>
+              </div>
+            </a>
+            <a class="card" href="step_05_bridge-199f36a141877613.png" target="_blank">
+              <img src="step_05_bridge-199f36a141877613.png" alt="Вариант 5" loading="lazy">
+              <div class="card-body">
+                <div><b>#05</b>
+                  <span class="badge warn">0.5033</span>
+                  <span class="badge muted">сем. 0.575</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Натяжные устройства + Ванта + Пролётное строение</div>
+                <div class="muted" style="margin-top:5px;">Нет решения: есть пилоны, но нет несущего каната — пролёт не перекрыт.</div>
+              </div>
+            </a>
+            <a class="card" href="step_06_bridge-da2af47c28119d8e.png" target="_blank">
+              <img src="step_06_bridge-da2af47c28119d8e.png" alt="Вариант 6" loading="lazy">
+              <div class="card-body">
+                <div><b>#06</b>
+                  <span class="badge warn">0.4916</span>
+                  <span class="badge muted">сем. 0.560</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Преднапряженные тросы + Натяжные устройства</div>
+                <div class="muted" style="margin-top:5px;">Частичное решение: несущие канаты натянуты между пилонами и анкерами, но нет подвесок — полотно не на чем держать.</div>
+              </div>
+            </a>
+            <a class="card" href="step_07_bridge-854ac0f278736fc8.png" target="_blank">
+              <img src="step_07_bridge-854ac0f278736fc8.png" alt="Вариант 7" loading="lazy">
+              <div class="card-body">
+                <div><b>#07</b>
+                  <span class="badge warn">0.4764</span>
+                  <span class="badge muted">сем. 0.595</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Канаты + Ванта + Вантово-балочное пролетное строение</div>
+                <div class="muted" style="margin-top:5px;">Неустойчиво: канат поднят на пилоны и держит подвески, но концы не закреплены в натяжителях — несущий канат не натянут.</div>
+              </div>
+            </a>
+            <a class="card" href="step_08_bridge-ab8d5fe7c5cefd74.png" target="_blank">
+              <img src="step_08_bridge-ab8d5fe7c5cefd74.png" alt="Вариант 8" loading="lazy">
+              <div class="card-body">
+                <div><b>#08</b>
+                  <span class="badge warn">0.4476</span>
+                  <span class="badge muted">сем. 0.608</span></div>
+                <div style="margin-top:5px;font-weight:600;">Канаты + Натяжные устройства + Вантово-балочное пролетное строение</div>
+                <div class="muted" style="margin-top:5px;">Слабое решение: не хватает критических ролей — висячий пролёт не собрать.</div>
+              </div>
+            </a>
+            <a class="card" href="step_09_bridge-96e9f55f057ac4c3.png" target="_blank">
+              <img src="step_09_bridge-96e9f55f057ac4c3.png" alt="Вариант 9" loading="lazy">
+              <div class="card-body">
+                <div><b>#09</b>
+                  <span class="badge warn">0.4391</span>
+                  <span class="badge muted">сем. 0.587</span></div>
+                <div style="margin-top:5px;font-weight:600;">Натяжные устройства + Ванта + Вантово-балочное пролетное строение</div>
+                <div class="muted" style="margin-top:5px;">Слабое решение: не хватает критических ролей — висячий пролёт не собрать.</div>
+              </div>
+            </a>
+            <a class="card" href="step_10_bridge-e1137fe01574ae2e.png" target="_blank">
+              <img src="step_10_bridge-e1137fe01574ae2e.png" alt="Вариант 10" loading="lazy">
+              <div class="card-body">
+                <div><b>#10</b>
+                  <span class="badge warn">0.4385</span>
+                  <span class="badge muted">сем. 0.558</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Натяжные устройства + Пролётное строение</div>
+                <div class="muted" style="margin-top:5px;">Нет решения: есть пилоны, но нет несущего каната — пролёт не перекрыт.</div>
+              </div>
+            </a>
+            <a class="card" href="step_11_bridge-940dce199c97adc3.png" target="_blank">
+              <img src="step_11_bridge-940dce199c97adc3.png" alt="Вариант 11" loading="lazy">
+              <div class="card-body">
+                <div><b>#11</b>
+                  <span class="badge warn">0.4192</span>
+                  <span class="badge muted">сем. 0.585</span></div>
+                <div style="margin-top:5px;font-weight:600;">Преднапряженные тросы + Натяжные устройства + Ванта</div>
+                <div class="muted" style="margin-top:5px;">Слабое решение: не хватает критических ролей — висячий пролёт не собрать.</div>
+              </div>
+            </a>
+            <a class="card" href="step_12_bridge-9ff1a0d342cb39c7.png" target="_blank">
+              <img src="step_12_bridge-9ff1a0d342cb39c7.png" alt="Вариант 12" loading="lazy">
+              <div class="card-body">
+                <div><b>#12</b>
+                  <span class="badge warn">0.4038</span>
+                  <span class="badge muted">сем. 0.555</span></div>
+                <div style="margin-top:5px;font-weight:600;">Страховочный пилон + Натяжные устройства + Ванта</div>
+                <div class="muted" style="margin-top:5px;">Нет решения: есть пилоны, но нет несущего каната — пролёт не перекрыт.</div>
+              </div>
+            </a></div></div>
+</body></html>

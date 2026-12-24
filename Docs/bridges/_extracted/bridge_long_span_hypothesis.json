@@ -1,0 +1,1144 @@
+{
+  "graph": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/Docs/bridges/_extracted/bridges_graph.json",
+  "task": "Разработать конструкцию моста сверхбольшого пролёта: два береговых пилона поддерживают два толстых несущих каната, концы канатов закреплены в натяжителях на берегах, а к несущим канатам с регулярным шагом прикреплены ванты-подвески, поддерживающие полотно пролёта",
+  "understanding": {
+    "task": "Разработать конструкцию моста сверхбольшого пролёта: два береговых пилона поддерживают два толстых несущих каната, концы канатов закреплены в натяжителях на берегах, а к несущим канатам с регулярным шагом прикреплены ванты-подвески, поддерживающие полотно пролёта",
+    "clarified_task": "Разработать конструкцию моста сверхбольшого пролёта: два береговых пилона поддерживают два толстых несущих каната, концы канатов закреплены в натяжителях на берегах, а к несущим канатам с регулярным шагом прикреплены ванты-подвески, поддерживающие полотно пролёта",
+    "entities": [
+      {
+        "name": "Опорные части",
+        "node_id": "node-dc854ad437c713ff",
+        "node_type": "part",
+        "similarity": 0.2865637772766298,
+        "properties": [
+          "на насадках"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "Тяговые лебедки",
+        "node_id": "node-7acc8333502cfe10",
+        "node_type": "device",
+        "similarity": 0.2686443368872333,
+        "properties": [
+          "внутренние",
+          "тяговые"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "Вертикальные стойки",
+        "node_id": "node-d935259a166ddbda",
+        "node_type": "element",
+        "similarity": 0.2570338842812516,
+        "properties": [
+          "вертикальные",
+          "пустотелые",
+          "внутренние"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "Нижний пояс арки",
+        "node_id": "node-80340e5ba50f9526",
+        "node_type": "part",
+        "similarity": 0.23443641678038143,
+        "properties": [
+          "несущий",
+          "соединен с подкосами"
+        ],
+        "source": "semantic"
+      },
+      {
+        "name": "Горизонтальное давление грунта",
+        "node_id": "node-445439aa34582287",
+        "node_type": "force",
+        "similarity": 0.22884558673855898,
+        "properties": [
+          "разгружает пролёт",
+          "вызывает моменты",
+          "внешняя сжимающая сила",
+          "передача на плиты"
+        ],
+        "source": "semantic"
+      }
+    ],
+    "entity_names": [
+      "Опорные части",
+      "Тяговые лебедки",
+      "Вертикальные стойки",
+      "Нижний пояс арки",
+      "Горизонтальное давление грунта"
+    ],
+    "relations": [
+      {
+        "source": "Вертикальные стойки",
+        "target": "Тяговые лебедки",
+        "edge_type": "has_part",
+        "weight": 0.8,
+        "description": "Лебедки внутри стоек",
+        "similarity": 0.018168523569712925,
+        "edge_id": "edge-bb12bb3ebf894f14"
+      }
+    ],
+    "relation_types": [
+      "has_part"
+    ],
+    "corrections": [],
+    "questions": [],
+    "needs_user_input": false,
+    "metadata": {
+      "semantic_entity_ids": [
+        "node-dc854ad437c713ff",
+        "node-7acc8333502cfe10",
+        "node-d935259a166ddbda",
+        "node-80340e5ba50f9526",
+        "node-445439aa34582287",
+        "node-7479be28c3308e41",
+        "node-b80a25c2d9ff6696",
+        "node-99275355788725c1",
+        "node-8b1d4064e70c1730",
+        "node-4125cc173956b6f0",
+        "node-a46250cfcf0f882a",
+        "node-32a0916e0d53e4d2",
+        "node-33f50aa860837672",
+        "node-f3b055d8f3ada91a",
+        "node-3a750166f963386f"
+      ],
+      "keyword_matches": [
+        {
+          "node_id": "node-a6228f54cff22008",
+          "name": "Опорная часть моста",
+          "overlap": 0.08
+        },
+        {
+          "node_id": "node-1572d9ba88ccbf62",
+          "name": "Береговые опоры",
+          "overlap": 0.08
+        },
+        {
+          "node_id": "node-445439aa34582287",
+          "name": "Горизонтальное давление грунта",
+          "overlap": 0.04
+        },
+        {
+          "node_id": "node-3f27805517676e7b",
+          "name": "Предварительное напряжение",
+          "overlap": 0.04
+        },
+        {
+          "node_id": "node-6fef635ad1a254d2",
+          "name": "Арочное пролетное строение",
+          "overlap": 0.04
+        },
+        {
+          "node_id": "node-65bd0038b115f8fa",
+          "name": "Горизонтальная нагрузка",
+          "overlap": 0.04
+        },
+        {
+          "node_id": "node-8b1d4064e70c1730",
+          "name": "Вертикальная нагрузка",
+          "overlap": 0.04
+        },
+        {
+          "node_id": "node-cb3fe1bd83e3e289",
+          "name": "Судоходная часть реки",
+          "overlap": 0.04
+        }
+      ],
+      "keyword_search_disabled": false,
+      "entity_count": 5,
+      "relation_count": 1,
+      "entity_min_similarity": 0.12,
+      "edge_min_similarity": 0.05,
+      "search_method": "semantic+keyword"
+    }
+  },
+  "roles_best": {
+    "pylon": {
+      "role": "pylon",
+      "name": "Страховочный пилон",
+      "node_id": "node-060f5d9bce0be5f9",
+      "node_type": "pylon",
+      "similarity": 0.667014,
+      "source": "graph_search",
+      "description": "Временная конструкция для монтажа и вантов"
+    },
+    "main_cable": {
+      "role": "main_cable",
+      "name": "Канаты",
+      "node_id": "node-00ab09425aa07f29",
+      "node_type": "cable",
+      "similarity": 0.685146,
+      "source": "graph_search",
+      "description": "Элементы привода разводки"
+    },
+    "anchorage": {
+      "role": "anchorage",
+      "name": "Натяжные устройства",
+      "node_id": "node-f625c5b8550b30eb",
+      "node_type": "device",
+      "similarity": 0.708636,
+      "source": "graph_search",
+      "description": "Гидравлические устройства для натяжения тросов"
+    },
+    "hanger": {
+      "role": "hanger",
+      "name": "Ванта",
+      "node_id": "node-b9c9ded05a19ca0a",
+      "node_type": "element",
+      "similarity": 0.71809,
+      "source": "graph_search",
+      "description": "Подвеска в виде вант, закрепленная на арках и балке"
+    },
+    "deck": {
+      "role": "deck",
+      "name": "Вантово-балочное пролетное строение",
+      "node_id": "node-f3b055d8f3ada91a",
+      "node_type": "span",
+      "similarity": 0.587821,
+      "source": "graph_search",
+      "description": "Конструкция над судоходной частью реки"
+    },
+    "stiffening_girder": {
+      "role": "stiffening_girder",
+      "name": "Затяжка",
+      "node_id": "node-8c081e8acd253557",
+      "node_type": "element",
+      "similarity": 0.71812,
+      "source": "graph_search",
+      "description": "Балка жесткости с проезжей частью моста"
+    },
+    "foundation": {
+      "role": "foundation",
+      "name": "Береговые опоры",
+      "node_id": "node-1572d9ba88ccbf62",
+      "node_type": "support",
+      "similarity": 0.587209,
+      "source": "graph_search",
+      "description": "Опоры моста на берегах каньона"
+    },
+    "material": {
+      "role": "material",
+      "name": "Сверхпрочная сталь",
+      "node_id": "node-f12bbb1f3dd00a91",
+      "node_type": "material",
+      "similarity": 0.623581,
+      "source": "graph_search",
+      "description": "Материал тросов с низкой ползучестью"
+    }
+  },
+  "candidate_count": 24,
+  "best": {
+    "id": "bridge-303b8cee1983b47a",
+    "index": 1,
+    "label": "Страховочный пилон + Канаты + Натяжные устройства + Ванта + Вантово-балочное пролетное строение",
+    "roles": {
+      "pylon": {
+        "role": "pylon",
+        "name": "Страховочный пилон",
+        "node_id": "node-060f5d9bce0be5f9",
+        "node_type": "pylon",
+        "similarity": 0.667014,
+        "source": "graph_search",
+        "description": "Временная конструкция для монтажа и вантов"
+      },
+      "main_cable": {
+        "role": "main_cable",
+        "name": "Канаты",
+        "node_id": "node-00ab09425aa07f29",
+        "node_type": "cable",
+        "similarity": 0.685146,
+        "source": "graph_search",
+        "description": "Элементы привода разводки"
+      },
+      "anchorage": {
+        "role": "anchorage",
+        "name": "Натяжные устройства",
+        "node_id": "node-f625c5b8550b30eb",
+        "node_type": "device",
+        "similarity": 0.708636,
+        "source": "graph_search",
+        "description": "Гидравлические устройства для натяжения тросов"
+      },
+      "hanger": {
+        "role": "hanger",
+        "name": "Ванта",
+        "node_id": "node-b9c9ded05a19ca0a",
+        "node_type": "element",
+        "similarity": 0.71809,
+        "source": "graph_search",
+        "description": "Подвеска в виде вант, закрепленная на арках и балке"
+      },
+      "deck": {
+        "role": "deck",
+        "name": "Вантово-балочное пролетное строение",
+        "node_id": "node-f3b055d8f3ada91a",
+        "node_type": "span",
+        "similarity": 0.587821,
+        "source": "graph_search",
+        "description": "Конструкция над судоходной частью реки"
+      },
+      "stiffening_girder": {
+        "role": "stiffening_girder",
+        "name": "Затяжка",
+        "node_id": "node-8c081e8acd253557",
+        "node_type": "element",
+        "similarity": 0.71812,
+        "source": "graph_search",
+        "description": "Балка жесткости с проезжей частью моста"
+      },
+      "foundation": {
+        "role": "foundation",
+        "name": "Береговые опоры",
+        "node_id": "node-1572d9ba88ccbf62",
+        "node_type": "support",
+        "similarity": 0.587209,
+        "source": "graph_search",
+        "description": "Опоры моста на берегах каньона"
+      },
+      "material": {
+        "role": "material",
+        "name": "Сверхпрочная сталь",
+        "node_id": "node-f12bbb1f3dd00a91",
+        "node_type": "material",
+        "similarity": 0.623581,
+        "source": "graph_search",
+        "description": "Материал тросов с низкой ползучестью"
+      }
+    },
+    "node_ids": [
+      "node-060f5d9bce0be5f9",
+      "node-00ab09425aa07f29",
+      "node-f625c5b8550b30eb",
+      "node-b9c9ded05a19ca0a",
+      "node-f3b055d8f3ada91a",
+      "node-8c081e8acd253557",
+      "node-1572d9ba88ccbf62",
+      "node-f12bbb1f3dd00a91"
+    ],
+    "node_names": [
+      "Страховочный пилон",
+      "Канаты",
+      "Натяжные устройства",
+      "Ванта",
+      "Вантово-балочное пролетное строение",
+      "Затяжка",
+      "Береговые опоры",
+      "Сверхпрочная сталь"
+    ],
+    "links": [
+      {
+        "source": "Канаты",
+        "target": "Вантово-балочное пролетное строение",
+        "relation": "transmits",
+        "weight": 0.9,
+        "description": "Канаты поворачивают часть пролета",
+        "kind": "graph"
+      },
+      {
+        "source": "Ванта",
+        "target": "Канаты",
+        "relation": "подвешена к",
+        "kind": "mechanism"
+      },
+      {
+        "source": "Ванта",
+        "target": "Вантово-балочное пролетное строение",
+        "relation": "поддерживает",
+        "kind": "mechanism"
+      },
+      {
+        "source": "Канаты",
+        "target": "Страховочный пилон",
+        "relation": "опирается на",
+        "kind": "mechanism"
+      },
+      {
+        "source": "Канаты",
+        "target": "Натяжные устройства",
+        "relation": "закреплён в",
+        "kind": "mechanism"
+      },
+      {
+        "source": "Натяжные устройства",
+        "target": "Береговые опоры",
+        "relation": "передаёт усилие в",
+        "kind": "mechanism"
+      },
+      {
+        "source": "Страховочный пилон",
+        "target": "Береговые опоры",
+        "relation": "опирается на",
+        "kind": "mechanism"
+      },
+      {
+        "source": "Вантово-балочное пролетное строение",
+        "target": "Затяжка",
+        "relation": "усилено",
+        "kind": "mechanism"
+      },
+      {
+        "source": "Сверхпрочная сталь",
+        "target": "Канаты",
+        "relation": "материал",
+        "kind": "mechanism"
+      }
+    ],
+    "semantic_cosine": 0.214308,
+    "semantic_relevance": 0.607154,
+    "components": {
+      "semantic": 0.607154,
+      "span": 0.97,
+      "role_fit": 0.673341,
+      "anchor": 1.0,
+      "deck": 1.0,
+      "materials": 1.0
+    },
+    "weighted": {
+      "semantic": 0.133574,
+      "span": 0.291,
+      "role_fit": 0.202002,
+      "anchor": 0.06,
+      "deck": 0.06,
+      "materials": 0.06
+    },
+    "score": 0.806576,
+    "threshold": 0.75,
+    "satisfactory": true,
+    "verdict": "Работоспособное решение: висячий мост сверхбольшого пролёта. Полотно держат ванты-подвески, подвески — два несущих каната, канаты через пилоны замкнуты на береговые натяжители.",
+    "mechanism": "Нагрузка полотна → ванты-подвески → несущий канат (растяжение) → пилон (сжатие) → береговой анкер и фундамент. Провис каната задаёт горизонтальную распорную силу, которую принимает анкер.",
+    "missing_roles": [],
+    "suspension": {
+      "span": 1.0,
+      "sag_ratio": 0.125,
+      "sag": 0.125,
+      "horizontal_tension": 1.0,
+      "cable_tension_per_span": 1.118,
+      "cable_length_ratio": 1.0417,
+      "tower_height_ratio": 0.125,
+      "hangers_for_spacing": 50.0,
+      "utilization": null
+    }
+  },
+  "top": [
+    {
+      "id": "bridge-303b8cee1983b47a",
+      "index": 1,
+      "label": "Страховочный пилон + Канаты + Натяжные устройства + Ванта + Вантово-балочное пролетное строение",
+      "roles": {
+        "pylon": {
+          "role": "pylon",
+          "name": "Страховочный пилон",
+          "node_id": "node-060f5d9bce0be5f9",
+          "node_type": "pylon",
+          "similarity": 0.667014,
+          "source": "graph_search",
+          "description": "Временная конструкция для монтажа и вантов"
+        },
+        "main_cable": {
+          "role": "main_cable",
+          "name": "Канаты",
+          "node_id": "node-00ab09425aa07f29",
+          "node_type": "cable",
+          "similarity": 0.685146,
+          "source": "graph_search",
+          "description": "Элементы привода разводки"
+        },
+        "anchorage": {
+          "role": "anchorage",
+          "name": "Натяжные устройства",
+          "node_id": "node-f625c5b8550b30eb",
+          "node_type": "device",
+          "similarity": 0.708636,
+          "source": "graph_search",
+          "description": "Гидравлические устройства для натяжения тросов"
+        },
+        "hanger": {
+          "role": "hanger",
+          "name": "Ванта",
+          "node_id": "node-b9c9ded05a19ca0a",
+          "node_type": "element",
+          "similarity": 0.71809,
+          "source": "graph_search",
+          "description": "Подвеска в виде вант, закрепленная на арках и балке"
+        },
+        "deck": {
+          "role": "deck",
+          "name": "Вантово-балочное пролетное строение",
+          "node_id": "node-f3b055d8f3ada91a",
+          "node_type": "span",
+          "similarity": 0.587821,
+          "source": "graph_search",
+          "description": "Конструкция над судоходной частью реки"
+        },
+        "stiffening_girder": {
+          "role": "stiffening_girder",
+          "name": "Затяжка",
+          "node_id": "node-8c081e8acd253557",
+          "node_type": "element",
+          "similarity": 0.71812,
+          "source": "graph_search",
+          "description": "Балка жесткости с проезжей частью моста"
+        },
+        "foundation": {
+          "role": "foundation",
+          "name": "Береговые опоры",
+          "node_id": "node-1572d9ba88ccbf62",
+          "node_type": "support",
+          "similarity": 0.587209,
+          "source": "graph_search",
+          "description": "Опоры моста на берегах каньона"
+        },
+        "material": {
+          "role": "material",
+          "name": "Сверхпрочная сталь",
+          "node_id": "node-f12bbb1f3dd00a91",
+          "node_type": "material",
+          "similarity": 0.623581,
+          "source": "graph_search",
+          "description": "Материал тросов с низкой ползучестью"
+        }
+      },
+      "node_ids": [
+        "node-060f5d9bce0be5f9",
+        "node-00ab09425aa07f29",
+        "node-f625c5b8550b30eb",
+        "node-b9c9ded05a19ca0a",
+        "node-f3b055d8f3ada91a",
+        "node-8c081e8acd253557",
+        "node-1572d9ba88ccbf62",
+        "node-f12bbb1f3dd00a91"
+      ],
+      "node_names": [
+        "Страховочный пилон",
+        "Канаты",
+        "Натяжные устройства",
+        "Ванта",
+        "Вантово-балочное пролетное строение",
+        "Затяжка",
+        "Береговые опоры",
+        "Сверхпрочная сталь"
+      ],
+      "links": [
+        {
+          "source": "Канаты",
+          "target": "Вантово-балочное пролетное строение",
+          "relation": "transmits",
+          "weight": 0.9,
+          "description": "Канаты поворачивают часть пролета",
+          "kind": "graph"
+        },
+        {
+          "source": "Ванта",
+          "target": "Канаты",
+          "relation": "подвешена к",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Ванта",
+          "target": "Вантово-балочное пролетное строение",
+          "relation": "поддерживает",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Канаты",
+          "target": "Страховочный пилон",
+          "relation": "опирается на",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Канаты",
+          "target": "Натяжные устройства",
+          "relation": "закреплён в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Натяжные устройства",
+          "target": "Береговые опоры",
+          "relation": "передаёт усилие в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Страховочный пилон",
+          "target": "Береговые опоры",
+          "relation": "опирается на",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Вантово-балочное пролетное строение",
+          "target": "Затяжка",
+          "relation": "усилено",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Сверхпрочная сталь",
+          "target": "Канаты",
+          "relation": "материал",
+          "kind": "mechanism"
+        }
+      ],
+      "semantic_cosine": 0.214308,
+      "semantic_relevance": 0.607154,
+      "components": {
+        "semantic": 0.607154,
+        "span": 0.97,
+        "role_fit": 0.673341,
+        "anchor": 1.0,
+        "deck": 1.0,
+        "materials": 1.0
+      },
+      "weighted": {
+        "semantic": 0.133574,
+        "span": 0.291,
+        "role_fit": 0.202002,
+        "anchor": 0.06,
+        "deck": 0.06,
+        "materials": 0.06
+      },
+      "score": 0.806576,
+      "threshold": 0.75,
+      "satisfactory": true,
+      "verdict": "Работоспособное решение: висячий мост сверхбольшого пролёта. Полотно держат ванты-подвески, подвески — два несущих каната, канаты через пилоны замкнуты на береговые натяжители.",
+      "mechanism": "Нагрузка полотна → ванты-подвески → несущий канат (растяжение) → пилон (сжатие) → береговой анкер и фундамент. Провис каната задаёт горизонтальную распорную силу, которую принимает анкер.",
+      "missing_roles": [],
+      "suspension": {
+        "span": 1.0,
+        "sag_ratio": 0.125,
+        "sag": 0.125,
+        "horizontal_tension": 1.0,
+        "cable_tension_per_span": 1.118,
+        "cable_length_ratio": 1.0417,
+        "tower_height_ratio": 0.125,
+        "hangers_for_spacing": 50.0,
+        "utilization": null
+      }
+    },
+    {
+      "id": "bridge-74bc16e29419dcf5",
+      "index": 2,
+      "label": "Страховочный пилон + Преднапряженные тросы + Натяжные устройства + Ванта",
+      "roles": {
+        "pylon": {
+          "role": "pylon",
+          "name": "Страховочный пилон",
+          "node_id": "node-060f5d9bce0be5f9",
+          "node_type": "pylon",
+          "similarity": 0.667014,
+          "source": "graph_search",
+          "description": "Временная конструкция для монтажа и вантов"
+        },
+        "main_cable": {
+          "role": "main_cable",
+          "name": "Преднапряженные тросы",
+          "node_id": "node-f78c97f25166a914",
+          "node_type": "cable",
+          "similarity": 0.664702,
+          "source": "graph_search",
+          "description": "Стальные тросы внутри бетона"
+        },
+        "anchorage": {
+          "role": "anchorage",
+          "name": "Натяжные устройства",
+          "node_id": "node-f625c5b8550b30eb",
+          "node_type": "device",
+          "similarity": 0.708636,
+          "source": "graph_search",
+          "description": "Гидравлические устройства для натяжения тросов"
+        },
+        "hanger": {
+          "role": "hanger",
+          "name": "Ванта",
+          "node_id": "node-b9c9ded05a19ca0a",
+          "node_type": "element",
+          "similarity": 0.71809,
+          "source": "graph_search",
+          "description": "Подвеска в виде вант, закрепленная на арках и балке"
+        },
+        "deck": null,
+        "stiffening_girder": {
+          "role": "stiffening_girder",
+          "name": "Затяжка",
+          "node_id": "node-8c081e8acd253557",
+          "node_type": "element",
+          "similarity": 0.71812,
+          "source": "graph_search",
+          "description": "Балка жесткости с проезжей частью моста"
+        },
+        "foundation": {
+          "role": "foundation",
+          "name": "Береговые опоры",
+          "node_id": "node-1572d9ba88ccbf62",
+          "node_type": "support",
+          "similarity": 0.587209,
+          "source": "graph_search",
+          "description": "Опоры моста на берегах каньона"
+        },
+        "material": {
+          "role": "material",
+          "name": "Сверхпрочная сталь",
+          "node_id": "node-f12bbb1f3dd00a91",
+          "node_type": "material",
+          "similarity": 0.623581,
+          "source": "graph_search",
+          "description": "Материал тросов с низкой ползучестью"
+        }
+      },
+      "node_ids": [
+        "node-060f5d9bce0be5f9",
+        "node-f78c97f25166a914",
+        "node-f625c5b8550b30eb",
+        "node-b9c9ded05a19ca0a",
+        "node-8c081e8acd253557",
+        "node-1572d9ba88ccbf62",
+        "node-f12bbb1f3dd00a91"
+      ],
+      "node_names": [
+        "Страховочный пилон",
+        "Преднапряженные тросы",
+        "Натяжные устройства",
+        "Ванта",
+        "Затяжка",
+        "Береговые опоры",
+        "Сверхпрочная сталь"
+      ],
+      "links": [
+        {
+          "source": "Натяжные устройства",
+          "target": "Преднапряженные тросы",
+          "relation": "used_for",
+          "weight": 0.9,
+          "description": "Устройства натягивают тросы",
+          "kind": "graph"
+        },
+        {
+          "source": "Преднапряженные тросы",
+          "target": "Сверхпрочная сталь",
+          "relation": "uses",
+          "weight": 1.0,
+          "description": "Тросы сделаны из стали",
+          "kind": "graph"
+        },
+        {
+          "source": "Ванта",
+          "target": "Преднапряженные тросы",
+          "relation": "подвешена к",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Преднапряженные тросы",
+          "target": "Страховочный пилон",
+          "relation": "опирается на",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Преднапряженные тросы",
+          "target": "Натяжные устройства",
+          "relation": "закреплён в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Натяжные устройства",
+          "target": "Береговые опоры",
+          "relation": "передаёт усилие в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Страховочный пилон",
+          "target": "Береговые опоры",
+          "relation": "опирается на",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Сверхпрочная сталь",
+          "target": "Преднапряженные тросы",
+          "relation": "материал",
+          "kind": "mechanism"
+        }
+      ],
+      "semantic_cosine": 0.154229,
+      "semantic_relevance": 0.577114,
+      "components": {
+        "semantic": 0.577114,
+        "span": 0.97,
+        "role_fit": 0.551688,
+        "anchor": 1.0,
+        "deck": 0.0,
+        "materials": 1.0
+      },
+      "weighted": {
+        "semantic": 0.126965,
+        "span": 0.291,
+        "role_fit": 0.165507,
+        "anchor": 0.06,
+        "deck": 0.0,
+        "materials": 0.06
+      },
+      "score": 0.703472,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабое решение: не хватает критических ролей — висячий пролёт не собрать.",
+      "mechanism": "Для сверхбольшого пролёта нужны одновременно пилоны, несущие канаты, береговые натяжители и ванты-подвески.",
+      "missing_roles": [
+        "deck"
+      ],
+      "suspension": {
+        "span": 1.0,
+        "sag_ratio": 0.125,
+        "sag": 0.125,
+        "horizontal_tension": 1.0,
+        "cable_tension_per_span": 1.118,
+        "cable_length_ratio": 1.0417,
+        "tower_height_ratio": 0.125,
+        "hangers_for_spacing": 50.0,
+        "utilization": null
+      }
+    },
+    {
+      "id": "bridge-2fdd9eea6aba0b65",
+      "index": 3,
+      "label": "Страховочный пилон + Канаты + Натяжные устройства + Вантово-балочное пролетное строение",
+      "roles": {
+        "pylon": {
+          "role": "pylon",
+          "name": "Страховочный пилон",
+          "node_id": "node-060f5d9bce0be5f9",
+          "node_type": "pylon",
+          "similarity": 0.667014,
+          "source": "graph_search",
+          "description": "Временная конструкция для монтажа и вантов"
+        },
+        "main_cable": {
+          "role": "main_cable",
+          "name": "Канаты",
+          "node_id": "node-00ab09425aa07f29",
+          "node_type": "cable",
+          "similarity": 0.685146,
+          "source": "graph_search",
+          "description": "Элементы привода разводки"
+        },
+        "anchorage": {
+          "role": "anchorage",
+          "name": "Натяжные устройства",
+          "node_id": "node-f625c5b8550b30eb",
+          "node_type": "device",
+          "similarity": 0.708636,
+          "source": "graph_search",
+          "description": "Гидравлические устройства для натяжения тросов"
+        },
+        "hanger": null,
+        "deck": {
+          "role": "deck",
+          "name": "Вантово-балочное пролетное строение",
+          "node_id": "node-f3b055d8f3ada91a",
+          "node_type": "span",
+          "similarity": 0.587821,
+          "source": "graph_search",
+          "description": "Конструкция над судоходной частью реки"
+        },
+        "stiffening_girder": {
+          "role": "stiffening_girder",
+          "name": "Затяжка",
+          "node_id": "node-8c081e8acd253557",
+          "node_type": "element",
+          "similarity": 0.71812,
+          "source": "graph_search",
+          "description": "Балка жесткости с проезжей частью моста"
+        },
+        "foundation": {
+          "role": "foundation",
+          "name": "Береговые опоры",
+          "node_id": "node-1572d9ba88ccbf62",
+          "node_type": "support",
+          "similarity": 0.587209,
+          "source": "graph_search",
+          "description": "Опоры моста на берегах каньона"
+        },
+        "material": {
+          "role": "material",
+          "name": "Сверхпрочная сталь",
+          "node_id": "node-f12bbb1f3dd00a91",
+          "node_type": "material",
+          "similarity": 0.623581,
+          "source": "graph_search",
+          "description": "Материал тросов с низкой ползучестью"
+        }
+      },
+      "node_ids": [
+        "node-060f5d9bce0be5f9",
+        "node-00ab09425aa07f29",
+        "node-f625c5b8550b30eb",
+        "node-f3b055d8f3ada91a",
+        "node-8c081e8acd253557",
+        "node-1572d9ba88ccbf62",
+        "node-f12bbb1f3dd00a91"
+      ],
+      "node_names": [
+        "Страховочный пилон",
+        "Канаты",
+        "Натяжные устройства",
+        "Вантово-балочное пролетное строение",
+        "Затяжка",
+        "Береговые опоры",
+        "Сверхпрочная сталь"
+      ],
+      "links": [
+        {
+          "source": "Канаты",
+          "target": "Вантово-балочное пролетное строение",
+          "relation": "transmits",
+          "weight": 0.9,
+          "description": "Канаты поворачивают часть пролета",
+          "kind": "graph"
+        },
+        {
+          "source": "Канаты",
+          "target": "Страховочный пилон",
+          "relation": "опирается на",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Канаты",
+          "target": "Натяжные устройства",
+          "relation": "закреплён в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Натяжные устройства",
+          "target": "Береговые опоры",
+          "relation": "передаёт усилие в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Страховочный пилон",
+          "target": "Береговые опоры",
+          "relation": "опирается на",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Вантово-балочное пролетное строение",
+          "target": "Затяжка",
+          "relation": "усилено",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Сверхпрочная сталь",
+          "target": "Канаты",
+          "relation": "материал",
+          "kind": "mechanism"
+        }
+      ],
+      "semantic_cosine": 0.185883,
+      "semantic_relevance": 0.592942,
+      "components": {
+        "semantic": 0.592942,
+        "span": 0.42,
+        "role_fit": 0.529723,
+        "anchor": 1.0,
+        "deck": 1.0,
+        "materials": 1.0
+      },
+      "weighted": {
+        "semantic": 0.130447,
+        "span": 0.126,
+        "role_fit": 0.158917,
+        "anchor": 0.06,
+        "deck": 0.06,
+        "materials": 0.06
+      },
+      "score": 0.595364,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Частичное решение: несущие канаты натянуты между пилонами и анкерами, но нет подвесок — полотно не на чем держать.",
+      "mechanism": "Несущий канат работает на растяжение, однако без вант-подвесок вес полотна не передаётся в канат.",
+      "missing_roles": [
+        "hanger"
+      ],
+      "suspension": {
+        "span": 1.0,
+        "sag_ratio": 0.125,
+        "sag": 0.125,
+        "horizontal_tension": 1.0,
+        "cable_tension_per_span": 1.118,
+        "cable_length_ratio": 1.0417,
+        "tower_height_ratio": 0.125,
+        "hangers_for_spacing": 50.0,
+        "utilization": null
+      }
+    },
+    {
+      "id": "bridge-d43f7d7cdab815b6",
+      "index": 4,
+      "label": "Канаты + Натяжные устройства + Ванта + Вантово-балочное пролетное строение",
+      "roles": {
+        "pylon": null,
+        "main_cable": {
+          "role": "main_cable",
+          "name": "Канаты",
+          "node_id": "node-00ab09425aa07f29",
+          "node_type": "cable",
+          "similarity": 0.685146,
+          "source": "graph_search",
+          "description": "Элементы привода разводки"
+        },
+        "anchorage": {
+          "role": "anchorage",
+          "name": "Натяжные устройства",
+          "node_id": "node-f625c5b8550b30eb",
+          "node_type": "device",
+          "similarity": 0.708636,
+          "source": "graph_search",
+          "description": "Гидравлические устройства для натяжения тросов"
+        },
+        "hanger": {
+          "role": "hanger",
+          "name": "Ванта",
+          "node_id": "node-b9c9ded05a19ca0a",
+          "node_type": "element",
+          "similarity": 0.71809,
+          "source": "graph_search",
+          "description": "Подвеска в виде вант, закрепленная на арках и балке"
+        },
+        "deck": {
+          "role": "deck",
+          "name": "Вантово-балочное пролетное строение",
+          "node_id": "node-f3b055d8f3ada91a",
+          "node_type": "span",
+          "similarity": 0.587821,
+          "source": "graph_search",
+          "description": "Конструкция над судоходной частью реки"
+        },
+        "stiffening_girder": {
+          "role": "stiffening_girder",
+          "name": "Затяжка",
+          "node_id": "node-8c081e8acd253557",
+          "node_type": "element",
+          "similarity": 0.71812,
+          "source": "graph_search",
+          "description": "Балка жесткости с проезжей частью моста"
+        },
+        "foundation": {
+          "role": "foundation",
+          "name": "Береговые опоры",
+          "node_id": "node-1572d9ba88ccbf62",
+          "node_type": "support",
+          "similarity": 0.587209,
+          "source": "graph_search",
+          "description": "Опоры моста на берегах каньона"
+        },
+        "material": {
+          "role": "material",
+          "name": "Сверхпрочная сталь",
+          "node_id": "node-f12bbb1f3dd00a91",
+          "node_type": "material",
+          "similarity": 0.623581,
+          "source": "graph_search",
+          "description": "Материал тросов с низкой ползучестью"
+        }
+      },
+      "node_ids": [
+        "node-00ab09425aa07f29",
+        "node-f625c5b8550b30eb",
+        "node-b9c9ded05a19ca0a",
+        "node-f3b055d8f3ada91a",
+        "node-8c081e8acd253557",
+        "node-1572d9ba88ccbf62",
+        "node-f12bbb1f3dd00a91"
+      ],
+      "node_names": [
+        "Канаты",
+        "Натяжные устройства",
+        "Ванта",
+        "Вантово-балочное пролетное строение",
+        "Затяжка",
+        "Береговые опоры",
+        "Сверхпрочная сталь"
+      ],
+      "links": [
+        {
+          "source": "Канаты",
+          "target": "Вантово-балочное пролетное строение",
+          "relation": "transmits",
+          "weight": 0.9,
+          "description": "Канаты поворачивают часть пролета",
+          "kind": "graph"
+        },
+        {
+          "source": "Ванта",
+          "target": "Канаты",
+          "relation": "подвешена к",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Ванта",
+          "target": "Вантово-балочное пролетное строение",
+          "relation": "поддерживает",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Канаты",
+          "target": "Натяжные устройства",
+          "relation": "закреплён в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Натяжные устройства",
+          "target": "Береговые опоры",
+          "relation": "передаёт усилие в",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Вантово-балочное пролетное строение",
+          "target": "Затяжка",
+          "relation": "усилено",
+          "kind": "mechanism"
+        },
+        {
+          "source": "Сверхпрочная сталь",
+          "target": "Канаты",
+          "relation": "материал",
+          "kind": "mechanism"
+        }
+      ],
+      "semantic_cosine": 0.240608,
+      "semantic_relevance": 0.620304,
+      "components": {
+        "semantic": 0.620304,
+        "span": 0.15,
+        "role_fit": 0.539938,
+        "anchor": 1.0,
+        "deck": 1.0,
+        "materials": 1.0
+      },
+      "weighted": {
+        "semantic": 0.136467,
+        "span": 0.045,
+        "role_fit": 0.161982,
+        "anchor": 0.06,
+        "deck": 0.06,
+        "materials": 0.06
+      },
+      "score": 0.523448,
+      "threshold": 0.75,
+      "satisfactory": false,
+      "verdict": "Слабое решение: не хватает критических ролей — висячий пролёт не собрать.",
+      "mechanism": "Для сверхбольшого пролёта нужны одновременно пилоны, несущие канаты, береговые натяжители и ванты-подвески.",
+      "missing_roles": [
+        "pylon"
+      ],
+      "suspension": {
+        "span": 1.0,
+        "sag_ratio": 0.125,
+        "sag": 0.125,
+        "horizontal_tension": 1.0,
+        "cable_tension_per_span": 1.118,
+        "cable_length_ratio": 1.0417,
+        "tower_height_ratio": 0.125,
+        "hangers_for_spacing": 50.0,
+        "utilization": null
+      }
+    }
+  ],
+  "schematic": "/media/af/Samsung128/PythonProjects/agi_evolution_ds/png/bridge_long_span/design.png"
+}

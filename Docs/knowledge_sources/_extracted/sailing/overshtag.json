@@ -1,0 +1,200 @@
+{
+  "entities": [
+    {
+      "name": "Оверштаг",
+      "node_type": "process",
+      "description": "Способ смены галса через левентик",
+      "properties": [
+        "безопасный",
+        "плавный переход",
+        "лавировка"
+      ]
+    },
+    {
+      "name": "Фордевинд",
+      "node_type": "process",
+      "description": "Смена галса через корму",
+      "properties": [
+        "опасный",
+        "мгновенный",
+        "полные курсы"
+      ]
+    },
+    {
+      "name": "Левентик",
+      "node_type": "phenomenon",
+      "description": "Потеря скорости при повороте носом к ветру",
+      "properties": [
+        "потеря скорости",
+        "временное состояние"
+      ]
+    },
+    {
+      "name": "Парус",
+      "node_type": "part",
+      "description": "Элемент движителя парусной лодки",
+      "properties": [
+        "площадь",
+        "косой",
+        "прямой"
+      ]
+    },
+    {
+      "name": "Гик",
+      "node_type": "part",
+      "description": "Нижняя горизонтальная часть паруса",
+      "properties": [
+        "масса",
+        "травится",
+        "повреждается"
+      ]
+    },
+    {
+      "name": "Такелаж",
+      "node_type": "part",
+      "description": "Система снастей и тросов",
+      "properties": [
+        "фиксация",
+        "повреждение",
+        "снасти"
+      ]
+    },
+    {
+      "name": "Смена галса",
+      "node_type": "concept",
+      "description": "Изменение направления движения относительно ветра",
+      "properties": [
+        "маневр",
+        "навигация"
+      ]
+    },
+    {
+      "name": "Лавировка",
+      "node_type": "process",
+      "description": "Движение зигзагами против ветра",
+      "properties": [
+        "оверштаг",
+        "против ветра"
+      ]
+    },
+    {
+      "name": "Полные курсы",
+      "node_type": "concept",
+      "description": "Движение с попутным ветром",
+      "properties": [
+        "фордевинд",
+        "попутный ветер"
+      ]
+    },
+    {
+      "name": "Самопроизвольный фордевинд",
+      "node_type": "phenomenon",
+      "description": "Непреднамеренный поворот через корму",
+      "properties": [
+        "опасность",
+        "резкий ветер",
+        "ошибка рулевого"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Оверштаг",
+      "target": "Смена галса",
+      "edge_type": "used_for",
+      "description": "Один из способов смены галса",
+      "weight": 1.0
+    },
+    {
+      "source": "Фордевинд",
+      "target": "Смена галса",
+      "edge_type": "used_for",
+      "description": "Другой способ смены галса",
+      "weight": 1.0
+    },
+    {
+      "source": "Оверштаг",
+      "target": "Левентик",
+      "edge_type": "uses",
+      "description": "Проходит через левентик",
+      "weight": 0.9
+    },
+    {
+      "source": "Левентик",
+      "target": "Парус",
+      "edge_type": "affects",
+      "description": "Парус плавно переходит стороны",
+      "weight": 0.8
+    },
+    {
+      "source": "Фордевинд",
+      "target": "Парус",
+      "edge_type": "affects",
+      "description": "Мгновенное перебрасывание паруса",
+      "weight": 0.9
+    },
+    {
+      "source": "Фордевинд",
+      "target": "Гик",
+      "edge_type": "affects",
+      "description": "Риск повреждения гика",
+      "weight": 0.8
+    },
+    {
+      "source": "Фордевинд",
+      "target": "Такелаж",
+      "edge_type": "affects",
+      "description": "Риск повреждения такелажа",
+      "weight": 0.7
+    },
+    {
+      "source": "Оверштаг",
+      "target": "Лавировка",
+      "edge_type": "used_for",
+      "description": "Используется при лавировке",
+      "weight": 1.0
+    },
+    {
+      "source": "Фордевинд",
+      "target": "Полные курсы",
+      "edge_type": "used_for",
+      "description": "Используется на полных курсах",
+      "weight": 1.0
+    },
+    {
+      "source": "Оверштаг",
+      "target": "Фордевинд",
+      "edge_type": "opposite_to",
+      "description": "Разные способы поворота",
+      "weight": 0.5
+    },
+    {
+      "source": "Оверштаг",
+      "target": "Фордевинд",
+      "edge_type": "supports",
+      "description": "Более безопасен при сильном ветре",
+      "weight": 0.8
+    },
+    {
+      "source": "Самопроизвольный фордевинд",
+      "target": "Фордевинд",
+      "edge_type": "related_to",
+      "description": "Непреднамеренная версия маневра",
+      "weight": 0.9
+    },
+    {
+      "source": "Гик",
+      "target": "Такелаж",
+      "edge_type": "connected_to",
+      "description": "Гик фиксируется такелажем",
+      "weight": 0.7
+    },
+    {
+      "source": "Парус",
+      "target": "Гик",
+      "edge_type": "has_part",
+      "description": "Гик является частью паруса",
+      "weight": 1.0
+    }
+  ]
+}

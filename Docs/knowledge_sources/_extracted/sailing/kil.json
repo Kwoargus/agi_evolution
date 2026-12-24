@@ -1,0 +1,228 @@
+{
+  "entities": [
+    {
+      "name": "Киль",
+      "node_type": "part",
+      "description": "Нижняя продольная балка корпуса судна",
+      "properties": [
+        "Прочность",
+        "Устойчивость",
+        "Горизонтальный"
+      ]
+    },
+    {
+      "name": "Фальшкиль",
+      "node_type": "part",
+      "description": "Доска под килем для защиты от повреждений",
+      "properties": [
+        "Защита",
+        "Деревянный",
+        "Металлический"
+      ]
+    },
+    {
+      "name": "Корпус судна",
+      "node_type": "part",
+      "description": "Основная конструкция корабля",
+      "properties": [
+        "Прочный",
+        "Целостный"
+      ]
+    },
+    {
+      "name": "Шпангоут",
+      "node_type": "part",
+      "description": "Поперечный элемент каркаса судна",
+      "properties": [
+        "Крепление",
+        "Каркас"
+      ]
+    },
+    {
+      "name": "Балластный киль",
+      "node_type": "part",
+      "description": "Тяжёлый киль яхты для устойчивости",
+      "properties": [
+        "Свинцовый",
+        "Чугунный",
+        "Тяжёлый"
+      ]
+    },
+    {
+      "name": "Бортовой киль",
+      "node_type": "part",
+      "description": "Киль на борту для уменьшения качки",
+      "properties": [
+        "Скуловой",
+        "Стабилизирующий"
+      ]
+    },
+    {
+      "name": "Дерево",
+      "node_type": "material",
+      "description": "Материал для килей деревянных судов",
+      "properties": [
+        "Прочное",
+        "Дуб",
+        "Тик"
+      ]
+    },
+    {
+      "name": "Металл",
+      "node_type": "material",
+      "description": "Материал для килей металлических судов",
+      "properties": [
+        "Полоса",
+        "Лист",
+        "Угловое железо"
+      ]
+    },
+    {
+      "name": "Устойчивость",
+      "node_type": "property",
+      "description": "Свойство судна не опрокидываться",
+      "properties": [
+        "Стабильность",
+        "Безопасность"
+      ]
+    },
+    {
+      "name": "Прочность",
+      "node_type": "property",
+      "description": "Свойство корпуса выдерживать нагрузки",
+      "properties": [
+        "Надёжность",
+        "Целостность"
+      ]
+    },
+    {
+      "name": "Крен",
+      "node_type": "phenomenon",
+      "description": "Наклон судна на бок",
+      "properties": [
+        "Опрокидывание",
+        "Движение"
+      ]
+    },
+    {
+      "name": "Боковая качка",
+      "node_type": "phenomenon",
+      "description": "Колебание судна в поперечном направлении",
+      "properties": [
+        "Движение",
+        "Стабилизация"
+      ]
+    },
+    {
+      "name": "Мель",
+      "node_type": "phenomenon",
+      "description": "Посадка судна на грунт",
+      "properties": [
+        "Опасность",
+        "Повреждение"
+      ]
+    },
+    {
+      "name": "Яхта",
+      "node_type": "device",
+      "description": "Судно с балластным килем",
+      "properties": [
+        "Парусное",
+        "Килевое"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Киль",
+      "target": "Корпус судна",
+      "edge_type": "part_of",
+      "description": "Киль является частью корпуса",
+      "weight": 1.0
+    },
+    {
+      "source": "Киль",
+      "target": "Прочность",
+      "edge_type": "supports",
+      "description": "Киль обеспечивает прочность корпуса",
+      "weight": 0.9
+    },
+    {
+      "source": "Киль",
+      "target": "Устойчивость",
+      "edge_type": "supports",
+      "description": "Киль обеспечивает устойчивость судна",
+      "weight": 0.9
+    },
+    {
+      "source": "Фальшкиль",
+      "target": "Киль",
+      "edge_type": "part_of",
+      "description": "Фальшкиль находится под килем",
+      "weight": 0.8
+    },
+    {
+      "source": "Фальшкиль",
+      "target": "Мель",
+      "edge_type": "resists",
+      "description": "Фальшкиль защищает киль при посадке на мель",
+      "weight": 0.7
+    },
+    {
+      "source": "Шпангоут",
+      "target": "Киль",
+      "edge_type": "connected_to",
+      "description": "Шпангоуты прикрепляются к килю",
+      "weight": 0.8
+    },
+    {
+      "source": "Дерево",
+      "target": "Киль",
+      "edge_type": "used_for",
+      "description": "Дерево используется для килей деревянных судов",
+      "weight": 0.6
+    },
+    {
+      "source": "Металл",
+      "target": "Киль",
+      "edge_type": "used_for",
+      "description": "Металл используется для килей металлических судов",
+      "weight": 0.6
+    },
+    {
+      "source": "Балластный киль",
+      "target": "Крен",
+      "edge_type": "resists",
+      "description": "Балластный киль препятствует крену",
+      "weight": 0.9
+    },
+    {
+      "source": "Балластный киль",
+      "target": "Яхта",
+      "edge_type": "part_of",
+      "description": "Балластный киль часть яхты",
+      "weight": 0.8
+    },
+    {
+      "source": "Бортовой киль",
+      "target": "Боковая качка",
+      "edge_type": "resists",
+      "description": "Бортовой киль уменьшает боковую качку",
+      "weight": 0.8
+    },
+    {
+      "source": "Бортовой киль",
+      "target": "Корпус судна",
+      "edge_type": "part_of",
+      "description": "Бортовой киль часть корпуса",
+      "weight": 0.7
+    },
+    {
+      "source": "Киль",
+      "target": "Фальшкиль",
+      "edge_type": "related_to",
+      "description": "На яхтах килем называют фальшкиль",
+      "weight": 0.5
+    }
+  ]
+}

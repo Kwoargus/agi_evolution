@@ -1,0 +1,244 @@
+{
+  "entities": [
+    {
+      "name": "Галс",
+      "node_type": "concept",
+      "description": "Курс судна относительно ветра",
+      "properties": [
+        "направление",
+        "маневр",
+        "парусный спорт"
+      ]
+    },
+    {
+      "name": "Поворот оверкиль",
+      "node_type": "process",
+      "description": "Маневр поворота носом через ветер",
+      "properties": [
+        "смена галса",
+        "парусный спорт",
+        "навигация"
+      ]
+    },
+    {
+      "name": "Парусное судно",
+      "node_type": "vessel",
+      "description": "Средство передвижения на ветре",
+      "properties": [
+        "парус",
+        "корпус",
+        "такелаж"
+      ]
+    },
+    {
+      "name": "Зона без паруса",
+      "node_type": "concept",
+      "description": "Угол к ветру, где парус не работает",
+      "properties": [
+        "ограничение",
+        "навигация",
+        "ветер"
+      ]
+    },
+    {
+      "name": "Лавирование",
+      "node_type": "process",
+      "description": "Движение зигзагом против ветра",
+      "properties": [
+        "галсы",
+        "против ветра",
+        "маневр"
+      ]
+    },
+    {
+      "name": "Прямое вооружение",
+      "node_type": "mechanism",
+      "description": "Тип парусного вооружения с прямыми парусами",
+      "properties": [
+        "рей",
+        "опасно",
+        "ветер спереди"
+      ]
+    },
+    {
+      "name": "Гик",
+      "node_type": "part",
+      "description": "Горизонтальный элемент паруса",
+      "properties": [
+        "парус",
+        "управление",
+        "снасти"
+      ]
+    },
+    {
+      "name": "Видимый ветер",
+      "node_type": "phenomenon",
+      "description": "Ветер, ощущаемый движущимся судном",
+      "properties": [
+        "скорость",
+        "угол",
+        "физика"
+      ]
+    },
+    {
+      "name": "Роликовый поворот",
+      "node_type": "process",
+      "description": "Агрессивный крен при смене галса",
+      "properties": [
+        "ускорение",
+        "гонки",
+        "техника"
+      ]
+    },
+    {
+      "name": "Швертовое судно",
+      "node_type": "vessel",
+      "description": "Судно с двойным носом",
+      "properties": [
+        "шварт",
+        "двустороннее",
+        "парус"
+      ]
+    },
+    {
+      "name": "Виндсерфинг",
+      "node_type": "device",
+      "description": "Доска с парусом",
+      "properties": [
+        "мачта",
+        "гик",
+        "планер"
+      ]
+    },
+    {
+      "name": "Кайтсерфинг",
+      "node_type": "device",
+      "description": "Доска с воздушным змеем",
+      "properties": [
+        "кайт",
+        "планер",
+        "доска"
+      ]
+    },
+    {
+      "name": "Стаксель",
+      "node_type": "part",
+      "description": "Передний парус",
+      "properties": [
+        "снасти",
+        "ветер",
+        "поворот"
+      ]
+    },
+    {
+      "name": "Гонки",
+      "node_type": "concept",
+      "description": "Соревнования парусных судов",
+      "properties": [
+        "тактика",
+        "скорость",
+        "маневр"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Поворот оверкиль",
+      "target": "Галс",
+      "edge_type": "causes",
+      "description": "Меняет направление галса",
+      "weight": 1.0
+    },
+    {
+      "source": "Лавирование",
+      "target": "Поворот оверкиль",
+      "edge_type": "uses",
+      "description": "Использует серию поворотов",
+      "weight": 0.9
+    },
+    {
+      "source": "Лавирование",
+      "target": "Зона без паруса",
+      "edge_type": "depends_on",
+      "description": "Необходимо для движения в зоне",
+      "weight": 0.8
+    },
+    {
+      "source": "Парусное судно",
+      "target": "Поворот оверкиль",
+      "edge_type": "uses",
+      "description": "Выполняет маневр",
+      "weight": 1.0
+    },
+    {
+      "source": "Прямое вооружение",
+      "target": "Парусное судно",
+      "edge_type": "part_of",
+      "description": "Тип оснастки судна",
+      "weight": 0.7
+    },
+    {
+      "source": "Видимый ветер",
+      "target": "Поворот оверкиль",
+      "edge_type": "affects",
+      "description": "Влияет на возможность поворота",
+      "weight": 0.6
+    },
+    {
+      "source": "Роликовый поворот",
+      "target": "Поворот оверкиль",
+      "edge_type": "related_to",
+      "description": "Техника выполнения поворота",
+      "weight": 0.8
+    },
+    {
+      "source": "Швертовое судно",
+      "target": "Поворот оверкиль",
+      "edge_type": "uses",
+      "description": "Меняет галс через шварт",
+      "weight": 0.7
+    },
+    {
+      "source": "Виндсерфинг",
+      "target": "Поворот оверкиль",
+      "edge_type": "uses",
+      "description": "Выполняет поворот через ветер",
+      "weight": 0.7
+    },
+    {
+      "source": "Кайтсерфинг",
+      "target": "Поворот оверкиль",
+      "edge_type": "uses",
+      "description": "Меняет направление кайта",
+      "weight": 0.7
+    },
+    {
+      "source": "Гонки",
+      "target": "Поворот оверкиль",
+      "edge_type": "uses",
+      "description": "Тактический маневр в гонках",
+      "weight": 0.9
+    },
+    {
+      "source": "Стаксель",
+      "target": "Поворот оверкиль",
+      "edge_type": "part_of",
+      "description": "Участвует в процессе поворота",
+      "weight": 0.6
+    },
+    {
+      "source": "Гик",
+      "target": "Виндсерфинг",
+      "edge_type": "part_of",
+      "description": "Часть оснастки виндсерфера",
+      "weight": 0.8
+    },
+    {
+      "source": "Зона без паруса",
+      "target": "Лавирование",
+      "edge_type": "causes",
+      "description": "Требует лавирования",
+      "weight": 0.9
+    }
+  ]
+}

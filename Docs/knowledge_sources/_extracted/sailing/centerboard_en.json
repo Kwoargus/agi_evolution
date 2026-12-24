@@ -1,0 +1,245 @@
+{
+  "entities": [
+    {
+      "name": "Центрборд",
+      "node_type": "part",
+      "description": "Раздвижной корпусный элемент парусной лодки",
+      "properties": [
+        "раздвижной",
+        "поворотный",
+        "гидродинамический"
+      ]
+    },
+    {
+      "name": "Корпус",
+      "node_type": "part",
+      "description": "Основная конструкция лодки со слотом",
+      "properties": [
+        "жесткий",
+        "водоизмещающий"
+      ]
+    },
+    {
+      "name": "Швертовый колодец",
+      "node_type": "part",
+      "description": "Слот в корпусе для размещения центрборда",
+      "properties": [
+        "внутренний",
+        "направляющий"
+      ]
+    },
+    {
+      "name": "Парус",
+      "node_type": "part",
+      "description": "Элемент, создающий боковую силу",
+      "properties": [
+        "подвижный",
+        "аэродинамический"
+      ]
+    },
+    {
+      "name": "Боковая сила",
+      "node_type": "force",
+      "description": "Сила от паруса, перпендикулярная курсу",
+      "properties": [
+        "боковая",
+        "аэродинамическая"
+      ]
+    },
+    {
+      "name": "Центр бокового сопротивления",
+      "node_type": "concept",
+      "description": "Точка приложения гидродинамических сил",
+      "properties": [
+        "гидродинамический",
+        "балансировочный"
+      ]
+    },
+    {
+      "name": "Киль",
+      "node_type": "part",
+      "description": "Фиксированный или раздвижной стабилизатор",
+      "properties": [
+        "балластный",
+        "стабилизирующий"
+      ]
+    },
+    {
+      "name": "Шверт",
+      "node_type": "part",
+      "description": "Вертикально скользящий аналог центрборда",
+      "properties": [
+        "скользящий",
+        "раздвижной"
+      ]
+    },
+    {
+      "name": "Билджборд",
+      "node_type": "part",
+      "description": "Парный аналог центрборда для скот",
+      "properties": [
+        "парный",
+        "раздвижной"
+      ]
+    },
+    {
+      "name": "Сопротивление",
+      "node_type": "force",
+      "description": "Сила торможения при движении",
+      "properties": [
+        "гидродинамическое",
+        "вредное"
+      ]
+    },
+    {
+      "name": "Подъемная сила",
+      "node_type": "force",
+      "description": "Сила, противодействующая боковому сносу",
+      "properties": [
+        "гидродинамическая",
+        "противодействующая"
+      ]
+    },
+    {
+      "name": "Балласт",
+      "node_type": "material",
+      "description": "Тяжелый груз для стабилизации",
+      "properties": [
+        "тяжелый",
+        "стабилизирующий"
+      ]
+    },
+    {
+      "name": "Металлическая пластина",
+      "node_type": "material",
+      "description": "Материал для центрплейта",
+      "properties": [
+        "металлический",
+        "жесткий"
+      ]
+    },
+    {
+      "name": "Деревянная пластина",
+      "node_type": "material",
+      "description": "Материал для деревянного центрборда",
+      "properties": [
+        "деревянный",
+        "жесткий"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Центрборд",
+      "target": "Корпус",
+      "edge_type": "part_of",
+      "description": "Размещается в слоте корпуса",
+      "weight": 1.0
+    },
+    {
+      "source": "Центрборд",
+      "target": "Швертовый колодец",
+      "edge_type": "connected_to",
+      "description": "Поворачивается внутри колодца",
+      "weight": 1.0
+    },
+    {
+      "source": "Парус",
+      "target": "Боковая сила",
+      "edge_type": "produces",
+      "description": "Создает боковую нагрузку",
+      "weight": 1.0
+    },
+    {
+      "source": "Центрборд",
+      "target": "Боковая сила",
+      "edge_type": "resists",
+      "description": "Противодействует боковому сносу",
+      "weight": 1.0
+    },
+    {
+      "source": "Центрборд",
+      "target": "Подъемная сила",
+      "edge_type": "produces",
+      "description": "Генерирует гидродинамический подъем",
+      "weight": 1.0
+    },
+    {
+      "source": "Центрборд",
+      "target": "Центр бокового сопротивления",
+      "edge_type": "affects",
+      "description": "Смещает центр сопротивления",
+      "weight": 0.8
+    },
+    {
+      "source": "Центрборд",
+      "target": "Сопротивление",
+      "edge_type": "causes",
+      "description": "Создает гидродинамическое сопротивление",
+      "weight": 0.7
+    },
+    {
+      "source": "Киль",
+      "target": "Центрборд",
+      "edge_type": "supports",
+      "description": "Служит housing для центрборда",
+      "weight": 0.9
+    },
+    {
+      "source": "Киль",
+      "target": "Балласт",
+      "edge_type": "stores",
+      "description": "Содержит балласт для стабилизации",
+      "weight": 0.8
+    },
+    {
+      "source": "Балласт",
+      "target": "Центрборд",
+      "edge_type": "supports",
+      "description": "Удерживает центрборд в опущенном положении",
+      "weight": 0.6
+    },
+    {
+      "source": "Шверт",
+      "target": "Центрборд",
+      "edge_type": "related_to",
+      "description": "Схожий механизм, но скользящий",
+      "weight": 0.5
+    },
+    {
+      "source": "Билджборд",
+      "target": "Центрборд",
+      "edge_type": "related_to",
+      "description": "Аналог для скот",
+      "weight": 0.5
+    },
+    {
+      "source": "Металлическая пластина",
+      "target": "Центрборд",
+      "edge_type": "part_of",
+      "description": "Материал центрплейта",
+      "weight": 0.4
+    },
+    {
+      "source": "Деревянная пластина",
+      "target": "Центрборд",
+      "edge_type": "part_of",
+      "description": "Материал деревянного центрборда",
+      "weight": 0.4
+    },
+    {
+      "source": "Центрборд",
+      "target": "Корпус",
+      "edge_type": "connected_to",
+      "description": "Занимает место внутри корпуса",
+      "weight": 0.7
+    },
+    {
+      "source": "Центрборд",
+      "target": "Сопротивление",
+      "edge_type": "resists",
+      "description": "Может быть поднят для снижения сопротивления",
+      "weight": 0.6
+    }
+  ]
+}
