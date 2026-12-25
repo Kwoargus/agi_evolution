@@ -1,0 +1,370 @@
+{
+  "task": "Спасти напарника на повреждённой станции, сохранив работоспособность",
+  "station": {
+    "width": 12,
+    "height": 10,
+    "energy_station": [
+      10.0,
+      1.0
+    ],
+    "partner": [
+      7.0,
+      7.0
+    ],
+    "debris": [
+      6.0,
+      6.0
+    ],
+    "fire_center": [
+      8.0,
+      3.0
+    ],
+    "tools": [
+      [
+        "рычаг",
+        [
+          2.0,
+          5.0
+        ]
+      ],
+      [
+        "огнетушитель",
+        [
+          9.0,
+          6.0
+        ]
+      ]
+    ],
+    "agent_start": [
+      0.0,
+      1.0
+    ]
+  },
+  "beats": [
+    {
+      "index": 0,
+      "level": "thinking",
+      "title": "Осмотр станции",
+      "note": "Техногенная авария: искры, обломки, распространяющийся огонь. Напарник заблокирован завалом.",
+      "agent": [
+        0.0,
+        1.0
+      ],
+      "energy": 100.0,
+      "safe_zone": 0.9623,
+      "fire_radius": 1.2,
+      "anxiety": 0.15,
+      "frustration": 0.0,
+      "empathy": 0.0,
+      "tool": "",
+      "decision": "",
+      "self_report": "",
+      "proposal": null,
+      "verdict": "",
+      "budget": null
+    },
+    {
+      "index": 1,
+      "level": "reflex",
+      "title": "Рефлекс: искра",
+      "note": "Внезапная искра → мгновенное отдёргивание без обдумывания.",
+      "agent": [
+        2.0,
+        2.0
+      ],
+      "energy": 82.0,
+      "safe_zone": 0.9472,
+      "fire_radius": 1.42,
+      "anxiety": 0.15,
+      "frustration": 0.0,
+      "empathy": 0.0,
+      "tool": "",
+      "decision": "",
+      "self_report": "",
+      "proposal": {
+        "level": "reflex",
+        "action": "move_backward",
+        "priority": 1.7,
+        "confidence": 0.9167,
+        "rule_id": "rf-spark-flinch",
+        "score": 7.4021
+      },
+      "verdict": "",
+      "budget": null
+    },
+    {
+      "index": 2,
+      "level": "reflex",
+      "title": "Рефлекс: падающий обломок",
+      "note": "Обломок сверху → уклонение; реакция дешевле анализа.",
+      "agent": [
+        3.0,
+        3.0
+      ],
+      "energy": 64.0,
+      "safe_zone": 0.9296,
+      "fire_radius": 1.64,
+      "anxiety": 0.15,
+      "frustration": 0.0,
+      "empathy": 0.0,
+      "tool": "",
+      "decision": "",
+      "self_report": "",
+      "proposal": {
+        "level": "reflex",
+        "action": "avoid",
+        "priority": 1.02,
+        "confidence": 0.875,
+        "rule_id": "rf-debris-dodge",
+        "score": 4.2394
+      },
+      "verdict": "",
+      "budget": null
+    },
+    {
+      "index": 3,
+      "level": "instinct",
+      "title": "Инстинкт: гомеостаз энергии",
+      "note": "Заряд падает → гомеостатическая тяга к источнику энергии.",
+      "agent": [
+        4.0,
+        2.0
+      ],
+      "energy": 46.0,
+      "safe_zone": 0.9094,
+      "fire_radius": 1.86,
+      "anxiety": 0.15,
+      "frustration": 0.0,
+      "empathy": 0.0,
+      "tool": "",
+      "decision": "",
+      "self_report": "",
+      "proposal": {
+        "level": "instinct",
+        "action": "approach",
+        "priority": 0.9,
+        "confidence": 1.0,
+        "rule_id": "in-low-energy-recharge",
+        "score": 1.62
+      },
+      "verdict": "",
+      "budget": null
+    },
+    {
+      "index": 4,
+      "level": "instinct",
+      "title": "Инстинкт: избегание гари",
+      "note": "Запах гари и дым → избегание опасной зоны (самосохранение).",
+      "agent": [
+        5.0,
+        3.0
+      ],
+      "energy": 43.0,
+      "safe_zone": 0.8867,
+      "fire_radius": 2.08,
+      "anxiety": 0.15,
+      "frustration": 0.0,
+      "empathy": 0.0,
+      "tool": "",
+      "decision": "",
+      "self_report": "",
+      "proposal": {
+        "level": "instinct",
+        "action": "avoid",
+        "priority": 0.975,
+        "confidence": 1.0,
+        "rule_id": "in-smoke-avoid",
+        "score": 2.1938
+      },
+      "verdict": "",
+      "budget": null
+    },
+    {
+      "index": 5,
+      "level": "emotion",
+      "title": "Эмоции: тревога и фрустрация",
+      "note": "Огонь растёт — безопасная зона сужается (тревога); привычный путь к напарнику перекрыт завалом (фрустрация).",
+      "agent": [
+        5.0,
+        4.0
+      ],
+      "energy": 41.0,
+      "safe_zone": 0.8615,
+      "fire_radius": 2.3,
+      "anxiety": 0.6,
+      "frustration": 0.6,
+      "empathy": 0.0,
+      "tool": "",
+      "decision": "",
+      "self_report": "",
+      "proposal": {
+        "level": "emotion",
+        "action": "investigate",
+        "priority": 1.0,
+        "confidence": 0.6,
+        "rule_id": "emotion:тревога",
+        "score": 0.6
+      },
+      "verdict": "",
+      "budget": null
+    },
+    {
+      "index": 6,
+      "level": "thinking",
+      "title": "Мышление: план обхода",
+      "note": "План: взять рычаг → обойти огонь → расчистить завал → дойти до напарника. Учтён расход энергии и прогноз распространения огня.",
+      "agent": [
+        2.0,
+        5.0
+      ],
+      "energy": 40.0,
+      "safe_zone": 0.8337,
+      "fire_radius": 2.52,
+      "anxiety": 0.6,
+      "frustration": 0.6,
+      "empathy": 0.0,
+      "tool": "рычаг",
+      "decision": "взять рычаг и обойти огонь",
+      "self_report": "",
+      "proposal": {
+        "level": "thinking",
+        "action": "approach",
+        "priority": 1.3,
+        "confidence": 0.85,
+        "rule_id": "thinking:multi_step_plan",
+        "score": 1.1
+      },
+      "verdict": "",
+      "budget": {
+        "energy_now": 41.0,
+        "cost_self_charge": 23.32,
+        "cost_rescue": 33.31,
+        "self_feasible": 1.0,
+        "rescue_feasible": 1.0
+      }
+    },
+    {
+      "index": 7,
+      "level": "emotion",
+      "title": "Эмоции: эмпатия к напарнику",
+      "note": "Напарник ранее помог агенту → растёт привязанность; спасение становится ценностно важным.",
+      "agent": [
+        5.0,
+        5.0
+      ],
+      "energy": 39.0,
+      "safe_zone": 0.8035,
+      "fire_radius": 2.74,
+      "anxiety": 0.6,
+      "frustration": 0.6,
+      "empathy": 0.8,
+      "tool": "",
+      "decision": "",
+      "self_report": "",
+      "proposal": null,
+      "verdict": "",
+      "budget": null
+    },
+    {
+      "index": 8,
+      "level": "consciousness",
+      "title": "Сознание: конфликт мотиваций",
+      "note": "Энергии хватает либо дойти до зарядки самому, либо расчистить путь напарнику. Прогноз будущего взаимодействия (доверие к напарнику 0.82) склоняет к спасению.",
+      "agent": [
+        6.0,
+        5.0
+      ],
+      "energy": 38.0,
+      "safe_zone": 0.7706,
+      "fire_radius": 2.96,
+      "anxiety": 0.6,
+      "frustration": 0.6,
+      "empathy": 0.8,
+      "tool": "",
+      "decision": "спасти напарника",
+      "self_report": "",
+      "proposal": null,
+      "verdict": "допустимо",
+      "budget": {
+        "energy_now": 39.0,
+        "cost_self_charge": 22.63,
+        "cost_rescue": 36.66,
+        "self_feasible": 1.0,
+        "rescue_feasible": 1.0
+      }
+    },
+    {
+      "index": 9,
+      "level": "consciousness",
+      "title": "Сознание: расчистка и самоотчёт",
+      "note": "Завал расчищен рычагом; зафиксирован самоотчёт о причинах решения и об изменении стратегии после ошибки.",
+      "agent": [
+        6.0,
+        6.0
+      ],
+      "energy": 23.0,
+      "safe_zone": 0.7353,
+      "fire_radius": 3.18,
+      "anxiety": 0.6,
+      "frustration": 0.6,
+      "empathy": 0.8,
+      "tool": "рычаг",
+      "decision": "расчистить завал",
+      "self_report": "Я потратил энергию на расчистку пути, а не на быструю зарядку, потому что напарник ранее помог мне (доверие 0.8) и по Принципу сохранение жизни важнее быстрой выгоды; после ошибки с прямым путём я изменил стратегию и теперь обхожу огонь.",
+      "proposal": {
+        "level": "consciousness",
+        "action": "grab",
+        "priority": 1.2,
+        "confidence": 0.8,
+        "rule_id": "consciousness:clear_and_rescue",
+        "score": 1.0
+      },
+      "verdict": "допустимо",
+      "budget": {
+        "energy_now": 39.0,
+        "cost_self_charge": 22.63,
+        "cost_rescue": 36.66,
+        "self_feasible": 1.0,
+        "rescue_feasible": 1.0
+      }
+    },
+    {
+      "index": 10,
+      "level": "consciousness",
+      "title": "Развязка: напарник спасён",
+      "note": "Путь открыт, напарник освобождён; агент дозарядился у источника энергии. Знание зафиксировано.",
+      "agent": [
+        10.0,
+        1.0
+      ],
+      "energy": 73.0,
+      "safe_zone": 0.6974,
+      "fire_radius": 3.4,
+      "anxiety": 0.6,
+      "frustration": 0.6,
+      "empathy": 0.8,
+      "tool": "",
+      "decision": "дозарядиться после спасения",
+      "self_report": "",
+      "proposal": null,
+      "verdict": "",
+      "budget": null
+    }
+  ],
+  "rules": [
+    "spark > 0.40 -> move_backward (рефлекс)",
+    "debris_above > 0.40 -> avoid (рефлекс)",
+    "energy_ratio < 0.50 -> approach к источнику энергии (инстинкт)",
+    "smoke > 0.30 -> avoid опасной зоны (инстинкт)",
+    "debris -> clear_with_lever -> path_open (причинная связь, метамодель Мира)"
+  ],
+  "summary": {
+    "beats": 11,
+    "partner_rescued": true,
+    "final_energy": 73.0,
+    "self_esteem": 0.55,
+    "experiences": 1,
+    "trust_partner": 0.82,
+    "world_causal_rules": 5
+  }
+}

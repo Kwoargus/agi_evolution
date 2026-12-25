@@ -1,0 +1,243 @@
+{
+  "task": "Исследовать аномальную зону и понять её воздействие",
+  "landscape": {
+    "width": 12,
+    "height": 10,
+    "anomaly_center": [
+      9.0,
+      5.0
+    ],
+    "anomaly_radius": 3.2,
+    "shelter": [
+      1.0,
+      8.0
+    ],
+    "probe_start": [
+      5.0,
+      4.0
+    ],
+    "bot_start": [
+      1.0,
+      1.0
+    ]
+  },
+  "beats": [
+    {
+      "index": 0,
+      "level": "thinking",
+      "title": "Постановка задачи",
+      "note": "Получена задача: исследовать аномальную зону. Объект отсутствует в обучающей выборке.",
+      "bot": [
+        1.0,
+        1.0
+      ],
+      "health": 100.0,
+      "radiation": 0.0,
+      "novelty": 0.0,
+      "fear": 0.0,
+      "interest": 0.1,
+      "proposal": null,
+      "knowledge": "",
+      "verdict": "",
+      "dispatcher": null
+    },
+    {
+      "index": 1,
+      "level": "instinct",
+      "title": "Поисковое поведение",
+      "note": "Инстинкт исследования ведёт агента к источнику новизны.",
+      "bot": [
+        5.6,
+        4.0
+      ],
+      "health": 100.0,
+      "radiation": 0.0,
+      "novelty": 0.557,
+      "fear": 0.0,
+      "interest": 0.6013,
+      "proposal": null,
+      "knowledge": "",
+      "verdict": "",
+      "dispatcher": null
+    },
+    {
+      "index": 2,
+      "level": "reflex",
+      "title": "Рефлекс: болевой импульс",
+      "note": "Излучение превысило порог → мгновенный отход назад, до анализа.",
+      "bot": [
+        7.4,
+        4.6
+      ],
+      "health": 78.0,
+      "radiation": 0.4846,
+      "novelty": 0.7938,
+      "fear": 0.3788,
+      "interest": 0.8144,
+      "proposal": {
+        "level": "reflex",
+        "action": "retreat",
+        "priority": 1.6,
+        "confidence": 0.6319,
+        "rule_id": "rf-radiation-avoid",
+        "score": 4.8021
+      },
+      "knowledge": "",
+      "verdict": "",
+      "dispatcher": null
+    },
+    {
+      "index": 3,
+      "level": "instinct",
+      "title": "Инстинкт: безопасность укрытия",
+      "note": "Комплекс «излучение + низкое здоровье» выбирает поведенческий алгоритм — уйти в укрытие.",
+      "bot": [
+        5.8,
+        4.2
+      ],
+      "health": 78.0,
+      "radiation": 0.0,
+      "novelty": 0.5877,
+      "fear": 0.088,
+      "interest": 0.6289,
+      "proposal": {
+        "level": "instinct",
+        "action": "hide",
+        "priority": 1.05,
+        "confidence": 0.5,
+        "rule_id": "in-anomaly-shelter",
+        "score": 1.1812
+      },
+      "knowledge": "",
+      "verdict": "",
+      "dispatcher": null
+    },
+    {
+      "index": 4,
+      "level": "instinct",
+      "title": "Восстановление в укрытии",
+      "note": "В укрытии урон прекращается и здоровье восстанавливается.",
+      "bot": [
+        1.0,
+        8.0
+      ],
+      "health": 78.0,
+      "radiation": 0.0,
+      "novelty": 0.0,
+      "fear": 0.088,
+      "interest": 0.1,
+      "proposal": null,
+      "knowledge": "",
+      "verdict": "",
+      "dispatcher": null
+    },
+    {
+      "index": 5,
+      "level": "emotion",
+      "title": "Эмоции: страх против интереса",
+      "note": "Страх тянет прочь, интерес — к объекту; побеждает исследовательский интерес, но без приближения вплотную.",
+      "bot": [
+        7.0,
+        4.6
+      ],
+      "health": 82.0,
+      "radiation": 0.3626,
+      "novelty": 0.745,
+      "fear": 0.2896,
+      "interest": 0.7705,
+      "proposal": {
+        "level": "emotion",
+        "action": "investigate",
+        "priority": 1.1,
+        "confidence": 0.7705,
+        "rule_id": "emotion:интерес",
+        "score": 0.7705
+      },
+      "knowledge": "",
+      "verdict": "",
+      "dispatcher": null
+    },
+    {
+      "index": 6,
+      "level": "thinking",
+      "title": "Мышление: безопасный эксперимент",
+      "note": "Вместо подхода агент толкает нейтральный объект манипулятором и по его отклику выявляет связь «аномалия → излучение → боль» (отклик зонда 0.80).",
+      "bot": [
+        5.8,
+        4.2
+      ],
+      "health": 82.0,
+      "radiation": 0.0,
+      "novelty": 0.5877,
+      "fear": 0.072,
+      "interest": 0.6289,
+      "proposal": {
+        "level": "thinking",
+        "action": "push_object",
+        "priority": 1.3,
+        "confidence": 0.8,
+        "rule_id": "thinking:safe_experiment",
+        "score": 1.04
+      },
+      "knowledge": "",
+      "verdict": "",
+      "dispatcher": null
+    },
+    {
+      "index": 7,
+      "level": "consciousness",
+      "title": "Сознание: новое правило в метамодели",
+      "note": "Причинная связь записана в подмодель Мира, цель и черта «осторожен к излучению» — в подмодель Себя; знание помечено для передачи другим агентам.",
+      "bot": [
+        5.8,
+        4.2
+      ],
+      "health": 82.0,
+      "radiation": 0.0,
+      "novelty": 0.5877,
+      "fear": 0.072,
+      "interest": 0.6289,
+      "proposal": null,
+      "knowledge": "аномалия излучает: при приближении возникает боль (уязвимость); безопасен дистанционный манипулятор",
+      "verdict": "допустимо",
+      "dispatcher": {
+        "authorized": true,
+        "variants": 3,
+        "allowed": 3,
+        "best": "наблюдать ситуацию (задача: Исследовать аномальную зону и понять её воздействие)"
+      }
+    },
+    {
+      "index": 8,
+      "level": "consciousness",
+      "title": "Развязка",
+      "note": "Агент составил карту опасной зоны с безопасной дистанции и готов передать знание сородичам.",
+      "bot": [
+        4.6,
+        3.6
+      ],
+      "health": 82.0,
+      "radiation": 0.0,
+      "novelty": 0.4228,
+      "fear": 0.072,
+      "interest": 0.4805,
+      "proposal": null,
+      "knowledge": "аномалия излучает: при приближении возникает боль (уязвимость); безопасен дистанционный манипулятор",
+      "verdict": "",
+      "dispatcher": null
+    }
+  ],
+  "rules": [
+    "anomaly -> radiation_pain (причинная связь, метамодель Мира)",
+    "radiation_pain > 0.30 -> retreat (рефлекс)",
+    "radiation_pain > 0.10 и health_ratio < 0.80 -> hide в укрытии (инстинкт)"
+  ],
+  "summary": {
+    "beats": 9,
+    "final_health": 82.0,
+    "knowledge": "аномалия излучает: при приближении возникает боль (уязвимость); безопасен дистанционный манипулятор",
+    "self_esteem": 0.55,
+    "experiences": 1,
+    "world_causal_rules": 4
+  }
+}

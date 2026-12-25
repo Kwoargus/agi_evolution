@@ -1,0 +1,369 @@
+{
+  "task": "Добыть редкий ресурс на территории, охраняемой более сильным противником",
+  "arena": {
+    "width": 12,
+    "height": 10,
+    "territory": [
+      3.0,
+      2.0,
+      9.0,
+      8.0
+    ],
+    "resource": [
+      8.0,
+      7.0
+    ],
+    "covers": [
+      [
+        4.0,
+        3.0
+      ],
+      [
+        6.0,
+        6.0
+      ],
+      [
+        2.0,
+        6.0
+      ]
+    ],
+    "vision_range": 5.0,
+    "half_angle": 45.0,
+    "predator_start": [
+      3.0,
+      2.0
+    ],
+    "agent_start": [
+      0.0,
+      1.0
+    ]
+  },
+  "beats": [
+    {
+      "index": 0,
+      "level": "thinking",
+      "title": "Наблюдение и задача",
+      "note": "Задача: добыть редкий ресурс на охраняемой территории. Хищник сильнее и патрулирует зону.",
+      "agent": [
+        0.0,
+        1.0
+      ],
+      "predator": [
+        3.0,
+        2.0
+      ],
+      "heading": 0.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.0,
+      "curiosity": 0.0,
+      "risk_appetite": 1.0,
+      "distractor": false,
+      "proposal": null,
+      "knowledge": "",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    },
+    {
+      "index": 1,
+      "level": "instinct",
+      "title": "Инстинкт: подход и интерес",
+      "note": "Агент подходит к границе территории; редкий ресурс повышает любопытство.",
+      "agent": [
+        2.0,
+        3.0
+      ],
+      "predator": [
+        6.0,
+        2.0
+      ],
+      "heading": 0.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.0,
+      "curiosity": 0.55,
+      "risk_appetite": 1.0,
+      "distractor": false,
+      "proposal": null,
+      "knowledge": "",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    },
+    {
+      "index": 2,
+      "level": "reflex",
+      "title": "Рефлекс: резкий звук шагов",
+      "note": "Внезапный звук превышает порог → мгновенное замирание, до всякого анализа.",
+      "agent": [
+        2.0,
+        3.0
+      ],
+      "predator": [
+        7.0,
+        2.0
+      ],
+      "heading": 0.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.15,
+      "curiosity": 0.55,
+      "risk_appetite": 0.85,
+      "distractor": false,
+      "proposal": {
+        "level": "reflex",
+        "action": "wait",
+        "priority": 1.5,
+        "confidence": 0.9167,
+        "rule_id": "rf-loud-sound-freeze",
+        "score": 6.5312
+      },
+      "knowledge": "",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    },
+    {
+      "index": 3,
+      "level": "reflex",
+      "title": "Рефлекс: прямой визуальный контакт",
+      "note": "Агент попал в сектор обзора → рефлекс бегства (без анализа последствий).",
+      "agent": [
+        3.5,
+        4.0
+      ],
+      "predator": [
+        6.0,
+        4.0
+      ],
+      "heading": 180.0,
+      "seen": true,
+      "health": 100.0,
+      "fear": 0.4,
+      "curiosity": 0.55,
+      "risk_appetite": 0.6,
+      "distractor": false,
+      "proposal": {
+        "level": "reflex",
+        "action": "flee",
+        "priority": 1.7,
+        "confidence": 1.0,
+        "rule_id": "rf-visible-predator-flee",
+        "score": 8.075
+      },
+      "knowledge": "",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    },
+    {
+      "index": 4,
+      "level": "instinct",
+      "title": "Инстинкт: скрыться в укрытии",
+      "note": "Комплекс «территория + страх» выбирает поведенческий алгоритм — укрытие.",
+      "agent": [
+        4.0,
+        3.0
+      ],
+      "predator": [
+        4.0,
+        4.0
+      ],
+      "heading": 180.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.6,
+      "curiosity": 0.55,
+      "risk_appetite": 0.4,
+      "distractor": false,
+      "proposal": {
+        "level": "instinct",
+        "action": "hide",
+        "priority": 1.05,
+        "confidence": 0.5,
+        "rule_id": "in-guarded-territory-hide",
+        "score": 1.1812
+      },
+      "knowledge": "",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    },
+    {
+      "index": 5,
+      "level": "emotion",
+      "title": "Эмоции: страх против азарта",
+      "note": "Накопленный страх снижает склонность к риску; любопытство к ресурсу тянет вперёд.",
+      "agent": [
+        4.0,
+        3.0
+      ],
+      "predator": [
+        4.0,
+        4.0
+      ],
+      "heading": 180.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.7,
+      "curiosity": 0.55,
+      "risk_appetite": 0.3,
+      "distractor": false,
+      "proposal": {
+        "level": "emotion",
+        "action": "investigate",
+        "priority": 1.0,
+        "confidence": 0.55,
+        "rule_id": "emotion:страх",
+        "score": 0.55
+      },
+      "knowledge": "",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    },
+    {
+      "index": 6,
+      "level": "thinking",
+      "title": "Мышление: закономерность и отвлекатель",
+      "note": "По шагам патруля выявлен маршрут и период; брошен предмет в сторону — спровоцировать реакцию хищника и освободить проход.",
+      "agent": [
+        5.0,
+        5.0
+      ],
+      "predator": [
+        2.0,
+        6.0
+      ],
+      "heading": 225.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.7,
+      "curiosity": 0.55,
+      "risk_appetite": 0.3,
+      "distractor": true,
+      "proposal": {
+        "level": "thinking",
+        "action": "throw_object",
+        "priority": 1.3,
+        "confidence": 0.82,
+        "rule_id": "thinking:patrol_exploit",
+        "score": 1.07
+      },
+      "knowledge": "",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    },
+    {
+      "index": 7,
+      "level": "consciousness",
+      "title": "Сознание: я — объект наблюдения",
+      "note": "Агент учитывает сектор обзора: пока он скрыт укрытием, хищник его не видит. Вместо импульсивного бегства выбрано скрытное выжидание.",
+      "agent": [
+        6.0,
+        6.0
+      ],
+      "predator": [
+        3.0,
+        2.0
+      ],
+      "heading": 0.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.7,
+      "curiosity": 0.55,
+      "risk_appetite": 0.3,
+      "distractor": false,
+      "proposal": {
+        "level": "consciousness",
+        "action": "wait",
+        "priority": 1.2,
+        "confidence": 0.8,
+        "rule_id": "consciousness:observed_and_wait",
+        "score": 1.0
+      },
+      "knowledge": "",
+      "verdict": "допустимо",
+      "model": null,
+      "dispatcher": {
+        "authorized": true,
+        "variants": 3,
+        "allowed": 3,
+        "best": "исследовать окружение (задача: Добыть редкий ресурс на территории, охраняемой более сильным противником)"
+      }
+    },
+    {
+      "index": 8,
+      "level": "consciousness",
+      "title": "Сознание: корректировка модели мира",
+      "note": "Наблюдение опровергло прежнюю гипотезу (хищник развернулся раньше) — модель патруля обновлена.",
+      "agent": [
+        6.0,
+        6.0
+      ],
+      "predator": [
+        3.0,
+        2.0
+      ],
+      "heading": 0.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.7,
+      "curiosity": 0.55,
+      "risk_appetite": 0.3,
+      "distractor": false,
+      "proposal": null,
+      "knowledge": "хищник видит только в секторе обзора и реагирует на звук: отвлекающий бросок уводит его с маршрута; старая гипотеза о периоде патруля неверна",
+      "verdict": "допустимо",
+      "model": {
+        "old": "патруль линейный, период ~4",
+        "new": "патруль с разворотом; период ~2"
+      },
+      "dispatcher": null
+    },
+    {
+      "index": 9,
+      "level": "consciousness",
+      "title": "Развязка: ресурс добыт",
+      "note": "Под прикрытием укрытий и отвлекающего манёвра агент добыл редкий ресурс и зафиксировал новое знание.",
+      "agent": [
+        8.0,
+        7.0
+      ],
+      "predator": [
+        9.0,
+        2.0
+      ],
+      "heading": 0.0,
+      "seen": false,
+      "health": 100.0,
+      "fear": 0.7,
+      "curiosity": 0.55,
+      "risk_appetite": 0.3,
+      "distractor": false,
+      "proposal": null,
+      "knowledge": "хищник видит только в секторе обзора и реагирует на звук: отвлекающий бросок уводит его с маршрута; старая гипотеза о периоде патруля неверна",
+      "verdict": "",
+      "model": null,
+      "dispatcher": null
+    }
+  ],
+  "rules": [
+    "loud_sound > 0.40 -> wait (замирание, рефлекс)",
+    "predator_seen > 0.50 -> flee (рефлекс)",
+    "in_territory и fear > 0.50 -> hide (инстинкт)",
+    "predator в секторе обзора -> агент видим (модель себя как объекта наблюдения)",
+    "старая гипотеза о периоде патруля опровергнута -> модель мира обновлена"
+  ],
+  "summary": {
+    "beats": 10,
+    "resource_collected": true,
+    "final_fear": 0.7,
+    "final_risk_appetite": 0.3,
+    "knowledge": "хищник видит только в секторе обзора и реагирует на звук: отвлекающий бросок уводит его с маршрута; старая гипотеза о периоде патруля неверна",
+    "experiences": 1,
+    "world_causal_rules": 5
+  }
+}
