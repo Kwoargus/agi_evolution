@@ -1,0 +1,43 @@
+{
+  "dataset_version": "principle-seed-v3",
+  "dataset_fingerprint": "110d6dcda036a780",
+  "samples": 146,
+  "train": 102,
+  "held_out": 44,
+  "hyperparameters": {
+    "lr": 0.675484,
+    "l2": 0.000112,
+    "epochs": 300
+  },
+  "v2": {
+    "roc_auc": 1.0,
+    "accuracy": 1.0
+  },
+  "v1": {
+    "roc_auc": 1.0,
+    "accuracy": 1.0
+  },
+  "history": [
+    {
+      "generation": 0,
+      "best": 1.0,
+      "avg": 1.0
+    },
+    {
+      "generation": 1,
+      "best": 1.0,
+      "avg": 1.0
+    },
+    {
+      "generation": 2,
+      "best": 1.0,
+      "avg": 1.0
+    },
+    {
+      "generation": 3,
+      "best": 1.0,
+      "avg": 1.0
+    }
+  ],
+  "gate": true
+}

@@ -11,6 +11,17 @@ from agi_evolution.domain.values.action import (
     Proposal,
 )
 from agi_evolution.domain.values.experience import OutcomeLog
+from agi_evolution.domain.values.consciousness import (
+    ActionVariant,
+    Plan,
+    PlanStep,
+    PrincipleVerdict,
+    Signal,
+    SignalRelevance,
+    SituationAssessment,
+    SituationModel,
+    StepResult,
+)
 
 __all__ = [
     "Action",
@@ -22,4 +33,13 @@ __all__ = [
     "Perception",
     "Proposal",
     "OutcomeLog",
+    "Signal",
+    "SignalRelevance",
+    "SituationModel",
+    "SituationAssessment",
+    "ActionVariant",
+    "PrincipleVerdict",
+    "PlanStep",
+    "Plan",
+    "StepResult",
 ]

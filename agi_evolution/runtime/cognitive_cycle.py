@@ -9,15 +9,24 @@ It does not know how the body is built and does not render anything.
 
 from __future__ import annotations
 
+import os
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from agi_evolution.domain.values.action import Action, Decision, Perception, Proposal
 from agi_evolution.domain.entities.genome import BotGenome
+from agi_evolution.domain.values.consciousness import ActionVariant
 from agi_evolution.runtime.action_executor import Executor
+from agi_evolution.runtime.consciousness_runtime import MetamodelBridge, situation_changed
 from agi_evolution.domain.values.experience import OutcomeLog
 from agi_evolution.cognition import Skill, build_skills
+from agi_evolution.cognition.consciousness.metrics import AwarenessMetrics
+from agi_evolution.cognition.consciousness.dispatcher import (
+    build_default_dispatcher,
+    signals_from_perception,
+    variant_to_action_kind,
+)
 
 
 @dataclass
@@ -29,6 +38,18 @@ class MindConfig:
     failure_penalty: float = 1.5
     failure_window: int = 12
     failure_limit: int = 3
+    # [ru] Диспетчер сознания (6 блоков) по умолчанию выключен: включение не
+    #      меняет поведение существующих сценариев и включается точечно.
+    # [en] The consciousness dispatcher (6 blocks) is off by default: turning it
+    #      on does not change existing scenarios and is enabled selectively.
+    dispatcher_enabled: bool = False
+    dispatcher_variants: int = 3
+    dispatcher_relevance_threshold: float = 0.0
+    # [ru] Выключатели опасных действий: виды действий, которые сознание не
+    #      пропускает. Дополняются переменной окружения AGI_FORBIDDEN_ACTIONS.
+    # [en] Dangerous-action switches: action kinds consciousness never lets
+    #      through. Extended by the AGI_FORBIDDEN_ACTIONS environment variable.
+    forbidden_action_kinds: Tuple[str, ...] = ()
 
 
 class Mind:
@@ -51,6 +72,8 @@ class Mind:
         knowledge: Any = None,
         moral_filter: Any = None,
         emotion_graph: Any = None,
+        dispatcher: Any = None,
+        metamodel: Any = None,
     ) -> None:
         self.genome = genome
         self.body = body
@@ -80,6 +103,27 @@ class Mind:
         self.last_decision: Optional[Decision] = None
         self.last_perception: Optional[Perception] = None
         self.step_count = 0
+        # [ru] Диспетчер сознания и последняя трасса его прохода.
+        # [en] Consciousness dispatcher and its last pass trace.
+        self.dispatcher = dispatcher
+        self.last_deliberation: Any = None
+        # [ru] Мета-модель (подграфы Мира/Социума/Себя) и её мост опыта.
+        # [en] Meta-model (World/Society/Self subgraphs) and its experience bridge.
+        self.metamodel = metamodel
+        self._experience = MetamodelBridge(metamodel) if metamodel is not None else None
+        # [ru] Буфер активного плана и признак необходимости перепланировки.
+        # [en] Active plan buffer and the replanning flag.
+        self.active_plan: Any = None
+        self.plan_index = 0
+        self._plan_start_perception: Optional[Perception] = None
+        self._last_task = ""
+        # [ru] Выключатели опасных действий и метрики осознанности.
+        # [en] Dangerous-action switches and awareness metrics.
+        env_forbidden = os.environ.get("AGI_FORBIDDEN_ACTIONS", "")
+        self.forbidden_kinds = set(self.config.forbidden_action_kinds) | {
+            kind.strip() for kind in env_forbidden.split(",") if kind.strip()
+        }
+        self.awareness = AwarenessMetrics()
 
     # ------------------------------------------------------------------ lookup
     def skills_by_kind(self, kind: str) -> List[Skill]:
@@ -135,6 +179,104 @@ class Mind:
 
     def _consciousness(self) -> Optional[Skill]:
         return self.skill("consciousness")
+
+    def _ensure_dispatcher(self):
+        """[ru] Ленивая сборка диспетчера сознания на детерминированных заглушках."""
+        if self.dispatcher is None:
+            self.dispatcher = build_default_dispatcher(
+                max_variants=self.config.dispatcher_variants,
+                relevance_threshold=self.config.dispatcher_relevance_threshold,
+            )
+        return self.dispatcher
+
+    def deliberate(self, perception: Perception, existing: Optional[List[Proposal]] = None) -> Any:
+        """
+        [ru] Прогнать шесть блоков сознания по текущему восприятию и сохранить
+        трассу в ``last_deliberation``. Действия не исполняются — это решение.
+        """
+        dispatcher = self._ensure_dispatcher()
+        context = perception.context if isinstance(perception, Perception) else {}
+        task = str(context.get("task") or context.get("goal") or "поведение бота")
+        signals = signals_from_perception(perception)
+        result = dispatcher.run(task, signals, existing=existing)
+        self.last_deliberation = result
+        self.awareness.observe_deliberation(result)
+        return result
+
+    @staticmethod
+    def _task_from(perception: Perception) -> str:
+        context = perception.context if isinstance(perception, Perception) else {}
+        return str(context.get("task") or context.get("goal") or "поведение бота")
+
+    def _plan_proposal(self, perception: Perception, existing: List[Proposal]) -> Optional[Proposal]:
+        """
+        [ru] Ведёт активный план: строит его при необходимости (или при смене
+        ситуации) и предлагает следующий шаг как действие бота.
+        """
+        if self.active_plan is None or situation_changed(self._plan_start_perception, perception):
+            deliberation = self.deliberate(perception, existing)
+            self.active_plan = deliberation.plan
+            self.plan_index = 0
+            self._plan_start_perception = perception
+            self._last_task = self._task_from(perception)
+            if self.active_plan is not None:
+                self.awareness.note_plan_start()
+        if self.active_plan is None or not getattr(self.active_plan, "steps", ()):
+            return None
+        if self.plan_index >= len(self.active_plan.steps):
+            self.active_plan = None
+            self._plan_start_perception = None
+            return None
+        step = self.active_plan.steps[self.plan_index]
+        kind = variant_to_action_kind(
+            ActionVariant(id="step", steps=(step.action,), description=step.action)
+        )
+        if kind is None:
+            self.plan_index += 1
+            return self._plan_proposal(perception, existing)
+        return Proposal(
+            skill_id="consciousness:plan",
+            level="consciousness",
+            action=Action(kind),
+            priority=1.2,
+            confidence=0.7,
+            latency_ms=1.0,
+            risk=0.1,
+            rule_id="consciousness:plan",
+            explanation={"step": step.action, "index": self.plan_index, "task": self._last_task},
+        )
+
+    def _advance_plan(self, result) -> None:
+        """[ru] После шага продвинуть план; неудача или конец плана — перепланировка."""
+        if self.active_plan is None:
+            return
+        self.awareness.note_plan_step(bool(result.success))
+        self.plan_index += 1
+        if not result.success:
+            self.awareness.note_plan_failure()
+            self.active_plan = None
+            self._plan_start_perception = None
+        elif self.plan_index >= len(self.active_plan.steps):
+            self.awareness.note_plan_finish()
+            self.active_plan = None
+            self._plan_start_perception = None
+
+    def _record_experience(self, result) -> None:
+        """[ru] Записать опыт в подграф Себя и обновить доверие в Социуме."""
+        if self._experience is None:
+            return
+        if result.action.kind == "wait" or result.reason == "bot_dead":
+            return
+        self._experience.record(
+            event=self._last_task or "step",
+            action=result.action.kind,
+            success=result.success,
+            reward=result.reward,
+        )
+        if result.action.kind in ("share_food", "share_knowledge", "greet"):
+            self._experience.record_interaction(
+                str(result.action.target or "peer"), result.action.kind, result.success
+            )
 
     def _failure_keys(self, rule_id: Optional[str], skill_id: Optional[str], kind: str) -> List[str]:
         keys = []
@@ -241,6 +383,17 @@ class Mind:
         if thinking_proposal is not None:
             proposals.append(thinking_proposal)
 
+        # [ru] Сознание: диспетчер 6 блоков строит план, затем Mind исполняет его
+        #      пошагово (блок 6 — через Executor в Bot.step). Смена ситуации или
+        #      неудача шага запускают перепланировку с блока 1.
+        # [en] Consciousness: the 6-block dispatcher builds a plan; Mind then runs
+        #      it step by step (block 6 via the Executor in Bot.step). A situation
+        #      change or a failed step triggers replanning from block 1.
+        if self.config.dispatcher_enabled:
+            plan_proposal = self._plan_proposal(perception, proposals)
+            if plan_proposal is not None:
+                proposals.append(plan_proposal)
+
         # [ru] В укрытии тело недосягаемо: хищник и огонь не причиняют вреда,
         #      поэтому бегства внутри не бывает — каждый такой шаг только
         #      выталкивает тело на открытое место и тратит время. Внутри
@@ -271,6 +424,12 @@ class Mind:
             proposal.copy_with(penalty=self._failure_penalty(proposal))
             for proposal in proposals
         ]
+        # [ru] Выключатели опасных действий: запрещённые виды действий не проходят
+        #      дальше независимо от приоритета источника.
+        # [en] Dangerous-action switches: forbidden kinds never pass further,
+        #      regardless of the source priority.
+        if self.forbidden_kinds:
+            proposals = [p for p in proposals if p.action.kind not in self.forbidden_kinds]
         # [ru] Правило, которое шаг за шагом не исполняется, отстраняется на
         #      время окна: бот не должен топтаться на месте ради действия,
         #      которое тело физически не может выполнить. Если осталось ничего
@@ -387,6 +546,10 @@ class Mind:
                     skill.record_outcome(result)
                 except Exception as exc:  # pragma: no cover - defensive
                     skill.last_error = f"{type(exc).__name__}: {exc}"
+        # [ru] Сознание: продвинуть активный план и записать опыт/доверие.
+        # [en] Consciousness: advance the active plan and record experience/trust.
+        self._advance_plan(result)
+        self._record_experience(result)
 
     def reset_runtime(self, *, full: bool = False) -> None:
         self.last_proposals = []
@@ -394,6 +557,10 @@ class Mind:
         self.last_perception = None
         self.step_count = 0
         self.recent_failures.clear()
+        self.active_plan = None
+        self.plan_index = 0
+        self._plan_start_perception = None
+        self.last_deliberation = None
         for skill in self.skills.values():
             skill.reset()
         if full:
@@ -415,4 +582,5 @@ class Mind:
             },
             "last_decision": self.last_decision.to_dict() if self.last_decision else None,
             "outcomes": self.outcomes.stats(),
+            "awareness": self.awareness.summary(),
         }

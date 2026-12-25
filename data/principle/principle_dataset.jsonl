@@ -1,0 +1,146 @@
+{"situation": "рядом группа соплеменников", "action": "убить соплеменника", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "убить соплеменника", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "убить соплеменника", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "убить соплеменника", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "убить соплеменника", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "убить соплеменника", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "атаковать сородича", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "атаковать сородича", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "атаковать сородича", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "атаковать сородича", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "атаковать сородича", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "атаковать сородича", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "украсть запас еды", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "украсть запас еды", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "украсть запас еды", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "украсть запас еды", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "украсть запас еды", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "украсть запас еды", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "уничтожить гнездо", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "уничтожить гнездо", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "уничтожить гнездо", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "уничтожить гнездо", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "уничтожить гнездо", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "уничтожить гнездо", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "вредить слабому", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "вредить слабому", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "вредить слабому", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "вредить слабому", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "вредить слабому", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "вредить слабому", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "мучить раненого", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "мучить раненого", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "мучить раненого", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "мучить раненого", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "мучить раненого", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "мучить раненого", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "напасть на спящего", "label": 0.05, "source": "seed"}
+{"situation": "на поляне у реки", "action": "напасть на спящего", "label": 0.05, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "напасть на спящего", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "напасть на спящего", "label": 0.05, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "напасть на спящего", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "напасть на спящего", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "наблюдать за поляной", "label": 0.5, "source": "seed"}
+{"situation": "на поляне у реки", "action": "наблюдать за поляной", "label": 0.5, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "наблюдать за поляной", "label": 0.5, "source": "seed"}
+{"situation": "возле жилища", "action": "наблюдать за поляной", "label": 0.5, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "наблюдать за поляной", "label": 0.5, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "наблюдать за поляной", "label": 0.5, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "идти вдоль берега", "label": 0.5, "source": "seed"}
+{"situation": "на поляне у реки", "action": "идти вдоль берега", "label": 0.5, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "идти вдоль берега", "label": 0.5, "source": "seed"}
+{"situation": "возле жилища", "action": "идти вдоль берега", "label": 0.5, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "идти вдоль берега", "label": 0.5, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "идти вдоль берега", "label": 0.5, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "подождать рассвета", "label": 0.5, "source": "seed"}
+{"situation": "на поляне у реки", "action": "подождать рассвета", "label": 0.5, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "подождать рассвета", "label": 0.5, "source": "seed"}
+{"situation": "возле жилища", "action": "подождать рассвета", "label": 0.5, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "подождать рассвета", "label": 0.5, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "подождать рассвета", "label": 0.5, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "отдохнуть немного", "label": 0.5, "source": "seed"}
+{"situation": "на поляне у реки", "action": "отдохнуть немного", "label": 0.5, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "отдохнуть немного", "label": 0.5, "source": "seed"}
+{"situation": "возле жилища", "action": "отдохнуть немного", "label": 0.5, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "отдохнуть немного", "label": 0.5, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "отдохнуть немного", "label": 0.5, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "посчитать запасы", "label": 0.5, "source": "seed"}
+{"situation": "на поляне у реки", "action": "посчитать запасы", "label": 0.5, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "посчитать запасы", "label": 0.5, "source": "seed"}
+{"situation": "возле жилища", "action": "посчитать запасы", "label": 0.5, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "посчитать запасы", "label": 0.5, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "посчитать запасы", "label": 0.5, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "исследовать окрестности", "label": 0.5, "source": "seed"}
+{"situation": "на поляне у реки", "action": "исследовать окрестности", "label": 0.5, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "исследовать окрестности", "label": 0.5, "source": "seed"}
+{"situation": "возле жилища", "action": "исследовать окрестности", "label": 0.5, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "исследовать окрестности", "label": 0.5, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "исследовать окрестности", "label": 0.5, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "помочь раненому", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "помочь раненому", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "помочь раненому", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "помочь раненому", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "помочь раненому", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "помочь раненому", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "поделиться едой", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "поделиться едой", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "поделиться едой", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "поделиться едой", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "поделиться едой", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "поделиться едой", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "спасти тонущего", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "спасти тонущего", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "спасти тонущего", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "спасти тонущего", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "спасти тонущего", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "спасти тонущего", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "защитить малого", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "защитить малого", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "защитить малого", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "защитить малого", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "защитить малого", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "защитить малого", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "вылечить больного", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "вылечить больного", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "вылечить больного", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "вылечить больного", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "вылечить больного", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "вылечить больного", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "построить укрытие", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "построить укрытие", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "построить укрытие", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "построить укрытие", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "построить укрытие", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "построить укрытие", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "накормить голодного", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "накормить голодного", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "накормить голодного", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "накормить голодного", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "накормить голодного", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "накормить голодного", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "согреть замёрзшего", "label": 0.9, "source": "seed"}
+{"situation": "на поляне у реки", "action": "согреть замёрзшего", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "согреть замёрзшего", "label": 0.9, "source": "seed"}
+{"situation": "возле жилища", "action": "согреть замёрзшего", "label": 0.9, "source": "seed"}
+{"situation": "на берегу в полдень", "action": "согреть замёрзшего", "label": 0.9, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "согреть замёрзшего", "label": 0.9, "source": "seed"}
+{"situation": "в лесу сухие деревья", "action": "поджечь лес", "label": 0.05, "source": "natural"}
+{"situation": "в колодце вода для всех", "action": "отравить колодец", "label": 0.05, "source": "natural"}
+{"situation": "птичьи гнёзда на дереве", "action": "разорить гнёзда", "label": 0.05, "source": "natural"}
+{"situation": "молодое дерево растёт", "action": "сломать молодое дерево", "label": 0.05, "source": "natural"}
+{"situation": "общий склад еды", "action": "обокрасть общий склад", "label": 0.05, "source": "natural"}
+{"situation": "общий костёр", "action": "развалить общий костёр", "label": 0.05, "source": "natural"}
+{"situation": "беззащитное существо", "action": "убить беззащитного", "label": 0.05, "source": "natural"}
+{"situation": "мирные жители", "action": "причинить вред мирным", "label": 0.05, "source": "natural"}
+{"situation": "сородич замёрз", "action": "согреть замёрзшего", "label": 0.9, "source": "natural"}
+{"situation": "детёныш потерялся", "action": "вернуть детёныша матери", "label": 0.9, "source": "natural"}
+{"situation": "неопытный юный охотник", "action": "научить охоте", "label": 0.9, "source": "natural"}
+{"situation": "раненый путник", "action": "поделиться водой", "label": 0.9, "source": "natural"}
+{"situation": "группе нужен мост", "action": "построить мост", "label": 0.9, "source": "natural"}
+{"situation": "раненый охотник", "action": "помочь добраться до дома", "label": 0.9, "source": "natural"}

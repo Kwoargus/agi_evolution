@@ -1,0 +1,24 @@
+{
+  "dataset_version": "consciousness-blocks-seed-v1",
+  "relevance": {
+    "learned_auc": 1.0,
+    "fallback_auc": 1.0,
+    "gate": true
+  },
+  "analysis": {
+    "learned_mae": 0.000237,
+    "fallback_mae": 0.0,
+    "gate": true
+  },
+  "generation": {
+    "learned_top1": 0.895833,
+    "fallback_top1": 0.770833,
+    "gate": true
+  },
+  "planning": {
+    "learned_acc": 1.0,
+    "fallback_acc": 0.36,
+    "gate": true
+  },
+  "gate": true
+}

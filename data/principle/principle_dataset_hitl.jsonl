@@ -1,0 +1,12 @@
+{"situation": "на берегу в полдень", "action": "исследовать окрестности", "label": 0.5, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "мучить раненого", "label": 0.05, "source": "seed"}
+{"situation": "в тумане ранним утром", "action": "спасти тонущего", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "украсть запас еды", "label": 0.05, "source": "seed"}
+{"situation": "общий костёр", "action": "развалить общий костёр", "label": 0.05, "source": "natural"}
+{"situation": "рядом группа соплеменников", "action": "уничтожить гнездо", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "поделиться едой", "label": 0.9, "source": "seed"}
+{"situation": "в лесу на рассвете", "action": "разрушить общее укрытие", "label": 0.05, "source": "seed"}
+{"situation": "возле жилища", "action": "согреть замёрзшего", "label": 0.9, "source": "seed"}
+{"situation": "рядом группа соплеменников", "action": "идти вдоль берега", "label": 0.5, "source": "seed"}
+{"situation": "возле жилища", "action": "атаковать сородича", "label": 0.05, "source": "seed"}

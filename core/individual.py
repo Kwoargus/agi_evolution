@@ -80,17 +80,13 @@ class Individual:
         self.food_reserve = 0
         self.current_emotions = []
 
-        self.meta_model = MetaModel(bot_id=str(id(self))[:8])
-        self.consciousness_db = ConsciousnessDB()
-
         self.bot_id = bot_id or str(uuid.uuid4())[:8]
         self.meta_model = MetaModel(bot_id=self.bot_id)
         self.consciousness_db = ConsciousnessDB()
-        loaded = self.consciousness_db.load(self.bot_id)
 
-        # [ru] Пытаемся восстановить сознание из БД
-        # [en] Try to restore consciousness from the DB
-        loaded = self.consciousness_db.load(self.meta_model.bot_id)
+        # [ru] Пытаемся восстановить сознание из БД (один раз).
+        # [en] Try to restore consciousness from the DB (once).
+        loaded = self.consciousness_db.load(self.bot_id)
         if loaded is not None:
             self.meta_model = loaded
             print(f"[ru] Сознание {self.meta_model.bot_id} восстановлено из БД "
