@@ -31,7 +31,6 @@ import json
 import random
 import re
 import time
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -91,36 +90,20 @@ def _chunk(text: str, size: int = 8000, overlap: int = 400) -> List[str]:
 
 def _chat(base_url: str, model: str, prompt: str, *, timeout: int, max_tokens: int,
           no_think: bool = True, attempts: int = 3) -> str:
-    payload: Dict[str, Any] = {
-        "model": model,
-        "temperature": 0,
-        "max_tokens": max_tokens,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": prompt},
-        ],
-    }
-    if no_think:
-        payload["chat_template_kwargs"] = {"enable_thinking": False}
-        payload["reasoning_effort"] = "none"
-    body = json.dumps(payload).encode("utf-8")
-    last: Optional[BaseException] = None
-    for attempt in range(max(1, attempts)):
-        try:
-            request = urllib.request.Request(
-                base_url.rstrip("/") + "/chat/completions",
-                data=body,
-                headers={"Content-Type": "application/json"},
-            )
-            with urllib.request.urlopen(request, timeout=timeout) as response:
-                data = json.load(response)
-            return str(data["choices"][0]["message"].get("content") or "")
-        except Exception as exc:  # noqa: BLE001
-            last = exc
-            if attempt + 1 >= attempts:
-                raise
-            time.sleep(1.5 * (attempt + 1))
-    raise last if last else RuntimeError("unreachable")
+    # [ru] Делегируем общему клиенту инфраструктуры (без дублирования HTTP-кода).
+    # [en] Delegate to the shared infrastructure client (no duplicated HTTP code).
+    from agi_evolution.infrastructure.language.llm_client import OpenAICompatibleLLM
+
+    client = OpenAICompatibleLLM(
+        base_url=base_url,
+        model=model,
+        timeout=timeout,
+        max_tokens=max_tokens,
+        system_prompt=SYSTEM_PROMPT,
+        no_think=no_think,
+        attempts=attempts,
+    )
+    return client.generate(prompt)
 
 
 def _parse_records(content: str) -> List[Dict[str, Any]]:
