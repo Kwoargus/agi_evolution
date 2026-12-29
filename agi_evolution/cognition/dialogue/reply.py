@@ -65,12 +65,27 @@ class TemplateComposer:
             return answer.strip()
         hypothesis = think.get("hypothesis")
         if isinstance(hypothesis, dict):
-            task = str(hypothesis.get("task") or "").strip()
-            if task:
-                return f"Полагаю, речь о «{task}»."
-        text = (context.message.text or "").strip()
-        if text:
-            return f"Я услышал: «{text}»."
+            device = hypothesis.get("invented_device")
+            if isinstance(device, dict) and device.get("name"):
+                return f"Вижу решение: «{device['name']}»."
+            description = str(hypothesis.get("description") or "").strip()
+            if description:
+                return description
+        analogies = think.get("analogies")
+        if analogies:
+            best = analogies[0] if isinstance(analogies[0], dict) else {}
+            source = str(best.get("source") or "").strip()
+            similarity = best.get("similarity")
+            if source and isinstance(similarity, (int, float)):
+                return f"Это похоже на «{source}» (сходство {float(similarity):.2f})."
+            if source:
+                return f"Это похоже на «{source}»."
+        clarified = str(think.get("clarified_task") or "").strip()
+        raw = (context.message.text or "").strip()
+        if clarified and clarified != raw:
+            return f"Понимаю задачу как «{clarified}»."
+        if raw:
+            return f"Я услышал: «{raw}»."
         return "Я здесь и слушаю."
 
     @staticmethod

@@ -16,6 +16,7 @@ import unittest
 from agi_evolution.domain.entities.genome import BotGenome
 from agi_evolution.domain.ports.dialogue import MessageChannel, ReplyComposer
 from agi_evolution.domain.values.message import ChatMessage, ChatRole, ReplyDraft
+from agi_evolution.knowledge.graphs import InMemoryKnowledgeProvider
 from agi_evolution.runtime.agent import Bot
 from agi_evolution.runtime.conversation import ConversationSession
 from agi_evolution.runtime.embodiment import GridBody
@@ -95,6 +96,26 @@ class ChatPipelineTests(unittest.TestCase):
         self.assertIn("modulation", step.emotion)
         self.assertEqual(step.tone, "настороженно")
         self.assertIn("настороженно", reply.text)
+
+    def test_knowledge_makes_reply_meaningful(self) -> None:
+        provider = InMemoryKnowledgeProvider(entries=[
+            {"task": "как построить мост через реку", "tags": ["мост", "река"],
+             "action": "строить"},
+        ])
+        session = ConversationSession(_bot(), knowledge=provider)
+        reply = session.reply("подскажи, как построить мост через реку")
+        step = session.steps[-1]
+        # thinking engaged (a message is a task) and found knowledge
+        self.assertTrue(step.thinking.get("activated"))
+        self.assertTrue(step.thinking.get("analogies"))
+        # the reply references the knowledge source, not just an echo
+        self.assertIn("мост", reply.text.lower())
+        self.assertIn("похоже", reply.text.lower())
+
+    def test_without_knowledge_still_replies(self) -> None:
+        session = ConversationSession(_bot())
+        reply = session.reply("просто привет")
+        self.assertTrue(reply.text.strip())
 
     def test_second_turn_carries_history(self) -> None:
         session = ConversationSession(_bot())

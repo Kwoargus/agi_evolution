@@ -64,6 +64,7 @@ class ConversationSession:
         agent: Any,
         *,
         composer: Optional[Any] = None,
+        knowledge: Optional[Any] = None,
         history_limit: int = 40,
         bot_id: Optional[str] = None,
         position: Optional[Tuple[float, float]] = None,
@@ -73,6 +74,15 @@ class ConversationSession:
         self.agent = agent
         # Accept either a Bot (use its mind) or a bare Mind.
         self.mind = getattr(agent, "mind", agent)
+        # [ru] Источник знаний для мышления (граф знаний). Если задан, он
+        #      подставляется в thinking-скилы (иначе мышление работает без знаний).
+        # [en] Knowledge source for thinking (knowledge graph). When given, it is
+        #      injected into the thinking skills (otherwise thinking runs blind).
+        self.knowledge = knowledge
+        if knowledge is not None:
+            for skill in (getattr(self.mind, "skills", {}) or {}).values():
+                if getattr(skill, "kind", "") == "thinking":
+                    skill.provider = knowledge
         self.composer = composer if composer is not None else TemplateComposer()
         resolved_id = bot_id or getattr(agent, "bot_id", None) or "bot"
         self.context = DialogueContext(

@@ -36,6 +36,11 @@ def build_message_perception(
     context: Dict[str, Any] = {
         "task": text,
         "goal": text,
+        # [ru] Сообщение — это задача, требующая осмысления: мышление включается
+        #      даже когда нижние уровни дали своё предложение.
+        # [en] A message is a task that needs thought: thinking engages even when
+        #      the lower levels produced their own proposal.
+        "requires_planning": True,
         "dialogue": [
             item.to_dict() for item in turns[-DIALOGUE_HISTORY_IN_PERCEPTION:]
         ],
