@@ -1,6 +1,8 @@
 # ADR 0002: legacy file-by-file migration plan
 
-- Status: proposed; **not executed**
+- Status: **superseded by `Docs/adr/0004-legacy-isolation.md`** (2026-12-29). Стратегия изменена:
+  legacy изолирован в `legacy/` (Потоки 1–3), а не мигрирован пофайлово в `agi_evolution/`.
+  Документ сохранён как исторический план file-by-file миграции.
 - Date: 2026-12-07
 - Scope: remaining legacy code under `core/`, `models/`, `db/`, `sensors/`, `pipelines/`, `viz/`, `scripts/`, `experiments/` and `tests/`.
 - Precondition: ADR 0001 is implemented. The new stack lives in `agi_evolution/`, old paths are shims, and `tests/test_bot_stack.py`, `tests/test_shims.py`, `tests/architecture/test_dependency_rules.py` are green.

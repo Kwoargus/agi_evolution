@@ -1,1 +1,0 @@
-../../agi_evolution/infrastructure/persistence/migrations/0002_bot_tables.sql

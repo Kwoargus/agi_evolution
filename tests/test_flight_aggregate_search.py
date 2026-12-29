@@ -18,10 +18,8 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "scripts"
-for path in (ROOT, SCRIPTS):
-    if str(path) not in sys.path:
-        sys.path.insert(0, str(path))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from agi_evolution.domain.entities.knowledge_graph import KnowledgeGraph
 from agi_evolution.knowledge.flight_primitives import (
@@ -321,7 +319,7 @@ class AggregateEnumerationAndScoringTests(unittest.TestCase):
 
 class AggregateDrawingTests(unittest.TestCase):
     def test_classifier_and_analyzer_recognize_flight_primitives(self):
-        from blueprint_art import analyze_aggregate, classify_node
+        from agi_evolution.applications.experiments.blueprint_art import analyze_aggregate, classify_node
 
         self.assertEqual(classify_node("воздушный шар"), "balloon")
         self.assertEqual(classify_node("конная упряжка"), "horse_team")
@@ -353,7 +351,7 @@ class AggregateDrawingTests(unittest.TestCase):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         from PIL import Image
-        from blueprint_art import draw_aggregate_scene
+        from agi_evolution.applications.experiments.blueprint_art import draw_aggregate_scene
 
         cases = [
             (

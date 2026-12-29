@@ -1,0 +1,567 @@
+# core/evolution.py
+"""
+[ru] Движок эволюции с поддержкой GAN и визуализацией.
+[en] Evolution engine with GAN support and visualization.
+"""
+
+import time
+import numpy as np
+from typing import List, Dict, Optional, Tuple, Any
+
+from legacy.core.population import Population
+from legacy.db.connector import save_generation, save_genome
+from legacy.models.gan import GAN, PatternEvaluator, PatternRepository
+
+
+class EvolutionEngine:
+    """
+    [ru] Движок эволюции ботов с использованием GAN.
+    [en] Bot evolution engine using GAN.
+    """
+
+    def __init__(self, world, population_size: int = 20, generations: int = 50,
+                 steps_per_episode: int = 500, elite_count: int = 2,
+                 mutation_rate: float = 0.1, use_gan: bool = True,
+                 gan_training_epochs: int = 5, visualize: bool = True):
+        """
+        [ru] Инициализирует движок эволюции.
+        Args:
+            [ru] world: Объект мира
+            [ru] population_size: Размер популяции
+            [ru] generations: Количество поколений
+            [ru] steps_per_episode: Шагов за эпизод
+            [ru] elite_count: Количество элитных особей
+            [ru] mutation_rate: Скорость мутации
+            [ru] use_gan: Использовать GAN
+            [ru] gan_training_epochs: Эпох обучения GAN
+            [ru] visualize: Включить визуализацию
+
+        [en] Initializes the evolution engine.
+        Args:
+            [en] world: World object
+            [en] population_size: Population size
+            [en] generations: Number of generations
+            [en] steps_per_episode: Steps per episode
+            [en] elite_count: Number of elite individuals
+            [en] mutation_rate: Mutation rate
+            [en] use_gan: Use GAN
+            [en] gan_training_epochs: GAN training epochs
+            [en] visualize: Enable visualization
+        """
+        self.world = world
+        self.population = Population(population_size, world)
+        self.generations = generations
+        self.steps_per_episode = steps_per_episode
+        self.elite_count = elite_count
+        self.mutation_rate = mutation_rate
+        self.best_fitness_history = []
+        self.gan_stats = []
+        self.visualize = visualize
+
+        self.use_gan = use_gan
+        self.gan_training_epochs = gan_training_epochs
+
+        # ============================================================
+        # [ru] ИНИЦИАЛИЗАЦИЯ GAN
+        # [en] GAN INITIALIZATION
+        # ============================================================
+        if use_gan:
+            self.gan = GAN(
+                latent_dim=128,
+                pattern_dim=47,
+                batch_size=16,
+                state_dim=21,
+                action_dim=4
+            )
+
+            self.pattern_repository = PatternRepository()
+            self.pattern_evaluator = PatternEvaluator(
+                self.gan.discriminator,
+                self.gan.generator
+            )
+
+            # ============================================================
+            # [ru] ИНИЦИАЛИЗАЦИЯ ИНСТИНКТОВ
+            # [en] INSTINCTS INITIALIZATION
+            # ============================================================
+            try:
+                from legacy.models.instinct_gan import InstinctGAN
+                from legacy.core.instinct_evolution import InstinctEvolutionEngine
+
+                self.instinct_gan = InstinctGAN(
+                    latent_dim=64,
+                    pattern_dim=256,
+                    batch_size=8
+                )
+
+                self.instinct_engine = InstinctEvolutionEngine(
+                    population_size=20,
+                    pattern_dim=256,
+                    gan_generator=self.instinct_gan.generator,
+                    gan_discriminator=self.instinct_gan.discriminator,
+                    experience_buffer=self.gan.experience_buffer
+                )
+            except ImportError as e:
+                print(f"[ru] Инстинкты не загружены: {e}")
+                print(f"[en] Instincts not loaded: {e}")
+                self.instinct_gan = None
+                self.instinct_engine = None
+        else:
+            self.gan = None
+            self.pattern_repository = None
+            self.pattern_evaluator = None
+            self.instinct_gan = None
+            self.instinct_engine = None
+
+        # ============================================================
+        # [ru] ИНИЦИАЛИЗАЦИЯ ВИЗУАЛИЗАЦИИ
+        # [en] VISUALIZATION INITIALIZATION
+        # ============================================================
+        if self.visualize:
+            try:
+                from legacy.core.visualization import TrainingVisualizer
+                self.visualizer = TrainingVisualizer()
+                self.training_data = {
+                    'generations': [],
+                    'best_fitness': [],
+                    'avg_fitness': [],
+                    'g_loss': [],
+                    'd_loss': [],
+                    'diversity': [],
+                    'reflex_success': {},
+                    'patterns_generated': 0,
+                    'patterns_stored': 0
+                }
+            except ImportError as e:
+                print(f"[ru] Визуализация не загружена: {e}")
+                print(f"[en] Visualization not loaded: {e}")
+                self.visualizer = None
+                self.training_data = None
+        else:
+            self.visualizer = None
+            self.training_data = None
+
+    def _collect_training_data(self, generation: int, fitnesses: List[float],
+                               experiences: List) -> None:
+        """
+        [ru] Собирает данные для визуализации.
+        [en] Collects data for visualization.
+        """
+        if not self.visualize or self.training_data is None:
+            return
+
+        self.training_data['generations'].append(generation)
+        self.training_data['best_fitness'].append(max(fitnesses))
+        self.training_data['avg_fitness'].append(np.mean(fitnesses))
+
+        # [ru] Разнообразие паттернов
+        # [en] Pattern diversity
+        if self.pattern_repository:
+            patterns = self.pattern_repository.get_all_patterns()
+            if patterns:
+                unique = len(set(tuple(p) for p in patterns))
+                total = len(patterns)
+                self.training_data['diversity'].append(unique / total if total > 0 else 0)
+            else:
+                self.training_data['diversity'].append(0)
+        else:
+            self.training_data['diversity'].append(0)
+
+        # [ru] Статистика рефлексов из популяции
+        # [en] Reflex statistics from population
+        for ind in self.population.individuals:
+            if hasattr(ind, 'reflex_stats'):
+                for action_id, stats in ind.reflex_stats.items():
+                    if action_id not in self.training_data['reflex_success']:
+                        self.training_data['reflex_success'][action_id] = []
+                    rate = stats['success'] / stats['total'] if stats['total'] > 0 else 0
+                    self.training_data['reflex_success'][action_id].append(rate)
+
+        # [ru] Сохраняем потери GAN, если есть
+        # [en] Save GAN losses if available
+        if self.gan_stats:
+            last_stats = self.gan_stats[-1]
+            self.training_data['g_loss'].append(last_stats.get('avg_g_loss', 0))
+            self.training_data['d_loss'].append(last_stats.get('avg_d_loss', 0))
+        else:
+            self.training_data['g_loss'].append(0)
+            self.training_data['d_loss'].append(0)
+
+    def _generate_visualizations(self) -> None:
+        """
+        [ru] Генерирует все визуализации.
+        [en] Generates all visualizations.
+        """
+        if not self.visualize or self.visualizer is None or self.training_data is None:
+            return
+
+        print("\n[ru] Генерация визуализаций...")
+        print("\n[en] Generating visualizations...")
+
+        try:
+            # [ru] Основные графики
+            # [en] Main plots
+            if self.training_data['generations']:
+                self.visualizer.plot_fitness_progress(
+                    self.training_data['generations'],
+                    self.training_data['best_fitness'],
+                    self.training_data['avg_fitness']
+                )
+
+            if self.training_data['g_loss'] and any(self.training_data['g_loss']):
+                self.visualizer.plot_gan_progress(
+                    self.training_data['generations'],
+                    self.training_data['g_loss'],
+                    self.training_data['d_loss']
+                )
+
+            if self.training_data['diversity'] and any(self.training_data['diversity']):
+                self.visualizer.plot_pattern_diversity(
+                    self.training_data['generations'],
+                    self.training_data['diversity']
+                )
+
+            if self.training_data['reflex_success']:
+                self.visualizer.plot_reflex_success(
+                    self.training_data['reflex_success']
+                )
+
+            # [ru] Полная панель
+            # [en] Full dashboard
+            dashboard_data = {
+                'generations': self.training_data['generations'],
+                'best_fitness': self.training_data['best_fitness'],
+                'avg_fitness': self.training_data['avg_fitness'],
+                'g_loss': self.training_data['g_loss'] or [0] * len(self.training_data['generations']),
+                'd_loss': self.training_data['d_loss'] or [0] * len(self.training_data['generations']),
+                'diversity': self.training_data['diversity'] or [0] * len(self.training_data['generations']),
+                'reflex_success': self.training_data['reflex_success'],
+                'population_stats': self.population.get_statistics() if hasattr(self.population, 'get_statistics') else {},
+                'patterns_generated': len(self.pattern_repository.get_all_patterns()) if self.pattern_repository else 0,
+                'patterns_stored': 0
+            }
+            self.visualizer.create_dashboard(dashboard_data)
+
+            # [ru] Анимация
+            # [en] Animation
+            try:
+                self.visualizer.create_animation(dashboard_data)
+            except Exception as e:
+                print(f"[ru] Не удалось создать анимацию: {e}")
+                print(f"[en] Failed to create animation: {e}")
+
+            print("[ru] ✅ Все визуализации созданы!")
+            print("[en] ✅ All visualizations created!")
+
+        except Exception as e:
+            print(f"[ru] Ошибка при генерации визуализаций: {e}")
+            print(f"[en] Error generating visualizations: {e}")
+
+    def _generate_and_evaluate_patterns(self, n_patterns: int = 20) -> None:
+        """
+        [ru] Генерирует и оценивает новые паттерны поведения.
+        [en] Generates and evaluates new behavior patterns.
+        """
+        if not self.gan or not self.pattern_repository:
+            return
+
+        try:
+            patterns = self.gan.generate_batch(n_patterns)
+            saved_count = 0
+            for pattern in patterns:
+                if self.pattern_evaluator:
+                    score = self.pattern_evaluator.evaluate_pattern(pattern)
+                    if score >= 0.01:  # [ru] ← БЫЛО 0.2, СТАЛО 0.01  [en] ← WAS 0.2, NOW 0.01
+                        self.pattern_repository.add_pattern(pattern, score)
+                        saved_count += 1
+            print(f"[ru]  Сгенерировано {n_patterns} паттернов, сохранено {saved_count}")
+            print(f"[en]  Generated {n_patterns} patterns, saved {saved_count}")
+        except Exception as e:
+            print(f"[ru] Ошибка при генерации паттернов: {e}")
+            print(f"[en] Error generating patterns: {e}")
+
+
+    def _integrate_best_patterns(self) -> None:
+        """
+        [ru] Интегрирует лучшие сгенерированные паттерны в правила поведения и сохраняет в БД.
+        [en] Integrates the best generated patterns into behavior rules and saves to DB.
+        """
+        if not self.pattern_repository or not self.gan:
+            return
+
+        try:
+            best_patterns = self.pattern_repository.get_best_patterns(5)
+            if not best_patterns:
+                return
+
+            from legacy.db.connector import save_generated_pattern  # [ru] ← ТОЛЬКО ЭТОТ ИМПОРТ  [en] ← ONLY THIS IMPORT
+
+            # [ru] Текущее поколение (номер, а не ID из БД)
+            # [en] Current generation (number, not ID from DB)
+            generation_num = len(self.best_fitness_history)  # 1, 2, 3, ...
+
+            new_rules = []
+            for i, pattern in enumerate(best_patterns):
+                # [ru] Генерируем правило из паттерна
+                # [en] Generate rule from pattern
+                rule = self.gan.generate_rule()
+                score = self.pattern_repository.scores[i] if i < len(self.pattern_repository.scores) else 0.7
+                rule['confidence'] = float(score)
+                new_rules.append(rule)
+
+                # [ru] СОХРАНЯЕМ В БД
+                # [en] SAVE TO DB
+                try:
+                    save_generated_pattern(generation_num, pattern, score, rule)
+                    print(f"[ru] Паттерн сохранён в БД: {rule.get('action')} (score: {score:.3f})")
+                    print(f"[en] Pattern saved to DB: {rule.get('action')} (score: {score:.3f})")
+                except Exception as e:
+                    print(f"[ru] Ошибка сохранения паттерна в БД: {e}")
+                    print(f"[en] Error saving pattern to DB: {e}")
+
+            # [ru] Добавляем правила в рефлексы лучших особей
+            # [en] Add rules to best individuals' reflexes
+            best_individuals = self.population.select_best(self.elite_count)
+            for ind in best_individuals:
+                for rule in new_rules[:3]:
+                    if rule not in ind.reflex_module.rules:
+                        ind.reflex_module.rules.append(rule)
+                        print(f"[ru]  Добавлено новое правило рефлекса: {rule.get('action')}")
+                        print(f"[en]  Added new reflex rule: {rule.get('action')}")
+
+        except Exception as e:
+            print(f"[ru] Ошибка при интеграции паттернов: {e}")
+            print(f"[en] Error integrating patterns: {e}")
+
+
+    def run(self, save_to_db: bool = False) -> List[float]:
+        """
+        [ru] Запускает эволюцию с детальным логированием GA.
+        [en] Runs evolution with detailed GA logging.
+        """
+        print("\n" + "=" * 70)
+        print("[ru] ЗАПУСК ГЕНЕТИЧЕСКОГО АЛГОРИТМА")
+        print("[en] STARTING GENETIC ALGORITHM")
+        print("=" * 70)
+        print(f"[ru]  Популяция: {len(self.population.individuals)} особей")
+        print(f"[en]  Population: {len(self.population.individuals)} individuals")
+        print(f"[ru]  Поколений: {self.generations}")
+        print(f"[en]  Generations: {self.generations}")
+        print(f"[ru]  Элита: {self.elite_count} лучших")
+        print(f"[en]  Elite: {self.elite_count} best")
+        print(f"[ru]  Скорость мутации: {self.mutation_rate}")
+        print(f"[en]  Mutation rate: {self.mutation_rate}")
+        print("=" * 70 + "\n")
+
+        for gen in range(self.generations):
+            start_time = time.time()
+            print(f"\n{'=' * 70}")
+            print(f"[ru] ПОКОЛЕНИЕ {gen + 1}/{self.generations}")
+            print(f"[en] GENERATION {gen + 1}/{self.generations}")
+            print(f"{'=' * 70}")
+
+            # ============================================================
+            # [ru] 1. ОЦЕНКА ПОПУЛЯЦИИ
+            # [en] 1. POPULATION EVALUATION
+            # ============================================================
+            print("[ru] Оценка особей...")
+            print("[en] Evaluating individuals...")
+            fitnesses, experiences = self.population.evaluate_all(self.steps_per_episode)
+            best_fit = max(fitnesses)
+            avg_fit = sum(fitnesses) / len(fitnesses)
+            min_fit = min(fitnesses)
+            self.best_fitness_history.append(best_fit)
+
+            print(f"[ru]  Лучший фитнес: {best_fit:.2f}")
+            print(f"[ru]  Средний фитнес: {avg_fit:.2f}")
+            print(f"[ru]  Худший фитнес: {min_fit:.2f}")
+            print(f"[ru]  Собрано переходов: {len(experiences)}")
+            print(f"[en]  Best fitness: {best_fit:.2f}")
+            print(f"[en]  Average fitness: {avg_fit:.2f}")
+            print(f"[en]  Worst fitness: {min_fit:.2f}")
+            print(f"[en]  Collected transitions: {len(experiences)}")
+
+            # ============================================================
+            # [ru] 2. СОХРАНЕНИЕ В БД (опционально)
+            # [en] 2. SAVE TO DB (optional)
+            # ============================================================
+            if save_to_db:
+                gen_id = save_generation(gen + 1, best_fit, avg_fit)
+                best_ind = self.population.select_best(1)[0]
+                if gen_id:
+                    save_genome(gen_id, best_ind.genome.to_dict(), best_ind.fitness)
+                    print(f"[ru]  💾 Поколение {gen + 1} сохранено в БД (ID: {gen_id})")
+                    print(f"[en]  💾 Generation {gen + 1} saved to DB (ID: {gen_id})")
+
+            # ============================================================
+            # [ru] 3. СБОР ДАННЫХ ДЛЯ ВИЗУАЛИЗАЦИИ
+            # [en] 3. COLLECT DATA FOR VISUALIZATION
+            # ============================================================
+            if self.visualize:
+                self._collect_training_data(gen + 1, fitnesses, experiences)
+
+            # ============================================================
+            # [ru] 4. ОБУЧЕНИЕ GAN
+            # [en] 4. GAN TRAINING
+            # ============================================================
+            if self.gan and experiences:
+                print(f"\n[ru] ОБУЧЕНИЕ GAN на {len(experiences)} переходах...")
+                print(f"\n[en] TRAINING GAN on {len(experiences)} transitions...")
+                self.gan.add_experiences(experiences)
+
+                if len(self.gan.experience_buffer) >= self.gan.batch_size:
+                    gan_results = self.gan.train(
+                        epochs=self.gan_training_epochs,
+                        verbose=(gen % 5 == 0)
+                    )
+
+                    if gan_results and gan_results.get('g_loss') and gan_results.get('d_loss'):
+                        avg_g_loss = np.mean(gan_results['g_loss'])
+                        avg_d_loss = np.mean(gan_results['d_loss'])
+
+                        # [ru] Логируем изменение GAN
+                        # [en] Log GAN changes
+                        if gen > 0 and self.gan_stats:
+                            prev_g = self.gan_stats[-1].get('avg_g_loss', avg_g_loss)
+                            prev_d = self.gan_stats[-1].get('avg_d_loss', avg_d_loss)
+                            g_change = ((avg_g_loss - prev_g) / (prev_g + 0.001)) * 100
+                            d_change = ((avg_d_loss - prev_d) / (prev_d + 0.001)) * 100
+                            print(f"[ru] G Loss: {avg_g_loss:.4f} ({g_change:+.1f}% от прошлого)")
+                            print(f"[en] G Loss: {avg_g_loss:.4f} ({g_change:+.1f}% from previous)")
+                            print(f"[ru] D Loss: {avg_d_loss:.4f} ({d_change:+.1f}% от прошлого)")
+                            print(f"[en] D Loss: {avg_d_loss:.4f} ({d_change:+.1f}% from previous)")
+                        else:
+                            print(f"[ru] G Loss: {avg_g_loss:.4f} (начальный)")
+                            print(f"[en] G Loss: {avg_g_loss:.4f} (initial)")
+                            print(f"[ru] D Loss: {avg_d_loss:.4f} (начальный)")
+                            print(f"[en] D Loss: {avg_d_loss:.4f} (initial)")
+
+                        stats = {
+                            'generation': gen + 1,
+                            'avg_g_loss': avg_g_loss,
+                            'avg_d_loss': avg_d_loss,
+                            'min_g_loss': np.min(gan_results['g_loss']),
+                            'max_g_loss': np.max(gan_results['g_loss']),
+                            'min_d_loss': np.min(gan_results['d_loss']),
+                            'max_d_loss': np.max(gan_results['d_loss']),
+                            'steps': len(gan_results['g_loss'])
+                        }
+                        self.gan_stats.append(stats)
+
+                        # [ru] Генерируем и оцениваем новые паттерны
+                        # [en] Generate and evaluate new patterns
+                        self._generate_and_evaluate_patterns()
+                        self._integrate_best_patterns()
+
+            # ============================================================
+            # [ru] 5. ЭВОЛЮЦИЯ ИНСТИНКТОВ (каждые 5 поколений)
+            # [en] 5. INSTINCT EVOLUTION (every 5 generations)
+            # ============================================================
+            if gen % 5 == 0 and self.use_gan and self.instinct_engine is not None:
+                if self.gan and len(self.gan.experience_buffer) > 10:
+                    print("\n[ru] ЭВОЛЮЦИЯ ИНСТИНКТОВ...")
+                    print("\n[en] INSTINCT EVOLUTION...")
+                    try:
+                        instinct_history = self.instinct_engine.evolve(
+                            n_generations=2,
+                            gan_patterns_per_gen=3
+                        )
+                        if instinct_history:
+                            print(f"[ru]  Лучший фитнес инстинктов: {max(instinct_history):.4f}")
+                            print(f"[en]  Best instinct fitness: {max(instinct_history):.4f}")
+                            print(f"[ru]  Средний фитнес инстинктов: {np.mean(instinct_history):.4f}")
+                            print(f"[en]  Average instinct fitness: {np.mean(instinct_history):.4f}")
+                    except Exception as e:
+                        print(f"[ru] Ошибка эволюции инстинктов: {e}")
+                        print(f"[en] Instinct evolution error: {e}")
+
+            # ============================================================
+            # [ru] 6. СОЗДАНИЕ СЛЕДУЮЩЕГО ПОКОЛЕНИЯ (GA)
+            # [en] 6. CREATE NEXT GENERATION (GA)
+            # ============================================================
+            if gen < self.generations - 1:
+                print("\n[ru] СОЗДАНИЕ СЛЕДУЮЩЕГО ПОКОЛЕНИЯ (GA)...")
+                print("\n[en] CREATING NEXT GENERATION (GA)...")
+
+                # [ru] Выбираем элиту
+                # [en] Select elite
+                best_individuals = self.population.select_best(self.elite_count)
+                print(f"[ru]  Элита: {len(best_individuals)} особей, средний фитнес: {np.mean([ind.fitness for ind in best_individuals]):.2f}")
+                print(f"[en]  Elite: {len(best_individuals)} individuals, average fitness: {np.mean([ind.fitness for ind in best_individuals]):.2f}")
+
+                # [ru] Создаём новое поколение
+                # [en] Create new generation
+                self.population.next_generation(
+                    elite_count=self.elite_count,
+                    mutation_rate=self.mutation_rate
+                )
+
+                # [ru] Логируем изменения в геномах
+                # [en] Log genome changes
+                new_best = self.population.select_best(1)[0]
+                old_best = best_individuals[0] if best_individuals else None
+
+                if old_best and hasattr(old_best, 'genome') and hasattr(new_best, 'genome'):
+                    old_params = old_best.genome.params
+                    new_params = new_best.genome.params
+
+                    # [ru] Проверяем, что изменилось
+                    # [en] Check what changed
+                    changes = []
+                    for key in old_params:
+                        if key in new_params and old_params[key] != new_params[key]:
+                            if isinstance(old_params[key], (int, float)):
+                                changes.append(f"{key}: {old_params[key]:.2f} → {new_params[key]:.2f}")
+
+                    if changes:
+                        print(f"[ru] Изменения в геноме лучшей особи:")
+                        print(f"[en] Changes in best individual's genome:")
+                        for change in changes[:5]:
+                            print(f"[ru]    • {change}")
+                            print(f"[en]    • {change}")
+                    else:
+                        print(f"[ru] Геном лучшей особи не изменился (мутации не произошло)")
+                        print(f"[en] Best individual's genome unchanged (no mutation)")
+
+                print(f"[ru]  Популяция: {len(self.population.individuals)} особей")
+                print(f"[en]  Population: {len(self.population.individuals)} individuals")
+
+            elapsed = time.time() - start_time
+            print(f"\n[ru] Время поколения: {elapsed:.2f} сек.")
+            print(f"\n[en] Generation time: {elapsed:.2f} sec.")
+
+        # [============================================================
+        # [ru] 7. ФИНАЛЬНАЯ СТАТИСТИКА
+        # [en] 7. FINAL STATISTICS
+        # ============================================================
+        print("\n" + "=" * 70)
+        print("[ru] ЭВОЛЮЦИЯ ЗАВЕРШЕНА")
+        print("[en] EVOLUTION COMPLETED")
+        print("=" * 70)
+        print(f"[ru]  Лучший фитнес за всё время: {max(self.best_fitness_history):.2f}")
+        print(f"[en]  Best fitness overall: {max(self.best_fitness_history):.2f}")
+        print(f"[ru]  Финальный фитнес: {self.best_fitness_history[-1]:.2f}")
+        print(f"[en]  Final fitness: {self.best_fitness_history[-1]:.2f}")
+        print(f"[ru]  Всего поколений: {len(self.best_fitness_history)}")
+        print(f"[en]  Total generations: {len(self.best_fitness_history)}")
+
+        # [ru] Статистика GAN
+        # [en] GAN statistics
+        if self.gan_stats:
+            final_g = self.gan_stats[-1].get('avg_g_loss', 0)
+            final_d = self.gan_stats[-1].get('avg_d_loss', 0)
+            print(f"\n[ru]  Финальные потери GAN:")
+            print(f"\n[en]  Final GAN losses:")
+            print(f"[ru] G Loss: {final_g:.4f}")
+            print(f"[en] G Loss: {final_g:.4f}")
+            print(f"[ru] D Loss: {final_d:.4f}")
+            print(f"[en]  D Loss: {final_d:.4f}")
+
+        print("=" * 70 + "\n")
+
+        # [ru] Финальная визуализация
+        # [en] Final visualization
+        if self.visualize:
+            self._generate_visualizations()
+
+        return self.best_fitness_history

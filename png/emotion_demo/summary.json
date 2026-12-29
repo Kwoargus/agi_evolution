@@ -1,0 +1,393 @@
+{
+  "task": "Оценка события и смещение приоритетов поведения под эмоцией",
+  "candidates": [
+    "flee",
+    "hide",
+    "approach",
+    "investigate",
+    "explore",
+    "share_food",
+    "attack",
+    "vocalize"
+  ],
+  "beats": [
+    {
+      "index": 0,
+      "title": "Угроза",
+      "note": "Хищник → страх: усиливаются бегство и уход в укрытие.",
+      "event": "хищник рядом",
+      "emotion": "fear",
+      "intensity": 0.94,
+      "valence": -0.8,
+      "arousal": 0.9,
+      "cause": "хищник рядом",
+      "expressive_action": "vocalize",
+      "expressive_intensity": 0.94,
+      "modulation": [
+        {
+          "kind": "flee",
+          "base": 1.0,
+          "boosted": 1.94,
+          "factor": 1.94
+        },
+        {
+          "kind": "hide",
+          "base": 1.0,
+          "boosted": 1.94,
+          "factor": 1.94
+        },
+        {
+          "kind": "approach",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "investigate",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "explore",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "share_food",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "attack",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "vocalize",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "title": "Награда",
+      "note": "Успех/еда → радость: подход, сближение, вокализация.",
+      "event": "радостная находка",
+      "emotion": "joy",
+      "intensity": 0.6,
+      "valence": 0.8,
+      "arousal": 0.5,
+      "cause": "радостная находка",
+      "expressive_action": "vocalize",
+      "expressive_intensity": 0.6,
+      "modulation": [
+        {
+          "kind": "flee",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "hide",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "approach",
+          "base": 1.0,
+          "boosted": 1.6,
+          "factor": 1.6
+        },
+        {
+          "kind": "investigate",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "explore",
+          "base": 1.0,
+          "boosted": 1.6,
+          "factor": 1.6
+        },
+        {
+          "kind": "share_food",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "attack",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "vocalize",
+          "base": 1.0,
+          "boosted": 1.6,
+          "factor": 1.6
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Раненый сородич",
+      "note": "Чужое страдание → жалость: поделиться едой, подойти.",
+      "event": "соплеменник ранен",
+      "emotion": "жалость",
+      "intensity": 0.85,
+      "valence": -0.2,
+      "arousal": 0.5,
+      "cause": "соплеменник ранен",
+      "expressive_action": "vocalize",
+      "expressive_intensity": 0.85,
+      "modulation": [
+        {
+          "kind": "flee",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "hide",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "approach",
+          "base": 1.0,
+          "boosted": 1.85,
+          "factor": 1.85
+        },
+        {
+          "kind": "investigate",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "explore",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "share_food",
+          "base": 1.0,
+          "boosted": 1.85,
+          "factor": 1.85
+        },
+        {
+          "kind": "attack",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "vocalize",
+          "base": 1.0,
+          "boosted": 1.85,
+          "factor": 1.85
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Неизвестное",
+      "note": "Новизна → удивление: исследование и обследование.",
+      "event": "неизвестный объект",
+      "emotion": "surprise",
+      "intensity": 0.5,
+      "valence": 0.0,
+      "arousal": 0.7,
+      "cause": "неизвестный объект",
+      "expressive_action": null,
+      "expressive_intensity": null,
+      "modulation": [
+        {
+          "kind": "flee",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "hide",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "approach",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "investigate",
+          "base": 1.0,
+          "boosted": 1.5,
+          "factor": 1.5
+        },
+        {
+          "kind": "explore",
+          "base": 1.0,
+          "boosted": 1.5,
+          "factor": 1.5
+        },
+        {
+          "kind": "share_food",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "attack",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "vocalize",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "title": "Препятствие",
+      "note": "Помеха → гнев: атака и силовое продавливание.",
+      "event": "стена блокирует путь",
+      "emotion": "anger",
+      "intensity": 0.6,
+      "valence": -0.6,
+      "arousal": 0.8,
+      "cause": "стена блокирует путь",
+      "expressive_action": "vocalize",
+      "expressive_intensity": 0.6,
+      "modulation": [
+        {
+          "kind": "flee",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "hide",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "approach",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "investigate",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "explore",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "share_food",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "attack",
+          "base": 1.0,
+          "boosted": 1.6,
+          "factor": 1.6
+        },
+        {
+          "kind": "vocalize",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "title": "Союзник",
+      "note": "Близкий сородич → доверие: сближение и вокализация.",
+      "event": "соплеменник друг",
+      "emotion": "trust",
+      "intensity": 0.5,
+      "valence": 0.6,
+      "arousal": 0.3,
+      "cause": "соплеменник друг",
+      "expressive_action": null,
+      "expressive_intensity": null,
+      "modulation": [
+        {
+          "kind": "flee",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "hide",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "approach",
+          "base": 1.0,
+          "boosted": 1.5,
+          "factor": 1.5
+        },
+        {
+          "kind": "investigate",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "explore",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "share_food",
+          "base": 1.0,
+          "boosted": 1.5,
+          "factor": 1.5
+        },
+        {
+          "kind": "attack",
+          "base": 1.0,
+          "boosted": 1.0,
+          "factor": 1.0
+        },
+        {
+          "kind": "vocalize",
+          "base": 1.0,
+          "boosted": 1.5,
+          "factor": 1.5
+        }
+      ]
+    }
+  ]
+}

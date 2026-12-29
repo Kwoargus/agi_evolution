@@ -127,7 +127,7 @@ class HitlJournalTests(unittest.TestCase):
 
 class LegacyCleanupTests(unittest.TestCase):
     def test_individual_has_single_metamodel_init(self) -> None:
-        text = (ROOT / "core" / "individual.py").read_text(encoding="utf-8")
+        text = (ROOT / "legacy" / "core" / "individual.py").read_text(encoding="utf-8")
         self.assertEqual(text.count("MetaModel("), 1)
         self.assertEqual(text.count("ConsciousnessDB()"), 1)
 

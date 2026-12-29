@@ -46,7 +46,7 @@ from agi_evolution.domain.entities.genome import (
 from agi_evolution.domain.values.action import Perception
 from agi_evolution.runtime.embodiment import GridBody
 
-from experiments.train_scenario7 import merge_default_rules
+from agi_evolution.applications.training.scenario7 import merge_default_rules
 
 from tests.test_fire_shelter_behaviour import TestWorld, fire, predator, shelter, skill_spec
 

@@ -129,25 +129,5 @@ class GraphMappingTests(unittest.TestCase):
         )
 
 
-class ShimCompatibilityTests(unittest.TestCase):
-    def test_legacy_paths_reexport_same_classes(self) -> None:
-        from core.consciousness import MetaModel as LegacyMetaModel
-        from core.consciousness.meta_model import WorldModel as LegacyWorldModel
-
-        self.assertIs(LegacyMetaModel, MetaModel)
-        self.assertIs(LegacyWorldModel, self.mm_world())
-
-    @staticmethod
-    def mm_world():
-        from agi_evolution.cognition.consciousness.metamodel.meta_model import WorldModel
-
-        return WorldModel
-
-    def test_consciousness_db_shim_imports(self) -> None:
-        from db.consciousness_db import ConsciousnessDB
-
-        self.assertTrue(callable(ConsciousnessDB))
-
-
 if __name__ == "__main__":
     unittest.main()

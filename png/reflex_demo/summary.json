@@ -1,0 +1,180 @@
+{
+  "task": "Мгновенная реакция на пороговые стимулы — без анализа и планирования",
+  "rules": [
+    {
+      "id": "rf-fire-flee",
+      "signal_type": "fire_temperature",
+      "signal_threshold": 0.6,
+      "action": "flee",
+      "priority": 1.7,
+      "target_key": "threat_position"
+    },
+    {
+      "id": "rf-radiation-avoid",
+      "signal_type": "radiation_pain",
+      "signal_threshold": 0.3,
+      "action": "retreat",
+      "priority": 1.6
+    },
+    {
+      "id": "rf-predator-avoid",
+      "signal_type": "threat",
+      "signal_threshold": 0.5,
+      "action": "avoid",
+      "priority": 1.5,
+      "target_key": "threat_position"
+    },
+    {
+      "id": "rf-touch-turn",
+      "signal_type": "touch",
+      "expected": "wall",
+      "action": "turn",
+      "priority": 1.2
+    },
+    {
+      "id": "rf-food-approach",
+      "signal_type": "food_smell",
+      "signal_threshold": 0.4,
+      "action": "approach",
+      "priority": 1.0
+    }
+  ],
+  "beats": [
+    {
+      "index": 0,
+      "title": "Спокойствие",
+      "note": "Слабый сигнал излучения ниже порога: рефлекс молчит.",
+      "signal": "radiation_pain",
+      "value": 0.12,
+      "threshold": 0.3,
+      "fired": false,
+      "rule_id": null,
+      "action": null,
+      "priority": null,
+      "confidence": null,
+      "latency": null,
+      "risk": null
+    },
+    {
+      "index": 1,
+      "title": "На пороге",
+      "note": "Сигнал равен порогу — правило не срабатывает (условие строгое «>»).",
+      "signal": "radiation_pain",
+      "value": 0.3,
+      "threshold": 0.3,
+      "fired": false,
+      "rule_id": null,
+      "action": null,
+      "priority": null,
+      "confidence": null,
+      "latency": null,
+      "risk": null
+    },
+    {
+      "index": 2,
+      "title": "Болевой импульс",
+      "note": "Излучение превысило порог: мгновенное отступление, до анализа.",
+      "signal": "radiation_pain",
+      "value": 0.55,
+      "threshold": 0.3,
+      "fired": true,
+      "rule_id": "rf-radiation-avoid",
+      "action": "retreat",
+      "priority": 1.6,
+      "confidence": 0.6786,
+      "latency": 0.2,
+      "risk": 0.05
+    },
+    {
+      "index": 3,
+      "title": "Сильная боль",
+      "note": "Чем выше сигнал над порогом, тем выше уверенность рефлекса.",
+      "signal": "radiation_pain",
+      "value": 0.95,
+      "threshold": 0.3,
+      "fired": true,
+      "rule_id": "rf-radiation-avoid",
+      "action": "retreat",
+      "priority": 1.6,
+      "confidence": 0.9643,
+      "latency": 0.2,
+      "risk": 0.05
+    },
+    {
+      "index": 4,
+      "title": "Огонь",
+      "note": "Высокий приоритет: бегство от жара перебивает прочие рефлексы.",
+      "signal": "fire_temperature",
+      "value": 0.75,
+      "threshold": 0.6,
+      "fired": true,
+      "rule_id": "rf-fire-flee",
+      "action": "flee",
+      "priority": 1.7,
+      "confidence": 0.6875,
+      "latency": 0.2,
+      "risk": 0.05
+    },
+    {
+      "index": 5,
+      "title": "Хищник",
+      "note": "Угроза выше порога: уход от хищника (действие avoid).",
+      "signal": "threat",
+      "value": 0.8,
+      "threshold": 0.5,
+      "fired": true,
+      "rule_id": "rf-predator-avoid",
+      "action": "avoid",
+      "priority": 0.9,
+      "confidence": 0.8,
+      "latency": 0.2,
+      "risk": 0.05
+    },
+    {
+      "index": 6,
+      "title": "Стена",
+      "note": "Строковый стимул: касание стены — поворот.",
+      "signal": "touch",
+      "value": "wall",
+      "threshold": null,
+      "fired": true,
+      "rule_id": "rf-touch-turn",
+      "action": "turn",
+      "priority": 1.2,
+      "confidence": 1.0,
+      "latency": 0.2,
+      "risk": 0.05
+    },
+    {
+      "index": 7,
+      "title": "Запах еды",
+      "note": "Рефлекс подхода к еде (самый низкий приоритет).",
+      "signal": "food_smell",
+      "value": 0.65,
+      "threshold": 0.4,
+      "fired": true,
+      "rule_id": "rf-food-approach",
+      "action": "approach",
+      "priority": 1.0,
+      "confidence": 0.7083,
+      "latency": 0.2,
+      "risk": 0.05
+    },
+    {
+      "index": 8,
+      "title": "Конкуренция правил",
+      "note": "Несколько стимулов сразу: побеждает предложение с наибольшей оценкой.",
+      "signal": "fire_temperature",
+      "value": 0.72,
+      "threshold": 0.6,
+      "fired": true,
+      "rule_id": "rf-fire-flee",
+      "action": "flee",
+      "priority": 1.7,
+      "confidence": 0.65,
+      "latency": 0.2,
+      "risk": 0.05
+    }
+  ],
+  "fired": 7
+}
