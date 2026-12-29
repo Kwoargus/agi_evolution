@@ -11,6 +11,13 @@ from agi_evolution.domain.values.action import (
     Proposal,
 )
 from agi_evolution.domain.values.experience import OutcomeLog
+from agi_evolution.domain.values.message import (
+    ChatMessage,
+    ChatRole,
+    DialogueContext,
+    ReplyContext,
+    ReplyDraft,
+)
 from agi_evolution.domain.values.consciousness import (
     ActionVariant,
     Plan,
@@ -42,4 +49,9 @@ __all__ = [
     "PlanStep",
     "Plan",
     "StepResult",
+    "ChatRole",
+    "ChatMessage",
+    "ReplyDraft",
+    "DialogueContext",
+    "ReplyContext",
 ]

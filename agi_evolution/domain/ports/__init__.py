@@ -2,6 +2,8 @@
 
 from agi_evolution.domain.ports.body import Body
 from agi_evolution.domain.ports.knowledge import KnowledgeProvider
+from agi_evolution.domain.ports.language import TextEncoder, TextGenerator
+from agi_evolution.domain.ports.dialogue import MessageChannel, ReplyComposer
 from agi_evolution.domain.ports.repository import BotRepository
 from agi_evolution.domain.ports.consciousness import (
     ExperiencePort,
@@ -28,4 +30,8 @@ __all__ = [
     "PrincipleEvaluatorPort",
     "MetamodelPort",
     "ExperiencePort",
+    "TextEncoder",
+    "TextGenerator",
+    "ReplyComposer",
+    "MessageChannel",
 ]

@@ -18,6 +18,12 @@
 фильтрует/обрамляет и планирует. Новое — это (а) контракты языка, (б) оркестратор
 диалога, (в) LLM-адаптер для формулировки, (г) приложение/канал.
 
+**Статус:** P0 (чистое ядро, офлайн) и P1 (эмоции) — **выполнено** (2026-12-29).
+Реализованы `domain/values/message.py`, `domain/ports/{language,dialogue}.py`,
+`cognition/dialogue/{perception,tone,reply,emotion}.py`, `runtime/conversation.py`; в ответе видны
+тональность и «влечение» эмоции, а `EmotionSkill.modulate` отражён в трассе. Тесты:
+`tests/test_dialogue_core.py`, `tests/test_chat_pipeline.py` (25/25). Следующая фаза — P2 (мышление).
+
 **Связанные документы:** `docs/REPORT_AGI_IMPLEMENTATION.md`,
 `docs/THINKING_SUBSYSTEM.md`, `docs/EMOTION_SUBSYSTEM.md`,
 `docs/CONSCIOUSNESS_SUBSYSTEM.md`, `docs/PLAN_CONSCIOUSNESS.md`,
@@ -200,8 +206,8 @@ ChatMessage(role=bot, text)  → вывод в UI/лог; запись в ист
 
 | Фаза | Объём | Результат |
 |---|---|---|
-| **P0** | `domain/values/message.py`, `domain/ports/{language,dialogue}.py`, `cognition/dialogue/{perception,reply}.py`, `runtime/conversation.py`, `cognition/dialogue/tone.py` + тесты | Пайплайн «текст → эмоция → (заглушка) мышление → (заглушка) сознание → шаблонный ответ» работает офлайн, без LLM |
-| **P1** | Эмоции: ревизия `appraise` под сообщение; `EmotionSkill.modulate` в трассе | В ответе видна эмоциональная реакция (ярлык/валентность/влияние) |
+| ✅ **P0** | `domain/values/message.py`, `domain/ports/{language,dialogue}.py`, `cognition/dialogue/{perception,reply}.py`, `runtime/conversation.py`, `cognition/dialogue/tone.py` + тесты | Пайплайн «текст → эмоция → (заглушка) мышление → (заглушка) сознание → шаблонный ответ» работает офлайн, без LLM — **сделано** |
+| ✅ **P1** | Эмоции: ревизия `appraise` под сообщение; `EmotionSkill.modulate` в трассе | В ответе видна эмоциональная реакция (ярлык/валентность/влияние) — **сделано** (`cognition/dialogue/emotion.py`, targets + modulation в трассе, фраза «Меня тянет…») |
 | **P2** | Мышление: `cognition/thinking/message_understanding.py` + проводка `KnowledgeProvider` (граф знаний) | Осмысленная реакция: ответ/гипотеза/уточняющий вопрос из знаний |
 | **P3** | Сознание: `build_default_dispatcher` + `MetaModel` + `RuleBasedPrinciple`, запись `reflect` | Осознанная реакция: авторизация/вето, обрамление, план; опыт в подмодели Себя |
 | **P4** | `infrastructure/language/llm_client.py` (вынос `_chat`), `applications/chat/composer.py` (`LLMReplyComposer`) | Связный ответ, заземлённый на трассы и знания |
