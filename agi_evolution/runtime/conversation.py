@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from agi_evolution.cognition.dialogue.perception import build_message_perception
 from agi_evolution.cognition.dialogue.emotion import emotion_targets, modulation_table
 from agi_evolution.cognition.dialogue.reply import TemplateComposer
+from agi_evolution.runtime.consciousness_runtime import MetamodelBridge
 from agi_evolution.domain.values.message import (
     ChatMessage,
     DialogueContext,
@@ -65,6 +66,8 @@ class ConversationSession:
         *,
         composer: Optional[Any] = None,
         knowledge: Optional[Any] = None,
+        metamodel: Optional[Any] = None,
+        deliberate: bool = True,
         history_limit: int = 40,
         bot_id: Optional[str] = None,
         position: Optional[Tuple[float, float]] = None,
@@ -83,6 +86,17 @@ class ConversationSession:
             for skill in (getattr(self.mind, "skills", {}) or {}).values():
                 if getattr(skill, "kind", "") == "thinking":
                     skill.provider = knowledge
+        # [ru] Мета-модель (Мир/Социум/Себя) и 6-блочный диспетчер сознания.
+        #      Если задана мета-модель — сознание обрамляет ответ и записывает
+        #      опыт реплики (подмодель Себя).
+        # [en] Meta-model (World/Society/Self) and the six-block dispatcher.
+        #      When a meta-model is given, consciousness frames the reply and
+        #      records the turn as experience (Self submodel).
+        self.metamodel = metamodel
+        self.deliberate = bool(deliberate)
+        if metamodel is not None:
+            self.mind.metamodel = metamodel
+            self.mind._experience = MetamodelBridge(metamodel)
         self.composer = composer if composer is not None else TemplateComposer()
         resolved_id = bot_id or getattr(agent, "bot_id", None) or "bot"
         self.context = DialogueContext(
@@ -109,6 +123,15 @@ class ConversationSession:
             self.mind.decide(perception, bot=self.agent)
         except Exception as exc:  # pragma: no cover - defensive
             self.last_error = f"{type(exc).__name__}: {exc}"
+
+        if self.deliberate:
+            try:
+                self.mind.deliberate(
+                    perception,
+                    existing=list(getattr(self.mind, "last_proposals", []) or []),
+                )
+            except Exception as exc:  # pragma: no cover - defensive
+                self.last_error = f"{type(exc).__name__}: {exc}"
 
         traces = self._traces()
         draft = self.composer.compose(
@@ -141,6 +164,7 @@ class ConversationSession:
                 decision=traces["decision"],
             )
         )
+        self._reflect(user, traces)
         return reply
 
     # ---------------------------------------------------------------- helpers
@@ -183,12 +207,69 @@ class ConversationSession:
             elif isinstance(deliberation, dict):
                 consciousness = dict(deliberation)
 
+        # [ru] Краткая сводка подмодели Себя (цели, число опытов, самооценка).
+        # [en] A short Self submodel summary (goals, experience count, esteem).
+        if self.metamodel is not None:
+            self_model = getattr(self.metamodel, "self_model", None)
+            if self_model is not None:
+                try:
+                    goals = [
+                        g.get("goal")
+                        for g in self_model.get_active_goals()
+                        if isinstance(g, dict)
+                    ]
+                except Exception:  # pragma: no cover - defensive
+                    goals = []
+                consciousness["self"] = {
+                    "goals": goals,
+                    "experiences": len(getattr(self_model, "experiences", []) or []),
+                    "self_esteem": round(
+                        float(getattr(self_model, "self_esteem", 0.0) or 0.0), 3
+                    ),
+                }
+
         return {
             "emotion": emotion,
             "thinking": thinking,
             "consciousness": consciousness,
             "decision": decision,
         }
+
+    # ------------------------------------------------------------------ reflect
+    def _reflect(self, user: ChatMessage, traces: Dict[str, Dict[str, Any]]) -> None:
+        """[ru] Записать реплику как опыт в подмодель Себя (мета-модель)."""
+        """[en] Record the turn as experience in the Self submodel (meta-model)."""
+        metamodel = self.metamodel
+        if metamodel is None:
+            return
+        emotion = traces.get("emotion") or {}
+        try:
+            metamodel.current_emotion = emotion.get("emotion")
+            metamodel.current_intensity = float(emotion.get("intensity", 0.0) or 0.0)
+        except Exception:  # pragma: no cover - defensive
+            pass
+        decision = traces.get("decision") or {}
+        action = str(decision.get("action") or "wait")
+        consciousness = traces.get("consciousness") or {}
+        variant = consciousness.get("best_variant")
+        consequences = (
+            str(variant.get("description") or "").strip()
+            if isinstance(variant, dict)
+            else ""
+        ) or "ответ сформирован"
+        success = (
+            not decision.get("vetoed") and action not in ("wait", "") and self.last_error is None
+        )
+        try:
+            metamodel.reflect(
+                event=user.text,
+                action=action,
+                consequences=consequences,
+                success=bool(success),
+                reward=0.0,
+            )
+        except Exception as exc:  # pragma: no cover - defensive
+            self.last_error = f"{type(exc).__name__}: {exc}"
 
     def history(self) -> List[ChatMessage]:
         return list(self.context.turns)

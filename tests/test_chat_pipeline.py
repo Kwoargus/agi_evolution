@@ -117,6 +117,21 @@ class ChatPipelineTests(unittest.TestCase):
         reply = session.reply("просто привет")
         self.assertTrue(reply.text.strip())
 
+    def test_consciousness_deliberation_and_experience(self) -> None:
+        from agi_evolution.cognition.consciousness.metamodel import MetaModel
+
+        metamodel = MetaModel(bot_id="chat-bot")
+        session = ConversationSession(_bot(), metamodel=metamodel)
+        reply = session.reply("как построить мост через реку?")
+        step = session.steps[-1]
+        # six-block deliberation trace is present
+        self.assertIn("variants", step.consciousness)
+        self.assertIn("authorized", step.consciousness)
+        self.assertIn("self", step.consciousness)
+        # the turn is recorded as experience in the Self submodel
+        self.assertEqual(len(metamodel.self_model.experiences), 1)
+        self.assertTrue(reply.text.strip())
+
     def test_second_turn_carries_history(self) -> None:
         session = ConversationSession(_bot())
         session.reply("меня зовут Алиса")

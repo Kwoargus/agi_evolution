@@ -112,6 +112,14 @@ class TemplateComposerTests(unittest.TestCase):
         )
         self.assertNotIn("Меня тянет", draft.text())
 
+    def test_consciousness_plan_frames_reply(self) -> None:
+        draft = self._compose(consciousness={
+            "best_variant": {"description": "ответить и уточнить"},
+            "plan": {"steps": [{"action": "investigate"}, {"action": "respond"}]},
+        })
+        self.assertIn("Осознанно выбираю", draft.text())
+        self.assertIn("investigate", draft.text())
+
 
 class EmotionHelpersTests(unittest.TestCase):
     def test_targets_from_meta(self) -> None:

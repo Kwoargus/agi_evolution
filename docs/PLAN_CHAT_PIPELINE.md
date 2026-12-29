@@ -18,12 +18,10 @@
 фильтрует/обрамляет и планирует. Новое — это (а) контракты языка, (б) оркестратор
 диалога, (в) LLM-адаптер для формулировки, (г) приложение/канал.
 
-**Статус:** P0 (ядро), P1 (эмоции) и P2 (мышление+знания) — **выполнено** (2026-12-29).
-Реализованы `domain/values/message.py`, `domain/ports/{language,dialogue}.py`,
-`cognition/dialogue/{perception,tone,reply,emotion}.py`, `cognition/thinking/message_understanding.py`,
-`runtime/conversation.py`; ответ опирается на знания (аналогия/гипотеза). Тесты:
-`tests/test_dialogue_core.py`, `tests/test_chat_pipeline.py`, `tests/test_message_understanding.py` (31/31).
-Следующая фаза — P3 (сознание).
+**Статус:** P0 (ядро), P1 (эмоции), P2 (мышление+знания) и P3 (сознание) — **выполнено** (2026-12-29).
+Добавлены доменные контракты языка/диалога, чистое ядро диалога, понимание сообщения, диспетчер сознания
+6 блоков + метамодель (опыт в подмодели Себя). Тесты: `tests/test_dialogue_core.py`,
+`tests/test_chat_pipeline.py`, `tests/test_message_understanding.py` (33/33). Следующая фаза — P4 (LLM-композитор).
 
 **Связанные документы:** `docs/REPORT_AGI_IMPLEMENTATION.md`,
 `docs/THINKING_SUBSYSTEM.md`, `docs/EMOTION_SUBSYSTEM.md`,
@@ -210,7 +208,7 @@ ChatMessage(role=bot, text)  → вывод в UI/лог; запись в ист
 | ✅ **P0** | `domain/values/message.py`, `domain/ports/{language,dialogue}.py`, `cognition/dialogue/{perception,reply}.py`, `runtime/conversation.py`, `cognition/dialogue/tone.py` + тесты | Пайплайн «текст → эмоция → (заглушка) мышление → (заглушка) сознание → шаблонный ответ» работает офлайн, без LLM — **сделано** |
 | ✅ **P1** | Эмоции: ревизия `appraise` под сообщение; `EmotionSkill.modulate` в трассе | В ответе видна эмоциональная реакция (ярлык/валентность/влияние) — **сделано** (`cognition/dialogue/emotion.py`, targets + modulation в трассе, фраза «Меня тянет…») |
 | ✅ **P2** | Мышление: `cognition/thinking/message_understanding.py` + проводка `KnowledgeProvider` (граф знаний) | Осмысленная реакция: ответ/гипотеза/уточняющий вопрос из знаний — **сделано** (провайдер знаний в `ConversationSession`, композер использует `analogies`/`hypothesis`/`questions`/`clarified_task`; сообщение помечается `requires_planning`) |
-| **P3** | Сознание: `build_default_dispatcher` + `MetaModel` + `RuleBasedPrinciple`, запись `reflect` | Осознанная реакция: авторизация/вето, обрамление, план; опыт в подмодели Себя |
+| ✅ **P3** | Сознание: `build_default_dispatcher` + `MetaModel` + `RuleBasedPrinciple`, запись `reflect` | Осознанная реакция: авторизация/вето, обрамление, план; опыт в подмодели Себя — **сделано** (`ConversationSession(metamodel=…, deliberate=True)`, 6 блоков в трассе, обрамление «Осознанно выбираю…», `reflect` в метамодель) |
 | **P4** | `infrastructure/language/llm_client.py` (вынос `_chat`), `applications/chat/composer.py` (`LLMReplyComposer`) | Связный ответ, заземлённый на трассы и знания |
 | **P5** | `applications/chat/{wiring,chat_app}.py` | Запускаемый CLI-чат: `python3 -m agi_evolution.applications.chat.chat_app` |
 | **P6** | Интеграция в Universe/UI (`notify_bot("message")`, поле ввода в `universe_app`), `conversation_db.py`, `build_chat_dataset.py` + HITL | Общение с ботом прямо в симуляции; персистентность и датасеты |

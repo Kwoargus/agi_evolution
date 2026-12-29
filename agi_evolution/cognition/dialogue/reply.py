@@ -95,10 +95,23 @@ class TemplateComposer:
             return "Но по Принципу я не стану этого делать."
         consciousness = context.consciousness or {}
         variant = consciousness.get("best_variant")
+        description = ""
         if isinstance(variant, dict):
             description = str(variant.get("description") or "").strip()
-            if description:
-                return f"Мой план: {description}."
+        steps = []
+        plan = consciousness.get("plan")
+        if isinstance(plan, dict):
+            for step in plan.get("steps") or []:
+                if isinstance(step, dict):
+                    label = str(step.get("action") or step.get("verify") or "").strip()
+                    if label:
+                        steps.append(label)
+        if description and steps:
+            return f"Осознанно выбираю: {description}. План: {', '.join(steps[:3])}."
+        if description:
+            return f"Осознанно выбираю: {description}."
+        if steps:
+            return f"План: {', '.join(steps[:3])}."
         return ""
 
     @staticmethod
