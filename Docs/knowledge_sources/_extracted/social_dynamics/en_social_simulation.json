@@ -1,0 +1,1039 @@
+{
+  "entities": [
+    {
+      "name": "Social simulation",
+      "node_type": "concept",
+      "description": "research field using computational methods",
+      "properties": [
+        "computational",
+        "social sciences"
+      ]
+    },
+    {
+      "name": "Computational law",
+      "node_type": "concept",
+      "description": "legal issues",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Psychology",
+      "node_type": "concept",
+      "description": "study of mind and behavior",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Organizational behavior",
+      "node_type": "concept",
+      "description": "study of individuals and groups",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Sociology",
+      "node_type": "concept",
+      "description": "study of society",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Political science",
+      "node_type": "concept",
+      "description": "study of government and politics",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Economics",
+      "node_type": "concept",
+      "description": "study of production, distribution, and consumption",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Anthropology",
+      "node_type": "concept",
+      "description": "study of human societies",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Geography",
+      "node_type": "concept",
+      "description": "study of Earth's surface",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Engineering",
+      "node_type": "concept",
+      "description": "application of science",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Archaeology",
+      "node_type": "concept",
+      "description": "study of human history",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Linguistics",
+      "node_type": "concept",
+      "description": "study of language",
+      "properties": [
+        "computational",
+        "formal"
+      ]
+    },
+    {
+      "name": "Von Neumann machine",
+      "node_type": "device",
+      "description": "theoretical machine",
+      "properties": [
+        "self-replicating",
+        "detailed instructions"
+      ]
+    },
+    {
+      "name": "Cellular automata",
+      "node_type": "mechanism",
+      "description": "computational model",
+      "properties": [
+        "grid",
+        "cells",
+        "rules"
+      ]
+    },
+    {
+      "name": "Game of Life",
+      "node_type": "mechanism",
+      "description": "cellular automaton",
+      "properties": [
+        "2D",
+        "simple rules",
+        "virtual world"
+      ]
+    },
+    {
+      "name": "Agent-based model",
+      "node_type": "mechanism",
+      "description": "model for social systems",
+      "properties": [
+        "agent",
+        "rules",
+        "virtual world"
+      ]
+    },
+    {
+      "name": "Artificial life",
+      "node_type": "concept",
+      "description": "study of life-like systems",
+      "properties": [
+        "computational",
+        "virtual"
+      ]
+    },
+    {
+      "name": "Sugarscape",
+      "node_type": "vessel",
+      "description": "agent model",
+      "properties": [
+        "large scale",
+        "social phenomena"
+      ]
+    },
+    {
+      "name": "Social norms",
+      "node_type": "concept",
+      "description": "rules of behavior",
+      "properties": [
+        "morality",
+        "memes",
+        "regulation"
+      ]
+    },
+    {
+      "name": "Institutions",
+      "node_type": "concept",
+      "description": "social structures",
+      "properties": [
+        "coordination",
+        "civic traditions"
+      ]
+    },
+    {
+      "name": "Reputation",
+      "node_type": "concept",
+      "description": "social standing",
+      "properties": [
+        "image",
+        "social esteem",
+        "prestige"
+      ]
+    },
+    {
+      "name": "Knowledge transmission",
+      "node_type": "process",
+      "description": "spread of information",
+      "properties": [
+        "social",
+        "science"
+      ]
+    },
+    {
+      "name": "Elections",
+      "node_type": "concept",
+      "description": "political process",
+      "properties": [
+        "psychological model",
+        "voter behavior"
+      ]
+    },
+    {
+      "name": "Agent-based simulation",
+      "node_type": "mechanism",
+      "description": "model for social systems",
+      "properties": [
+        "agents",
+        "rules",
+        "virtual world"
+      ]
+    },
+    {
+      "name": "Computational sociology",
+      "node_type": "concept",
+      "description": "sociology using computation",
+      "properties": [
+        "social phenomena",
+        "social theories"
+      ]
+    },
+    {
+      "name": "computational sociology",
+      "node_type": "concept",
+      "description": "использование вычислений в социологии",
+      "properties": [
+        "social theories",
+        "social agents",
+        "interactions"
+      ]
+    },
+    {
+      "name": "system level simulation",
+      "node_type": "process",
+      "description": "моделирование социальных ситуаций",
+      "properties": [
+        "society",
+        "variables",
+        "responses"
+      ]
+    },
+    {
+      "name": "system level modeling",
+      "node_type": "process",
+      "description": "предсказание в социальной моделировании",
+      "properties": [
+        "mathematical equations",
+        "models",
+        "behaviors"
+      ]
+    },
+    {
+      "name": "agent-based simulation",
+      "node_type": "process",
+      "description": "моделирование социальных явлений",
+      "properties": [
+        "artificial agents",
+        "computer simulated society",
+        "behaviors"
+      ]
+    },
+    {
+      "name": "agent-based modeling",
+      "node_type": "process",
+      "description": "моделирование социальных взаимодействий",
+      "properties": [
+        "agents",
+        "networks",
+        "individual rules"
+      ]
+    },
+    {
+      "name": "social phenomena",
+      "node_type": "phenomenon",
+      "description": "социальные явления",
+      "properties": [
+        "social interactions",
+        "collective behaviors"
+      ]
+    },
+    {
+      "name": "social science",
+      "node_type": "concept",
+      "description": "наука о социуме",
+      "properties": [
+        "social agents",
+        "social interactions"
+      ]
+    },
+    {
+      "name": "computer simulation",
+      "node_type": "process",
+      "description": "моделирование в компьютере",
+      "properties": [
+        "society",
+        "variables",
+        "responses"
+      ]
+    },
+    {
+      "name": "model",
+      "node_type": "vessel",
+      "description": "модель в моделировании",
+      "properties": [
+        "mathematical equations",
+        "computer programming"
+      ]
+    },
+    {
+      "name": "NASA",
+      "node_type": "device",
+      "description": "космическая организация",
+      "properties": [
+        "research method",
+        "safety procedures"
+      ]
+    },
+    {
+      "name": "data",
+      "node_type": "substance",
+      "description": "данные в моделировании",
+      "properties": [
+        "computing languages",
+        "representations"
+      ]
+    },
+    {
+      "name": "network",
+      "node_type": "mechanism",
+      "description": "сети в моделировании",
+      "properties": [
+        "interactions",
+        "agents"
+      ]
+    },
+    {
+      "name": "rules",
+      "node_type": "property",
+      "description": "правила в моделировании",
+      "properties": [
+        "behaviors",
+        "collective"
+      ]
+    },
+    {
+      "name": "events",
+      "node_type": "phenomenon",
+      "description": "социальные события",
+      "properties": [
+        "social phenomena",
+        "outcomes"
+      ]
+    },
+    {
+      "name": "agents",
+      "node_type": "device",
+      "description": "Индивидуальные агенты в моделировании",
+      "properties": [
+        "interact",
+        "model"
+      ]
+    },
+    {
+      "name": "ABM",
+      "node_type": "process",
+      "description": "Моделирование агентами",
+      "properties": [
+        "global",
+        "patterns",
+        "micro-macro"
+      ]
+    },
+    {
+      "name": "GENESIS",
+      "node_type": "concept",
+      "description": "Генеративная социальная наука",
+      "properties": [
+        "socio-spatial",
+        "simulation"
+      ]
+    },
+    {
+      "name": "NeISS",
+      "node_type": "concept",
+      "description": "Национальная инфраструктура для социального моделирования",
+      "properties": [
+        "UK",
+        "simulation"
+      ]
+    },
+    {
+      "name": "N.E.M.O",
+      "node_type": "concept",
+      "description": "Моделирование сетевых структур",
+      "properties": [
+        "governance",
+        "R&D"
+      ]
+    },
+    {
+      "name": "New Ties",
+      "node_type": "concept",
+      "description": "Новые и эмерgentные модели",
+      "properties": [
+        "individual",
+        "evolutionary",
+        "social"
+      ]
+    },
+    {
+      "name": "MAELIA",
+      "node_type": "process",
+      "description": "Оценка норм в мультиагентных системах",
+      "properties": [
+        "natural",
+        "resource",
+        "conflict"
+      ]
+    },
+    {
+      "name": "Mosi-Agil",
+      "node_type": "process",
+      "description": "Интеллектуальные среды",
+      "properties": [
+        "occupants",
+        "facilities",
+        "simulation"
+      ]
+    },
+    {
+      "name": "agent-based modeling",
+      "node_type": "process",
+      "description": "Моделирование агентами",
+      "properties": [
+        "micro-macro",
+        "social",
+        "structure"
+      ]
+    },
+    {
+      "name": "Bruch and Mare's project",
+      "node_type": "process",
+      "description": "Исследование сегрегации",
+      "properties": [
+        "race",
+        "segregation",
+        "tipping"
+      ]
+    },
+    {
+      "name": "flash cards",
+      "node_type": "device",
+      "description": "Инструмент для моделирования",
+      "properties": [
+        "agent",
+        "house"
+      ]
+    },
+    {
+      "name": "water conflict",
+      "node_type": "phenomenon",
+      "description": "Конфликты из-за ресурсов",
+      "properties": [
+        "agents",
+        "norms"
+      ]
+    },
+    {
+      "name": "Emergent social order",
+      "node_type": "concept",
+      "description": "Самоорганизация в социуме",
+      "properties": [
+        "egoistic adaptation",
+        "trust",
+        "cooperation"
+      ]
+    },
+    {
+      "name": "Agent-based models",
+      "node_type": "device",
+      "description": "Модели на основе агентов",
+      "properties": [
+        "social simulation",
+        "minimal conditions",
+        "assumptions"
+      ]
+    },
+    {
+      "name": "Social simulation",
+      "node_type": "process",
+      "description": "Симуляция социальных явлений",
+      "properties": [
+        "complexity",
+        "models",
+        "behavior",
+        "predictions"
+      ]
+    },
+    {
+      "name": "Sociophysics simulations",
+      "node_type": "concept",
+      "description": "моделирование социальных процессов",
+      "properties": [
+        "симуляции",
+        "социология",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Computing in Science and Engineering",
+      "node_type": "device",
+      "description": "журнал",
+      "properties": [
+        "публикует статьи",
+        "исследования"
+      ]
+    },
+    {
+      "name": "JASSS - The Journal of Artificial Societies and Social Simulation",
+      "node_type": "vessel",
+      "description": "журнал",
+      "properties": [
+        "публикует статьи",
+        "исследования"
+      ]
+    },
+    {
+      "name": "ESSA - The European Social Simulation Association",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "содействует",
+        "исследования"
+      ]
+    },
+    {
+      "name": "CSSSA - The Computational Social Science Society of the Americas",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "содействует",
+        "исследования"
+      ]
+    },
+    {
+      "name": "ASSA - The Asian Social Simulation Association",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "содействует",
+        "исследования"
+      ]
+    },
+    {
+      "name": "JoSC - The Journal of Social Complexity",
+      "node_type": "vessel",
+      "description": "журнал",
+      "properties": [
+        "публикует статьи",
+        "исследования"
+      ]
+    },
+    {
+      "name": "Centre for Research in Social Simulation, University of Surrey",
+      "node_type": "organization",
+      "description": "централизованное учреждение",
+      "properties": [
+        "исследования",
+        "образование"
+      ]
+    },
+    {
+      "name": "Dynamics Lab University College Dublin Ireland",
+      "node_type": "organization",
+      "description": "лаборатория",
+      "properties": [
+        "исследования",
+        "разработка"
+      ]
+    },
+    {
+      "name": "CASOS - Center for Computational Analysis of Social and Organizational Systems",
+      "node_type": "organization",
+      "description": "централизованное учреждение",
+      "properties": [
+        "исследования",
+        "разработка"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Social simulation",
+      "target": "Social norms",
+      "edge_type": "related_to",
+      "description": "investigates",
+      "weight": 0.8
+    },
+    {
+      "source": "Social simulation",
+      "target": "Institutions",
+      "edge_type": "related_to",
+      "description": "investigates",
+      "weight": 0.7
+    },
+    {
+      "source": "Social simulation",
+      "target": "Reputation",
+      "edge_type": "related_to",
+      "description": "models",
+      "weight": 0.6
+    },
+    {
+      "source": "Social simulation",
+      "target": "Knowledge transmission",
+      "edge_type": "related_to",
+      "description": "models",
+      "weight": 0.5
+    },
+    {
+      "source": "Social simulation",
+      "target": "Elections",
+      "edge_type": "related_to",
+      "description": "models",
+      "weight": 0.4
+    },
+    {
+      "source": "Social simulation",
+      "target": "Agent-based simulation",
+      "edge_type": "uses",
+      "description": "models",
+      "weight": 0.9
+    },
+    {
+      "source": "Agent-based simulation",
+      "target": "Cellular automata",
+      "edge_type": "uses",
+      "description": "models",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based simulation",
+      "target": "Game of Life",
+      "edge_type": "uses",
+      "description": "models",
+      "weight": 0.7
+    },
+    {
+      "source": "Agent-based simulation",
+      "target": "Artificial life",
+      "edge_type": "uses",
+      "description": "models",
+      "weight": 0.6
+    },
+    {
+      "source": "Agent-based simulation",
+      "target": "Sugarscape",
+      "edge_type": "uses",
+      "description": "models",
+      "weight": 0.5
+    },
+    {
+      "source": "Agent-based simulation",
+      "target": "Agent-based modeling",
+      "edge_type": "part_of",
+      "description": "type",
+      "weight": 0.9
+    },
+    {
+      "source": "Agent-based simulation",
+      "target": "Agent-based model",
+      "edge_type": "part_of",
+      "description": "type",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based model",
+      "target": "Von Neumann machine",
+      "edge_type": "inspired_by",
+      "description": "theoretical machine",
+      "weight": 0.7
+    },
+    {
+      "source": "Agent-based model",
+      "target": "Cellular automata",
+      "edge_type": "inspired_by",
+      "description": "computational model",
+      "weight": 0.6
+    },
+    {
+      "source": "Agent-based model",
+      "target": "Game of Life",
+      "edge_type": "inspired_by",
+      "description": "cellular automaton",
+      "weight": 0.5
+    },
+    {
+      "source": "Agent-based model",
+      "target": "Artificial life",
+      "edge_type": "inspired_by",
+      "description": "study of life-like systems",
+      "weight": 0.4
+    },
+    {
+      "source": "Agent-based model",
+      "target": "Sugarscape",
+      "edge_type": "inspired_by",
+      "description": "agent model",
+      "weight": 0.3
+    },
+    {
+      "source": "Agent-based model",
+      "target": "Agent-based simulation",
+      "edge_type": "part_of",
+      "description": "type",
+      "weight": 0.9
+    },
+    {
+      "source": "Agent-based simulation",
+      "target": "Computational sociology",
+      "edge_type": "related_to",
+      "description": "uses",
+      "weight": 0.8
+    },
+    {
+      "source": "Computational sociology",
+      "target": "Social simulation",
+      "edge_type": "uses",
+      "description": "models",
+      "weight": 0.9
+    },
+    {
+      "source": "computational sociology",
+      "target": "social phenomena",
+      "edge_type": "related_to",
+      "description": "исследование",
+      "weight": 0.8
+    },
+    {
+      "source": "system level simulation",
+      "target": "society",
+      "edge_type": "part_of",
+      "description": "социальное моделирование",
+      "weight": 0.9
+    },
+    {
+      "source": "system level modeling",
+      "target": "models",
+      "edge_type": "uses",
+      "description": "использование",
+      "weight": 0.7
+    },
+    {
+      "source": "agent-based simulation",
+      "target": "artificial agents",
+      "edge_type": "has_part",
+      "description": "моделирование",
+      "weight": 0.8
+    },
+    {
+      "source": "agent-based modeling",
+      "target": "agents",
+      "edge_type": "uses",
+      "description": "исследование",
+      "weight": 0.9
+    },
+    {
+      "source": "agent-based modeling",
+      "target": "networks",
+      "edge_type": "uses",
+      "description": "моделирование",
+      "weight": 0.8
+    },
+    {
+      "source": "social phenomena",
+      "target": "social interactions",
+      "edge_type": "affects",
+      "description": "взаимодействие",
+      "weight": 0.7
+    },
+    {
+      "source": "social phenomena",
+      "target": "events",
+      "edge_type": "related_to",
+      "description": "события",
+      "weight": 0.6
+    },
+    {
+      "source": "data",
+      "target": "computing languages",
+      "edge_type": "uses",
+      "description": "представление",
+      "weight": 0.8
+    },
+    {
+      "source": "network",
+      "target": "agents",
+      "edge_type": "part_of",
+      "description": "связи",
+      "weight": 0.7
+    },
+    {
+      "source": "rules",
+      "target": "behaviors",
+      "edge_type": "causes",
+      "description": "поведение",
+      "weight": 0.6
+    },
+    {
+      "source": "events",
+      "target": "outcomes",
+      "edge_type": "produces",
+      "description": "результаты",
+      "weight": 0.8
+    },
+    {
+      "source": "agents",
+      "target": "ABM",
+      "edge_type": "part_of",
+      "description": "Участие агентов",
+      "weight": 0.9
+    },
+    {
+      "source": "ABM",
+      "target": "global",
+      "edge_type": "produces",
+      "description": "Глобальные паттерны",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM",
+      "target": "micro-macro",
+      "edge_type": "bridge",
+      "description": "Микро-макро",
+      "weight": 0.7
+    },
+    {
+      "source": "GENESIS",
+      "target": "socio-spatial",
+      "edge_type": "used_for",
+      "description": "Социальное пространство",
+      "weight": 0.6
+    },
+    {
+      "source": "NeISS",
+      "target": "UK",
+      "edge_type": "location",
+      "description": "Локация проекта",
+      "weight": 0.5
+    },
+    {
+      "source": "N.E.M.O",
+      "target": "governance",
+      "edge_type": "related_to",
+      "description": "Государственное управление",
+      "weight": 0.4
+    },
+    {
+      "source": "New Ties",
+      "target": "individual",
+      "edge_type": "uses",
+      "description": "Индивидуальное обучение",
+      "weight": 0.3
+    },
+    {
+      "source": "MAELIA",
+      "target": "natural",
+      "edge_type": "related_to",
+      "description": "Природные ресурсы",
+      "weight": 0.2
+    },
+    {
+      "source": "Mosi-Agil",
+      "target": "occupants",
+      "edge_type": "related_to",
+      "description": "Оккупанты",
+      "weight": 0.1
+    },
+    {
+      "source": "Bruch and Mare's project",
+      "target": "race",
+      "edge_type": "causes",
+      "description": "Расовая сегрегация",
+      "weight": 0.8
+    },
+    {
+      "source": "Bruch and Mare's project",
+      "target": "tipping",
+      "edge_type": "affects",
+      "description": "Типинг-точка",
+      "weight": 0.7
+    },
+    {
+      "source": "agent-based modeling",
+      "target": "micro-macro",
+      "edge_type": "bridge",
+      "description": "Микро-макро",
+      "weight": 0.6
+    },
+    {
+      "source": "agent-based modeling",
+      "target": "social",
+      "edge_type": "related_to",
+      "description": "Социальное",
+      "weight": 0.5
+    },
+    {
+      "source": "agent-based modeling",
+      "target": "structure",
+      "edge_type": "related_to",
+      "description": "Структура",
+      "weight": 0.4
+    },
+    {
+      "source": "Emergent structure",
+      "target": "agents",
+      "edge_type": "affects",
+      "description": "Агенты",
+      "weight": 0.3
+    },
+    {
+      "source": "Emergent structure",
+      "target": "global",
+      "edge_type": "produces",
+      "description": "Глобальные паттерны",
+      "weight": 0.2
+    },
+    {
+      "source": "Emergent social order",
+      "target": "egoistic",
+      "edge_type": "related_to",
+      "description": "Эгоистическое",
+      "weight": 0.1
+    },
+    {
+      "source": "Emergent social order",
+      "target": "Agent-based models",
+      "edge_type": "uses",
+      "description": "используются для",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based models",
+      "target": "Social simulation",
+      "edge_type": "part_of",
+      "description": "являются частью",
+      "weight": 0.9
+    },
+    {
+      "source": "Social simulation",
+      "target": "Emergent social order",
+      "edge_type": "related_to",
+      "description": "связаны с",
+      "weight": 0.7
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "Computing in Science and Engineering",
+      "edge_type": "published_in",
+      "description": "опубликовано в журнале",
+      "weight": 0.8
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "JASSS - The Journal of Artificial Societies and Social Simulation",
+      "edge_type": "related_to",
+      "description": "связано с журналом",
+      "weight": 0.6
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "ESSA - The European Social Simulation Association",
+      "edge_type": "related_to",
+      "description": "связано с ассоциацией",
+      "weight": 0.5
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "CSSSA - The Computational Social Science Society of the Americas",
+      "edge_type": "related_to",
+      "description": "связано с ассоциацией",
+      "weight": 0.5
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "ASSA - The Asian Social Simulation Association",
+      "edge_type": "related_to",
+      "description": "связано с ассоциацией",
+      "weight": 0.5
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "JoSC - The Journal of Social Complexity",
+      "edge_type": "related_to",
+      "description": "связано с журналом",
+      "weight": 0.5
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "Centre for Research in Social Simulation, University of Surrey",
+      "edge_type": "related_to",
+      "description": "связано с учреждением",
+      "weight": 0.5
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "Laboratory for Agent Based Social Simulation, National Research Council (CNR), Italy",
+      "edge_type": "related_to",
+      "description": "связано с учреждением",
+      "weight": 0.5
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "Dynamics Lab University College Dublin Ireland",
+      "edge_type": "related_to",
+      "description": "связано с учреждением",
+      "weight": 0.5
+    },
+    {
+      "source": "Sociophysics simulations",
+      "target": "CASOS - Center for Computational Analysis of Social and Organizational Systems",
+      "edge_type": "related_to",
+      "description": "связано с учреждением",
+      "weight": 0.5
+    }
+  ]
+}

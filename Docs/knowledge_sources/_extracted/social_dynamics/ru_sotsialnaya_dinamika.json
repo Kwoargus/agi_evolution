@@ -1,0 +1,169 @@
+{
+  "entities": [
+    {
+      "name": "Социальная динамика",
+      "node_type": "concept",
+      "description": "исследование способности общества реагировать на изменения",
+      "properties": [
+        "изучение",
+        "сообщества",
+        "изменения"
+      ]
+    },
+    {
+      "name": "системная динамика",
+      "node_type": "concept",
+      "description": "анализ системы с обратными связями",
+      "properties": [
+        "анализ",
+        "системы",
+        "обратные связи"
+      ]
+    },
+    {
+      "name": "социодинамика",
+      "node_type": "concept",
+      "description": "исследование способности общества реагировать на изменения",
+      "properties": [
+        "изучение",
+        "сообщества",
+        "изменения"
+      ]
+    },
+    {
+      "name": "социологи",
+      "node_type": "device",
+      "description": "учёные в области социологии",
+      "properties": [
+        "исследуют",
+        "социальные явления"
+      ]
+    },
+    {
+      "name": "этиологи",
+      "node_type": "device",
+      "description": "учёные в области этнологии",
+      "properties": [
+        "исследуют",
+        "социальные явления"
+      ]
+    },
+    {
+      "name": "экономисты",
+      "node_type": "device",
+      "description": "учёные в области экономики",
+      "properties": [
+        "исследуют",
+        "экономические явления"
+      ]
+    },
+    {
+      "name": "социальные психологи",
+      "node_type": "device",
+      "description": "учёные в области социальной психологии",
+      "properties": [
+        "исследуют",
+        "поведение"
+      ]
+    },
+    {
+      "name": "криминологи",
+      "node_type": "device",
+      "description": "учёные в области криминологии",
+      "properties": [
+        "исследуют",
+        "преступность"
+      ]
+    },
+    {
+      "name": "антропологи",
+      "node_type": "device",
+      "description": "учёные в области антропологии",
+      "properties": [
+        "исследуют",
+        "человеческое поведение"
+      ]
+    },
+    {
+      "name": "биологи",
+      "node_type": "device",
+      "description": "учёные в области биологии",
+      "properties": [
+        "исследуют",
+        "биологические явления"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Социальная динамика",
+      "target": "сообщества",
+      "edge_type": "related_to",
+      "description": "исследование",
+      "weight": 0.8
+    },
+    {
+      "source": "системная динамика",
+      "target": "системы",
+      "edge_type": "related_to",
+      "description": "анализ",
+      "weight": 0.8
+    },
+    {
+      "source": "Социальная динамика",
+      "target": "изменения",
+      "edge_type": "affects",
+      "description": "реагирует на",
+      "weight": 0.9
+    },
+    {
+      "source": "социологи",
+      "target": "Социальная динамика",
+      "edge_type": "uses",
+      "description": "исследуют",
+      "weight": 0.7
+    },
+    {
+      "source": "этиологи",
+      "target": "Социальная динамика",
+      "edge_type": "uses",
+      "description": "исследуют",
+      "weight": 0.7
+    },
+    {
+      "source": "экономисты",
+      "target": "Социальная динамика",
+      "edge_type": "uses",
+      "description": "исследуют",
+      "weight": 0.7
+    },
+    {
+      "source": "социальные психологи",
+      "target": "Социальная динамика",
+      "edge_type": "uses",
+      "description": "исследуют",
+      "weight": 0.7
+    },
+    {
+      "source": "криминологи",
+      "target": "Социальная динамика",
+      "edge_type": "uses",
+      "description": "исследуют",
+      "weight": 0.7
+    },
+    {
+      "source": "антропологи",
+      "target": "Социальная динамика",
+      "edge_type": "uses",
+      "description": "исследуют",
+      "weight": 0.7
+    },
+    {
+      "source": "биологи",
+      "target": "Социальная динамика",
+      "edge_type": "uses",
+      "description": "исследуют",
+      "weight": 0.7
+    }
+  ]
+}

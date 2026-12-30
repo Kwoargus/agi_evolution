@@ -1,0 +1,315 @@
+{
+  "entities": [
+    {
+      "name": "агентное моделирование",
+      "node_type": "concept",
+      "description": "метод имитационного моделирования",
+      "properties": [
+        "моделирование",
+        "поведение агентов",
+        "глобальное поведение"
+      ]
+    },
+    {
+      "name": "клеточные автоматы",
+      "node_type": "device",
+      "description": "метод моделирования",
+      "properties": [
+        "моделирование",
+        "случайные числа",
+        "правила поведения"
+      ]
+    },
+    {
+      "name": "модель Жизнь",
+      "node_type": "device",
+      "description": "игра",
+      "properties": [
+        "простые правила",
+        "агенты"
+      ]
+    },
+    {
+      "name": "агент",
+      "node_type": "part",
+      "description": "субъект моделирования",
+      "properties": [
+        "поведение",
+        "жизненная цель",
+        "среда обитания"
+      ]
+    },
+    {
+      "name": "NetLogo",
+      "node_type": "device",
+      "description": "программа для разработки АОМ",
+      "properties": [
+        "утилита",
+        "обучение",
+        "исследователи"
+      ]
+    },
+    {
+      "name": "StarLogo",
+      "node_type": "device",
+      "description": "программа для разработки АОМ",
+      "properties": [
+        "утилита",
+        "обучение",
+        "исследователи"
+      ]
+    },
+    {
+      "name": "Swarm",
+      "node_type": "device",
+      "description": "программа для разработки АОМ",
+      "properties": [
+        "утилита",
+        "язык программирования",
+        "программисты"
+      ]
+    },
+    {
+      "name": "Agent-based modeling",
+      "node_type": "concept",
+      "description": "моделирование агентов",
+      "properties": [
+        "модели",
+        "агенты",
+        "системы"
+      ]
+    },
+    {
+      "name": "Princeton University Press",
+      "node_type": "device",
+      "description": "издательство",
+      "properties": [
+        "издание",
+        "книги"
+      ]
+    },
+    {
+      "name": "Growing Artificial Societies",
+      "node_type": "book",
+      "description": "искусственные общества",
+      "properties": [
+        "модели",
+        "социология"
+      ]
+    },
+    {
+      "name": "Simulation for the Social Scientist",
+      "node_type": "book",
+      "description": "симуляция для социолога",
+      "properties": [
+        "модели",
+        "социология"
+      ]
+    },
+    {
+      "name": "Individual-based Modeling and Ecology",
+      "node_type": "book",
+      "description": "индивидуальное моделирование и экология",
+      "properties": [
+        "модели",
+        "экология"
+      ]
+    },
+    {
+      "name": "The Complexity of Cooperation",
+      "node_type": "book",
+      "description": "сложность сотрудничества",
+      "properties": [
+        "модели",
+        "сотрудничество"
+      ]
+    },
+    {
+      "name": "Hidden Order",
+      "node_type": "book",
+      "description": "скрытый порядок",
+      "properties": [
+        "модели",
+        "комплексность"
+      ]
+    },
+    {
+      "name": "Genetic Algorithms",
+      "node_type": "mechanism",
+      "description": "генетические алгоритмы",
+      "properties": [
+        "алгоритмы",
+        "исследования"
+      ]
+    },
+    {
+      "name": "Multiagent Systems",
+      "node_type": "book",
+      "description": "системы множественных агентов",
+      "properties": [
+        "модели",
+        "агенты"
+      ]
+    },
+    {
+      "name": "Cognition and Multi-Agent Interaction",
+      "node_type": "book",
+      "description": "когнития и взаимодействие агентов",
+      "properties": [
+        "модели",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Evolutionary Modeling",
+      "node_type": "concept",
+      "description": "эволюционное моделирование",
+      "properties": [
+        "модели",
+        "эволюция"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "агентное моделирование",
+      "target": "клеточные автоматы",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "агентное моделирование",
+      "target": "агент",
+      "edge_type": "has_part",
+      "description": "содержит",
+      "weight": 0.8
+    },
+    {
+      "source": "агентное моделирование",
+      "target": "модель Жизнь",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.7
+    },
+    {
+      "source": "агентное моделирование",
+      "target": "NetLogo",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "агентное моделирование",
+      "target": "StarLogo",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "агентное моделирование",
+      "target": "Swarm",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "клеточные автоматы",
+      "target": "модель Жизнь",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.9
+    },
+    {
+      "source": "модель Жизнь",
+      "target": "агент",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "агент",
+      "target": "NetLogo",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "агент",
+      "target": "StarLogo",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "агент",
+      "target": "Swarm",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Growing Artificial Societies",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Simulation for the Social Scientist",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.7
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Individual-based Modeling and Ecology",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.6
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "The Complexity of Cooperation",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.5
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Hidden Order",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.4
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Genetic Algorithms",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.3
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Multiagent Systems",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.2
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Cognition and Multi-Agent Interaction",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.1
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Evolutionary Modeling",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.1
+    }
+  ]
+}

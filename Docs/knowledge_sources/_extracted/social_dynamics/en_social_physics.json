@@ -1,0 +1,403 @@
+{
+  "entities": [
+    {
+      "name": "social physics",
+      "node_type": "concept",
+      "description": "исследование социальных явлений с помощью физических методов",
+      "properties": [
+        "исследование",
+        "методы",
+        "физика"
+      ]
+    },
+    {
+      "name": "sociophysics",
+      "node_type": "concept",
+      "description": "исследование социальных явлений с помощью физических методов",
+      "properties": [
+        "исследование",
+        "методы",
+        "физика"
+      ]
+    },
+    {
+      "name": "econophysics",
+      "node_type": "concept",
+      "description": "исследование экономики с помощью физических методов",
+      "properties": [
+        "экономика",
+        "методы",
+        "физика"
+      ]
+    },
+    {
+      "name": "Thomas Hobbes",
+      "node_type": "device",
+      "description": "английский философ",
+      "properties": [
+        "философ",
+        "эпоха",
+        "идеи"
+      ]
+    },
+    {
+      "name": "Galileo Galilei",
+      "node_type": "device",
+      "description": "итальянский физик, астроном",
+      "properties": [
+        "физик",
+        "астроном",
+        "эпоха"
+      ]
+    },
+    {
+      "name": "De Corpore",
+      "node_type": "part",
+      "description": "трактат Томаса Хобbesа",
+      "properties": [
+        "трактат",
+        "философия",
+        "эпоха"
+      ]
+    },
+    {
+      "name": "Henri de Saint-Simon",
+      "node_type": "device",
+      "description": "французский социальный мыслитель",
+      "properties": [
+        "социальный мыслитель",
+        "эпоха",
+        "идеи"
+      ]
+    },
+    {
+      "name": "Auguste Comte",
+      "node_type": "device",
+      "description": "французский философ",
+      "properties": [
+        "философ",
+        "эпоха",
+        "идеи"
+      ]
+    },
+    {
+      "name": "Adolphe Quetelet",
+      "node_type": "device",
+      "description": "belgian statistician",
+      "properties": [
+        "статистик",
+        "эпоха",
+        "методы"
+      ]
+    },
+    {
+      "name": "Ising model",
+      "node_type": "mechanism",
+      "description": "модель ферромагнетизма",
+      "properties": [
+        "модель",
+        "физика",
+        "математика"
+      ]
+    },
+    {
+      "name": "voter dynamics",
+      "node_type": "process",
+      "description": "динамика голосования",
+      "properties": [
+        "голосование",
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Sznajd model",
+      "node_type": "mechanism",
+      "description": "расширение модели Ising",
+      "properties": [
+        "модель",
+        "физика",
+        "социология"
+      ]
+    },
+    {
+      "name": "Potts model",
+      "node_type": "mechanism",
+      "description": "общение культурных характеристик",
+      "properties": [
+        "модель",
+        "физика",
+        "социология"
+      ]
+    },
+    {
+      "name": "Ising model",
+      "node_type": "model",
+      "description": "Модель физики",
+      "properties": [
+        "фазовый переход",
+        "магнитность"
+      ]
+    },
+    {
+      "name": "Potts model",
+      "node_type": "model",
+      "description": "Многозначная модель",
+      "properties": [
+        "символы",
+        "символы состояния"
+      ]
+    },
+    {
+      "name": "Axelrod's model",
+      "node_type": "model",
+      "description": "Модель культурного распространения",
+      "properties": [
+        "индивидуальные характеристики",
+        "символы"
+      ]
+    },
+    {
+      "name": "social physics",
+      "node_type": "concept",
+      "description": "Физика общества",
+      "properties": [
+        "большие данные",
+        "поведение"
+      ]
+    },
+    {
+      "name": "cultural dissemination",
+      "node_type": "process",
+      "description": "Распространение культуры",
+      "properties": [
+        "индивидуальные характеристики",
+        "символы"
+      ]
+    },
+    {
+      "name": "general adaptation syndrome",
+      "node_type": "phenomenon",
+      "description": "Общая адаптационная синдром",
+      "properties": [
+        "антигистерезис",
+        "стесс"
+      ]
+    },
+    {
+      "name": "COVID-19 pandemic",
+      "node_type": "event",
+      "description": "Пандемия коронавируса",
+      "properties": [
+        "вакцинация",
+        "изоляция"
+      ]
+    },
+    {
+      "name": "Sociophysics",
+      "node_type": "concept",
+      "description": "Физика общества",
+      "properties": [
+        "большие данные",
+        "поведение"
+      ]
+    },
+    {
+      "name": "Migration",
+      "node_type": "process",
+      "description": "Миграция",
+      "properties": [
+        "переезд",
+        "переезд"
+      ]
+    },
+    {
+      "name": "Historical recurrence",
+      "node_type": "phenomenon",
+      "description": "Историческая рекуррентность",
+      "properties": [
+        "периодичность",
+        "повторение"
+      ]
+    },
+    {
+      "name": "Social organism",
+      "node_type": "concept",
+      "description": "Общественный организм",
+      "properties": [
+        "структурность",
+        "организация"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "social physics",
+      "target": "sociophysics",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.9
+    },
+    {
+      "source": "social physics",
+      "target": "econophysics",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.9
+    },
+    {
+      "source": "Thomas Hobbes",
+      "target": "Galileo Galilei",
+      "edge_type": "connected_to",
+      "description": "встретился с",
+      "weight": 0.8
+    },
+    {
+      "source": "Thomas Hobbes",
+      "target": "De Corpore",
+      "edge_type": "has_part",
+      "description": "часть трактата",
+      "weight": 0.9
+    },
+    {
+      "source": "Henri de Saint-Simon",
+      "target": "Auguste Comte",
+      "edge_type": "uses",
+      "description": "использовал для определения",
+      "weight": 0.8
+    },
+    {
+      "source": "Auguste Comte",
+      "target": "social physics",
+      "edge_type": "defines",
+      "description": "определил как",
+      "weight": 0.9
+    },
+    {
+      "source": "Adolphe Quetelet",
+      "target": "social physics",
+      "edge_type": "uses",
+      "description": "использовал для моделирования",
+      "weight": 0.8
+    },
+    {
+      "source": "Ising model",
+      "target": "voter dynamics",
+      "edge_type": "used_for",
+      "description": "используется для моделирования",
+      "weight": 0.9
+    },
+    {
+      "source": "Sznajd model",
+      "target": "Ising model",
+      "edge_type": "extends",
+      "description": "расширяет",
+      "weight": 0.8
+    },
+    {
+      "source": "Potts model",
+      "target": "cultural dynamics",
+      "edge_type": "used_for",
+      "description": "используется для моделирования",
+      "weight": 0.9
+    },
+    {
+      "source": "Ising model",
+      "target": "Potts model",
+      "edge_type": "related_to",
+      "description": "модель",
+      "weight": 0.8
+    },
+    {
+      "source": "Ising model",
+      "target": "Axelrod's model",
+      "edge_type": "related_to",
+      "description": "модель",
+      "weight": 0.7
+    },
+    {
+      "source": "Potts model",
+      "target": "Axelrod's model",
+      "edge_type": "used_for",
+      "description": "модель",
+      "weight": 0.9
+    },
+    {
+      "source": "Axelrod's model",
+      "target": "cultural dissemination",
+      "edge_type": "causes",
+      "description": "процесс",
+      "weight": 0.8
+    },
+    {
+      "source": "social physics",
+      "target": "big data",
+      "edge_type": "uses",
+      "description": "анализ",
+      "weight": 0.9
+    },
+    {
+      "source": "social physics",
+      "target": "behavior",
+      "edge_type": "affects",
+      "description": "поведение",
+      "weight": 0.8
+    },
+    {
+      "source": "social physics",
+      "target": "cultural dissemination",
+      "edge_type": "related_to",
+      "description": "модель",
+      "weight": 0.7
+    },
+    {
+      "source": "social physics",
+      "target": "general adaptation syndrome",
+      "edge_type": "related_to",
+      "description": "синдром",
+      "weight": 0.6
+    },
+    {
+      "source": "social physics",
+      "target": "COVID-19 pandemic",
+      "edge_type": "applies_to",
+      "description": "пандемия",
+      "weight": 0.8
+    },
+    {
+      "source": "general adaptation syndrome",
+      "target": "stress",
+      "edge_type": "depends_on",
+      "description": "стесс",
+      "weight": 0.9
+    },
+    {
+      "source": "COVID-19 pandemic",
+      "target": "Migration",
+      "edge_type": "related_to",
+      "description": "процесс",
+      "weight": 0.7
+    },
+    {
+      "source": "Sociophysics",
+      "target": "social physics",
+      "edge_type": "related_to",
+      "description": "модель",
+      "weight": 0.8
+    },
+    {
+      "source": "Historical recurrence",
+      "target": "Migration",
+      "edge_type": "related_to",
+      "description": "процесс",
+      "weight": 0.7
+    },
+    {
+      "source": "Social organism",
+      "target": "Sociophysics",
+      "edge_type": "related_to",
+      "description": "модель",
+      "weight": 0.8
+    }
+  ]
+}

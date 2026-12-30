@@ -1,0 +1,1546 @@
+{
+  "entities": [
+    {
+      "name": "Mathematical sociology",
+      "node_type": "concept",
+      "description": "исследование с использованием математики в социологии",
+      "properties": [
+        "models",
+        "formalization",
+        "networks"
+      ]
+    },
+    {
+      "name": "Nicolas Rashevsky",
+      "node_type": "person",
+      "description": "ученый, разработавший математические модели социальных сетей",
+      "properties": [
+        "developed models",
+        "social networks"
+      ]
+    },
+    {
+      "name": "Anatol Rapoport",
+      "node_type": "person",
+      "description": "ученый, разработавший математические модели социальных сетей",
+      "properties": [
+        "developed models",
+        "social networks"
+      ]
+    },
+    {
+      "name": "Herbert A. Simon",
+      "node_type": "person",
+      "description": "ученый, разработавший математические модели социальных групп",
+      "properties": [
+        "developed models",
+        "social groups"
+      ]
+    },
+    {
+      "name": "Social network",
+      "node_type": "vessel",
+      "description": "сети взаимосвязей между людьми",
+      "properties": [
+        "nodes",
+        "links",
+        "acquaintanceship"
+      ]
+    },
+    {
+      "name": "Graph theory",
+      "node_type": "concept",
+      "description": "математическое исследование сетей",
+      "properties": [
+        "nodes",
+        "links",
+        "signed graphs"
+      ]
+    },
+    {
+      "name": "Frank Harary",
+      "node_type": "person",
+      "description": "ученый, разработавший теорему о балансированных графах",
+      "properties": [
+        "developed theorem",
+        "signed graphs"
+      ]
+    },
+    {
+      "name": "Strong triadic closure",
+      "node_type": "property",
+      "description": "принцип закрытости в социальных сетях",
+      "properties": [
+        "ties",
+        "strength"
+      ]
+    },
+    {
+      "name": "Stochastic processes",
+      "node_type": "concept",
+      "description": "математические процессы с неопределенностью",
+      "properties": [
+        "chances",
+        "state changes"
+      ]
+    },
+    {
+      "name": "Social behavior models",
+      "node_type": "concept",
+      "description": "математические модели поведения в обществе",
+      "properties": [
+        "social networks",
+        "equations"
+      ]
+    },
+    {
+      "name": "James S. Coleman",
+      "node_type": "person",
+      "description": "ученый, написавший критический анализ социальных моделей Рашевского",
+      "properties": [
+        "wrote analysis",
+        "social behavior models"
+      ]
+    },
+    {
+      "name": "Stochastic processes in social networks",
+      "node_type": "process",
+      "description": "математические процессы в социальных сетях",
+      "properties": [
+        "chances",
+        "state changes"
+      ]
+    },
+    {
+      "name": "Social groups",
+      "node_type": "substance",
+      "description": "социальные группы",
+      "properties": [
+        "model",
+        "dynamics",
+        "equilibrium states"
+      ]
+    },
+    {
+      "name": "stochastic processes",
+      "node_type": "process",
+      "description": "математические процессы",
+      "properties": [
+        "события",
+        "вероятность",
+        "анализ"
+      ]
+    },
+    {
+      "name": "Introduction to Mathematical Sociology",
+      "node_type": "concept",
+      "description": "книга Колемана",
+      "properties": [
+        "математика",
+        "социология",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "social networks",
+      "node_type": "vessel",
+      "description": "социальные сети",
+      "properties": [
+        "отношения",
+        "структура",
+        "анализ"
+      ]
+    },
+    {
+      "name": "general equilibrium theory",
+      "node_type": "concept",
+      "description": "теория общего равновесия",
+      "properties": [
+        "экономика",
+        "моделирование",
+        "выбор"
+      ]
+    },
+    {
+      "name": "purposive action",
+      "node_type": "concept",
+      "description": "целенаправленное действие",
+      "properties": [
+        "социология",
+        "моделирование",
+        "выбор"
+      ]
+    },
+    {
+      "name": "rational choice models",
+      "node_type": "concept",
+      "description": "модели рационального выбора",
+      "properties": [
+        "социология",
+        "моделирование",
+        "выбор"
+      ]
+    },
+    {
+      "name": "kinship",
+      "node_type": "relation",
+      "description": "родство",
+      "properties": [
+        "связи",
+        "структура",
+        "анализ"
+      ]
+    },
+    {
+      "name": "homomorphic reduction",
+      "node_type": "process",
+      "description": "гомоморфное сокращение",
+      "properties": [
+        "математика",
+        "анализ",
+        "сеть"
+      ]
+    },
+    {
+      "name": "expectation state",
+      "node_type": "concept",
+      "description": "ожидаемое состояние",
+      "properties": [
+        "социология",
+        "моделирование",
+        "процесс"
+      ]
+    },
+    {
+      "name": "social network analysis",
+      "node_type": "concept",
+      "description": "анализ социальных сетей",
+      "properties": [
+        "математика",
+        "социология",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "computational sociology",
+      "node_type": "concept",
+      "description": "компьютерная социология",
+      "properties": [
+        "математика",
+        "моделирование",
+        "симуляция"
+      ]
+    },
+    {
+      "name": "The American Journal of Sociology",
+      "node_type": "vessel",
+      "description": "журнал Социологии",
+      "properties": [
+        "публикации",
+        "исследования",
+        "теория"
+      ]
+    },
+    {
+      "name": "The American Sociological Review",
+      "node_type": "vessel",
+      "description": "журнал Социологического Обзора",
+      "properties": [
+        "публикации",
+        "исследования",
+        "теория"
+      ]
+    },
+    {
+      "name": "The Journal of Mathematical Sociology",
+      "node_type": "vessel",
+      "description": "журнал Математической Социологии",
+      "properties": [
+        "публикации",
+        "исследования",
+        "теория"
+      ]
+    },
+    {
+      "name": "Differential equations",
+      "node_type": "process",
+      "description": "математические методы",
+      "properties": [
+        "дифференциальные уравнения",
+        "стохастические процессы",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Stochastic processes",
+      "node_type": "process",
+      "description": "математические методы",
+      "properties": [
+        "дифференциальные уравнения",
+        "стохастические процессы",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Game theory",
+      "node_type": "concept",
+      "description": "математические методы",
+      "properties": [
+        "дифференциальные уравнения",
+        "стохастические процессы",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Agent-based models",
+      "node_type": "device",
+      "description": "компьютерные модели",
+      "properties": [
+        "симуляции",
+        "социология"
+      ]
+    },
+    {
+      "name": "Social diffusion",
+      "node_type": "phenomenon",
+      "description": "социальные процессы",
+      "properties": [
+        "распространение",
+        "влияние",
+        "статус"
+      ]
+    },
+    {
+      "name": "Social influence",
+      "node_type": "property",
+      "description": "социальные процессы",
+      "properties": [
+        "влияние",
+        "статус"
+      ]
+    },
+    {
+      "name": "Social status",
+      "node_type": "property",
+      "description": "социальные процессы",
+      "properties": [
+        "влияние",
+        "статус"
+      ]
+    },
+    {
+      "name": "Segregation",
+      "node_type": "phenomenon",
+      "description": "социальные процессы",
+      "properties": [
+        "разделение",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Cooperation",
+      "node_type": "phenomenon",
+      "description": "социальные процессы",
+      "properties": [
+        "сотрудничество",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Collective action",
+      "node_type": "phenomenon",
+      "description": "социальные процессы",
+      "properties": [
+        "взаимодействие",
+        "действия"
+      ]
+    },
+    {
+      "name": "Power",
+      "node_type": "property",
+      "description": "социальные процессы",
+      "properties": [
+        "влияние",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Rational Choice Theory",
+      "node_type": "concept",
+      "description": "теория выбора",
+      "properties": [
+        "рациональность",
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "James S. Coleman",
+      "node_type": "person",
+      "description": "математический социолог",
+      "properties": [
+        "теория выбора",
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Foundations of Social Theory",
+      "node_type": "book",
+      "description": "теоретический труд",
+      "properties": [
+        "теория выбора",
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Authority",
+      "node_type": "property",
+      "description": "теория выбора",
+      "properties": [
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Trust",
+      "node_type": "property",
+      "description": "теория выбора",
+      "properties": [
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Social capital",
+      "node_type": "property",
+      "description": "теория выбора",
+      "properties": [
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Norms",
+      "node_type": "property",
+      "description": "теория выбора",
+      "properties": [
+        "моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Structuralism (Formal)",
+      "node_type": "concept",
+      "description": "формализм",
+      "properties": [
+        "математическое моделирование",
+        "социология"
+      ]
+    },
+    {
+      "name": "Harrison C. White",
+      "node_type": "person",
+      "description": "математический социолог",
+      "properties": [
+        "формализм",
+        "социология"
+      ]
+    },
+    {
+      "name": "Chains of Opportunity",
+      "node_type": "book",
+      "description": "теоретический труд",
+      "properties": [
+        "формализм",
+        "социология"
+      ]
+    },
+    {
+      "name": "Blockmodel",
+      "node_type": "concept",
+      "description": "математическое моделирование",
+      "properties": [
+        "социология"
+      ]
+    },
+    {
+      "name": "Structural equivalence",
+      "node_type": "concept",
+      "description": "математическое моделирование",
+      "properties": [
+        "социология"
+      ]
+    },
+    {
+      "name": "Expectation states theory",
+      "node_type": "concept",
+      "description": "теория ожиданий",
+      "properties": [
+        "социология"
+      ]
+    },
+    {
+      "name": "Joseph Berger",
+      "node_type": "person",
+      "description": "социолог",
+      "properties": [
+        "теория ожиданий",
+        "социология"
+      ]
+    },
+    {
+      "name": "Morris Zelditch Jr",
+      "node_type": "person",
+      "description": "социолог",
+      "properties": [
+        "теория ожиданий",
+        "социология"
+      ]
+    },
+    {
+      "name": "Murray Webster",
+      "node_type": "person",
+      "description": "социолог",
+      "properties": [
+        "теория ожиданий",
+        "социология"
+      ]
+    },
+    {
+      "name": "David Wagner",
+      "node_type": "person",
+      "description": "социолог",
+      "properties": [
+        "теория ожиданий",
+        "социология"
+      ]
+    },
+    {
+      "name": "Hamit Fisek",
+      "node_type": "person",
+      "description": "социолог",
+      "properties": [
+        "теория ожиданий",
+        "социология"
+      ]
+    },
+    {
+      "name": "Thomas J. Fararo",
+      "node_type": "person",
+      "description": "социолог",
+      "properties": [
+        "формализация",
+        "социология"
+      ]
+    },
+    {
+      "name": "Symposium",
+      "node_type": "event",
+      "description": "семинар",
+      "properties": [
+        "формализация",
+        "социология"
+      ]
+    },
+    {
+      "name": "Computational sociology",
+      "node_type": "concept",
+      "description": "компьютерная социология",
+      "properties": [
+        "формализация",
+        "социология"
+      ]
+    },
+    {
+      "name": "John Skvoretz",
+      "node_type": "person",
+      "description": "участник теоретических программ",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "Kenji Kosaka",
+      "node_type": "person",
+      "description": "участник теоретических программ",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "Patrick Doreian",
+      "node_type": "person",
+      "description": "участник теоретических программ",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "Norman P. Hummon",
+      "node_type": "person",
+      "description": "участник теоретических программ",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "Linton C. Freeman",
+      "node_type": "person",
+      "description": "ученый, создатель журнала",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "Kenneth C. Land",
+      "node_type": "person",
+      "description": "ученый, создатель теорий",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "David R. Heise",
+      "node_type": "person",
+      "description": "ученый, создатель теорий",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "Guillermina Jasso",
+      "node_type": "person",
+      "description": "ученый, создатель теорий",
+      "properties": [
+        "ученый",
+        "сотрудник"
+      ]
+    },
+    {
+      "name": "Social Network Analysis",
+      "node_type": "concept",
+      "description": "область исследования",
+      "properties": [
+        "теория",
+        "методика"
+      ]
+    },
+    {
+      "name": "Affect Control Theory",
+      "node_type": "concept",
+      "description": "теория социального взаимодействия",
+      "properties": [
+        "теория",
+        "методика"
+      ]
+    },
+    {
+      "name": "Distributive Justice Theory",
+      "node_type": "concept",
+      "description": "теория распределения справедливости",
+      "properties": [
+        "теория",
+        "методика"
+      ]
+    },
+    {
+      "name": "James S. Coleman Distinguished Career Achievement Award",
+      "node_type": "concept",
+      "description": "Награда Американского социологического общества",
+      "properties": [
+        "премия",
+        "достижения",
+        "социология"
+      ]
+    },
+    {
+      "name": "Kathleen M. Carley",
+      "node_type": "person",
+      "description": "ученый из Карнеги-Меллона",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Guillermina Jasso",
+      "node_type": "person",
+      "description": "ученый из Нью-Йоркского университета",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Noah Friedkin",
+      "node_type": "person",
+      "description": "ученый из Университета Калифорнии в Сант-Барбаре",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Ronald Breiger",
+      "node_type": "person",
+      "description": "ученый из Университета Аризоны",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Lynn Smith-Lovin",
+      "node_type": "person",
+      "description": "ученый из Дьюка",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Philip Bonacich",
+      "node_type": "person",
+      "description": "ученый из Университета Калифорнии в Лос-Анджелесе",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "John Skvoretz",
+      "node_type": "person",
+      "description": "ученый из Университета Флориды в Южном",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "David R. Heise",
+      "node_type": "person",
+      "description": "ученый из Индианы",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Scott Boorman",
+      "node_type": "person",
+      "description": "ученый из Йельского университета",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Linton Freeman",
+      "node_type": "person",
+      "description": "ученый из Университета Калифорнии в Ирвайне",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Thomas Fararo",
+      "node_type": "person",
+      "description": "ученый из Питтсбурга",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Harrison White",
+      "node_type": "person",
+      "description": "ученый из Колумбийского университета",
+      "properties": [
+        "ученый",
+        "получатель"
+      ]
+    },
+    {
+      "name": "Mathematical Sociology",
+      "node_type": "concept",
+      "description": "ученая дисциплина",
+      "properties": [
+        "математика",
+        "социология"
+      ]
+    },
+    {
+      "name": "Journal of Mathematical Sociology",
+      "node_type": "vessel",
+      "description": "журнал",
+      "properties": [
+        "публикации",
+        "математическая социология"
+      ]
+    },
+    {
+      "name": "Computational and Mathematical Organization Theory",
+      "node_type": "vessel",
+      "description": "журнал",
+      "properties": [
+        "публикации",
+        "математическая организация"
+      ]
+    },
+    {
+      "name": "Journal of Social Structure",
+      "node_type": "vessel",
+      "description": "журнал",
+      "properties": [
+        "публикации",
+        "социальная структура"
+      ]
+    },
+    {
+      "name": "Journal of Artificial Societies and Social Simulation",
+      "node_type": "vessel",
+      "description": "журнал",
+      "properties": [
+        "публикации",
+        "искусственные социальные системы"
+      ]
+    },
+    {
+      "name": "Identity and Control",
+      "node_type": "concept",
+      "description": "Теория действия",
+      "properties": [
+        "action",
+        "identity",
+        "control"
+      ]
+    },
+    {
+      "name": "Mathematical sociology",
+      "node_type": "concept",
+      "description": "Социология с использованием математики",
+      "properties": [
+        "sociology",
+        "mathematics",
+        "society"
+      ]
+    },
+    {
+      "name": "Sociopedia.isa",
+      "node_type": "vessel",
+      "description": "Энциклопедия социологии",
+      "properties": [
+        "encyclopedia",
+        "sociology"
+      ]
+    },
+    {
+      "name": "American Sociological Association",
+      "node_type": "organization",
+      "description": "Американская ассоциация социологов",
+      "properties": [
+        "association",
+        "sociology"
+      ]
+    },
+    {
+      "name": "Society for Mathematical Biology",
+      "node_type": "organization",
+      "description": "Общество математической биологии",
+      "properties": [
+        "biology",
+        "mathematics"
+      ]
+    },
+    {
+      "name": "European Society for Mathematical and Theoretical Biology",
+      "node_type": "organization",
+      "description": "Европейское общество математической и теоретической биологии",
+      "properties": [
+        "biology",
+        "mathematics",
+        "theoretical"
+      ]
+    },
+    {
+      "name": "Bulletin of Mathematical Biophysics",
+      "node_type": "publication",
+      "description": "Журнал математической биофизики",
+      "properties": [
+        "journal",
+        "biophysics",
+        "mathematics"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Mathematical sociology",
+      "target": "Social network",
+      "edge_type": "uses",
+      "description": "использует модели социальных сетей",
+      "weight": 0.9
+    },
+    {
+      "source": "Nicolas Rashevsky",
+      "target": "Social network",
+      "edge_type": "causes",
+      "description": "разработал модели социальных сетей",
+      "weight": 0.8
+    },
+    {
+      "source": "Anatol Rapoport",
+      "target": "Social network",
+      "edge_type": "causes",
+      "description": "разработал модели социальных сетей",
+      "weight": 0.8
+    },
+    {
+      "source": "Herbert A. Simon",
+      "target": "Social groups",
+      "edge_type": "causes",
+      "description": "разработал модели социальных групп",
+      "weight": 0.8
+    },
+    {
+      "source": "Social network",
+      "target": "Graph theory",
+      "edge_type": "uses",
+      "description": "использует графовую теорию",
+      "weight": 0.9
+    },
+    {
+      "source": "Frank Harary",
+      "target": "Graph theory",
+      "edge_type": "causes",
+      "description": "разработал теорему о балансированных графах",
+      "weight": 0.8
+    },
+    {
+      "source": "Social network",
+      "target": "Strong triadic closure",
+      "edge_type": "uses",
+      "description": "использует принцип закрытости",
+      "weight": 0.8
+    },
+    {
+      "source": "Stochastic processes",
+      "target": "Stochastic processes in social networks",
+      "edge_type": "part_of",
+      "description": "является частью",
+      "weight": 0.9
+    },
+    {
+      "source": "Social behavior models",
+      "target": "Social network",
+      "edge_type": "related_to",
+      "description": "связаны с моделями социальных сетей",
+      "weight": 0.8
+    },
+    {
+      "source": "James S. Coleman",
+      "target": "Social behavior models",
+      "edge_type": "related_to",
+      "description": "связаны с моделями социального поведения",
+      "weight": 0.8
+    },
+    {
+      "source": "Stochastic processes in social networks",
+      "target": "Stochastic processes",
+      "edge_type": "part_of",
+      "description": "является частью",
+      "weight": 0.9
+    },
+    {
+      "source": "Social groups",
+      "target": "Social network",
+      "edge_type": "related_to",
+      "description": "связаны с социальными сетями",
+      "weight": 0.8
+    },
+    {
+      "source": "stochastic processes",
+      "target": "Introduction to Mathematical Sociology",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "stochastic processes",
+      "target": "social networks",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "Introduction to Mathematical Sociology",
+      "target": "social networks",
+      "edge_type": "part_of",
+      "description": "часть социальных сетей",
+      "weight": 0.9
+    },
+    {
+      "source": "general equilibrium theory",
+      "target": "purposive action",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.7
+    },
+    {
+      "source": "purposive action",
+      "target": "rational choice models",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "kinship",
+      "target": "homomorphic reduction",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    },
+    {
+      "source": "homomorphic reduction",
+      "target": "social networks",
+      "edge_type": "part_of",
+      "description": "часть социальных сетей",
+      "weight": 0.9
+    },
+    {
+      "source": "expectation state",
+      "target": "social network analysis",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "social network analysis",
+      "target": "computational sociology",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "The American Journal of Sociology",
+      "target": "The American Sociological Review",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    },
+    {
+      "source": "The American Journal of Sociology",
+      "target": "The Journal of Mathematical Sociology",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "The American Sociological Review",
+      "target": "The Journal of Mathematical Sociology",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    },
+    {
+      "source": "social network analysis",
+      "target": "social network",
+      "edge_type": "part_of",
+      "description": "часть социальной сети",
+      "weight": 0.9
+    },
+    {
+      "source": "social network analysis",
+      "target": "homomorphic reduction",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "social network analysis",
+      "target": "expectation state",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.7
+    },
+    {
+      "source": "social network analysis",
+      "target": "computational sociology",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    },
+    {
+      "source": "computational sociology",
+      "target": "The Journal of Mathematical Sociology",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.5
+    },
+    {
+      "source": "The Journal of Mathematical Sociology",
+      "target": "homomorphic reduction",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "The Journal of Mathematical Sociology",
+      "target": "expectation state",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.7
+    },
+    {
+      "source": "The Journal of Mathematical Sociology",
+      "target": "social network",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    },
+    {
+      "source": "Differential equations",
+      "target": "Rational Choice Theory",
+      "edge_type": "used_for",
+      "description": "моделирование",
+      "weight": 0.8
+    },
+    {
+      "source": "Stochastic processes",
+      "target": "Rational Choice Theory",
+      "edge_type": "used_for",
+      "description": "моделирование",
+      "weight": 0.8
+    },
+    {
+      "source": "Game theory",
+      "target": "Rational Choice Theory",
+      "edge_type": "used_for",
+      "description": "моделирование",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based models",
+      "target": "Structuralism (Formal)",
+      "edge_type": "used_for",
+      "description": "симуляции",
+      "weight": 0.9
+    },
+    {
+      "source": "Social diffusion",
+      "target": "Expectation states theory",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Social influence",
+      "target": "Expectation states theory",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Social status",
+      "target": "Expectation states theory",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Segregation",
+      "target": "Structuralism (Formal)",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Cooperation",
+      "target": "Structuralism (Formal)",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Collective action",
+      "target": "Structuralism (Formal)",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Power",
+      "target": "Structuralism (Formal)",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Rational Choice Theory",
+      "target": "James S. Coleman",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "Foundations of Social Theory",
+      "target": "James S. Coleman",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "Authority",
+      "target": "Rational Choice Theory",
+      "edge_type": "used_for",
+      "description": "анализ",
+      "weight": 0.8
+    },
+    {
+      "source": "Trust",
+      "target": "Rational Choice Theory",
+      "edge_type": "used_for",
+      "description": "анализ",
+      "weight": 0.8
+    },
+    {
+      "source": "Social capital",
+      "target": "Rational Choice Theory",
+      "edge_type": "used_for",
+      "description": "анализ",
+      "weight": 0.8
+    },
+    {
+      "source": "Norms",
+      "target": "Rational Choice Theory",
+      "edge_type": "used_for",
+      "description": "анализ",
+      "weight": 0.8
+    },
+    {
+      "source": "Chains of Opportunity",
+      "target": "Harrison C. White",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "Blockmodel",
+      "target": "Harrison C. White",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "Structural equivalence",
+      "target": "Harrison C. White",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "Expectation states theory",
+      "target": "Joseph Berger",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "Morris Zelditch Jr",
+      "target": "Expectation states theory",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Murray Webster",
+      "target": "Expectation states theory",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "David Wagner",
+      "target": "Expectation states theory",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Hamit Fisek",
+      "target": "Expectation states theory",
+      "edge_type": "related_to",
+      "description": "исследования",
+      "weight": 0.7
+    },
+    {
+      "source": "Thomas J. Fararo",
+      "target": "Computational sociology",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "Symposium",
+      "target": "Thomas J. Fararo",
+      "edge_type": "part_of",
+      "description": "работы",
+      "weight": 0.9
+    },
+    {
+      "source": "John Skvoretz",
+      "target": "Social Network Analysis",
+      "edge_type": "part_of",
+      "description": "участник",
+      "weight": 0.8
+    },
+    {
+      "source": "John Skvoretz",
+      "target": "Affect Control Theory",
+      "edge_type": "part_of",
+      "description": "участник",
+      "weight": 0.7
+    },
+    {
+      "source": "John Skvoretz",
+      "target": "Distributive Justice Theory",
+      "edge_type": "part_of",
+      "description": "участник",
+      "weight": 0.6
+    },
+    {
+      "source": "Kenji Kosaka",
+      "target": "Social Network Analysis",
+      "edge_type": "part_of",
+      "description": "участник",
+      "weight": 0.5
+    },
+    {
+      "source": "Patrick Doreian",
+      "target": "Social Network Analysis",
+      "edge_type": "part_of",
+      "description": "участник",
+      "weight": 0.4
+    },
+    {
+      "source": "Norman P. Hummon",
+      "target": "Social Network Analysis",
+      "edge_type": "part_of",
+      "description": "участник",
+      "weight": 0.3
+    },
+    {
+      "source": "Linton C. Freeman",
+      "target": "Social Network Analysis",
+      "edge_type": "created",
+      "description": "создатель",
+      "weight": 0.9
+    },
+    {
+      "source": "Kenneth C. Land",
+      "target": "Social Network Analysis",
+      "edge_type": "part_of",
+      "description": "участник",
+      "weight": 0.8
+    },
+    {
+      "source": "David R. Heise",
+      "target": "Affect Control Theory",
+      "edge_type": "created",
+      "description": "создатель",
+      "weight": 0.9
+    },
+    {
+      "source": "Guillermina Jasso",
+      "target": "Distributive Justice Theory",
+      "edge_type": "created",
+      "description": "создатель",
+      "weight": 0.9
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Kathleen M. Carley",
+      "edge_type": "awarded_to",
+      "description": "награда Карлее",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Guillermina Jasso",
+      "edge_type": "awarded_to",
+      "description": "награда Джассо",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Noah Friedkin",
+      "edge_type": "awarded_to",
+      "description": "награда Фридкину",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Ronald Breiger",
+      "edge_type": "awarded_to",
+      "description": "награда Бригеру",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Lynn Smith-Lovin",
+      "edge_type": "awarded_to",
+      "description": "награда Смит-Ловин",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Philip Bonacich",
+      "edge_type": "awarded_to",
+      "description": "награда Боаначи",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "John Skvoretz",
+      "edge_type": "awarded_to",
+      "description": "награда Скворетзу",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "David R. Heise",
+      "edge_type": "awarded_to",
+      "description": "награда Хайсу",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Scott Boorman",
+      "edge_type": "awarded_to",
+      "description": "награда Боорману",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Linton Freeman",
+      "edge_type": "awarded_to",
+      "description": "награда Фримену",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Thomas Fararo",
+      "edge_type": "awarded_to",
+      "description": "награда Фараро",
+      "weight": 1.0
+    },
+    {
+      "source": "James S. Coleman Distinguished Career Achievement Award",
+      "target": "Harrison White",
+      "edge_type": "awarded_to",
+      "description": "награда Уайту",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical Sociology",
+      "target": "Journal of Mathematical Sociology",
+      "edge_type": "related_to",
+      "description": "журнал математической социологии",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical Sociology",
+      "target": "Computational and Mathematical Organization Theory",
+      "edge_type": "related_to",
+      "description": "журнал математической организации",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical Sociology",
+      "target": "Journal of Social Structure",
+      "edge_type": "related_to",
+      "description": "журнал социальной структуры",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical Sociology",
+      "target": "Journal of Artificial Societies and Social Simulation",
+      "edge_type": "related_to",
+      "description": "журнал искусственных социальных систем",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical Sociology",
+      "target": "Social Networks",
+      "edge_type": "related_to",
+      "description": "журнал социальных сетей",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical Sociology",
+      "target": "The American Journal of Sociology",
+      "edge_type": "related_to",
+      "description": "журнал социологии",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical Sociology",
+      "target": "The American Sociological Review",
+      "edge_type": "related_to",
+      "description": "журнал социологии",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical sociology",
+      "target": "Identity and Control",
+      "edge_type": "related_to",
+      "description": "Теория действия",
+      "weight": 1.0
+    },
+    {
+      "source": "Mathematical sociology",
+      "target": "Sociopedia.isa",
+      "edge_type": "related_to",
+      "description": "Энциклопедия социологии",
+      "weight": 1.0
+    },
+    {
+      "source": "American Sociological Association",
+      "target": "Mathematical sociology",
+      "edge_type": "uses",
+      "description": "Использует математическую социологию",
+      "weight": 1.0
+    },
+    {
+      "source": "Society for Mathematical Biology",
+      "target": "Mathematical sociology",
+      "edge_type": "uses",
+      "description": "Использует математическую социологию",
+      "weight": 1.0
+    },
+    {
+      "source": "European Society for Mathematical and Theoretical Biology",
+      "target": "Mathematical sociology",
+      "edge_type": "uses",
+      "description": "Использует математическую социологию",
+      "weight": 1.0
+    },
+    {
+      "source": "Bulletin of Mathematical Biophysics",
+      "target": "Mathematical sociology",
+      "edge_type": "uses",
+      "description": "Использует математическую социологию",
+      "weight": 1.0
+    }
+  ]
+}

@@ -147,6 +147,7 @@ class ReplyContext:
     thinking: Dict[str, Any] = field(default_factory=dict)
     consciousness: Dict[str, Any] = field(default_factory=dict)
     decision: Dict[str, Any] = field(default_factory=dict)
+    knowledge: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -156,6 +157,7 @@ class ReplyContext:
             "thinking": dict(self.thinking),
             "consciousness": dict(self.consciousness),
             "decision": dict(self.decision),
+            "knowledge": dict(self.knowledge),
         }
 
 

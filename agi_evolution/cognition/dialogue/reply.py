@@ -56,37 +56,100 @@ class TemplateComposer:
 
     @staticmethod
     def _content(context: ReplyContext) -> str:
+        text = (context.message.text or "").strip()
+        is_question = TemplateComposer._is_question(text)
+
+        # 1) Ответ из графа знаний (логический движок) — только на вопрос/просьбу.
+        knowledge = context.knowledge or {}
+        best = knowledge.get("best")
+        if is_question and knowledge.get("relevant") and isinstance(best, dict):
+            return TemplateComposer._knowledge_body(best)
+
         think: Dict[str, Any] = context.thinking or {}
         questions = think.get("questions")
         if questions:
             return f"Уточню: {questions[0]}"
-        answer = think.get("answer")
-        if isinstance(answer, str) and answer.strip():
-            return answer.strip()
+
+        # 2) Гипотезу используем только если движок признал её удовлетворительной.
         hypothesis = think.get("hypothesis")
-        if isinstance(hypothesis, dict):
+        if isinstance(hypothesis, dict) and hypothesis.get("satisfactory"):
             device = hypothesis.get("invented_device")
             if isinstance(device, dict) and device.get("name"):
                 return f"Вижу решение: «{device['name']}»."
             description = str(hypothesis.get("description") or "").strip()
             if description:
                 return description
+
+        answer = think.get("answer")
+        if isinstance(answer, str) and answer.strip():
+            return answer.strip()
+
+        # 2b) Аналогия из провайдера без графа (например, InMemory) — если близка.
         analogies = think.get("analogies")
         if analogies:
-            best = analogies[0] if isinstance(analogies[0], dict) else {}
-            source = str(best.get("source") or "").strip()
-            similarity = best.get("similarity")
-            if source and isinstance(similarity, (int, float)):
+            top = analogies[0] if isinstance(analogies[0], dict) else {}
+            source = str(top.get("source") or "").strip()
+            similarity = top.get("similarity")
+            if source and isinstance(similarity, (int, float)) and float(similarity) >= 1.0:
                 return f"Это похоже на «{source}» (сходство {float(similarity):.2f})."
-            if source:
-                return f"Это похоже на «{source}»."
-        clarified = str(think.get("clarified_task") or "").strip()
-        raw = (context.message.text or "").strip()
-        if clarified and clarified != raw:
-            return f"Понимаю задачу как «{clarified}»."
-        if raw:
-            return f"Я услышал: «{raw}»."
+
+        # 3) Приветствие — отвечаем приветствием, а не «не знаю».
+        if TemplateComposer._is_greeting(text):
+            return "Привет! Чем могу помочь?"
+        # 4) Вопрос без знаний — честно об этом сообщаем.
+        if is_question:
+            return "Честно: в моих знаниях нет ответа на этот вопрос. Уточни тему или формулировку."
+        # 5) Не вопрос — подтверждаем и повторяем услышанное.
+        if text:
+            return f"Я услышал: «{text}»."
         return "Я здесь и слушаю."
+
+    @staticmethod
+    def _is_greeting(text: str) -> bool:
+        tokens = str(text or "").lower().split()
+        if not tokens:
+            return False
+        first = tokens[0].strip("!,.?;:")
+        return first in {
+            "привет", "здравствуй", "здравствуйте", "приветствую", "хай",
+            "hello", "hi", "добрый", "доброе", "доброго",
+        }
+
+    @staticmethod
+    def _knowledge_body(best: Dict[str, Any]) -> str:
+        name = str(best.get("name") or "").strip()
+        description = str(best.get("description") or "").strip()
+        if description and description.lower() != name.lower():
+            body = f"{name} — {description}."
+        else:
+            body = f"{name}."
+        shown: List[str] = []
+        for relation in (best.get("relations") or [])[:4]:
+            if not isinstance(relation, dict):
+                continue
+            other = str(relation.get("other") or "").strip()
+            if not other:
+                continue
+            if relation.get("direction") == "in":
+                shown.append(f"{other} → {name}")
+            else:
+                shown.append(f"{name} → {other} ({relation.get('edge_type')})")
+        if shown:
+            body += " Связано: " + "; ".join(shown) + "."
+        return body
+
+    @staticmethod
+    def _is_question(text: str) -> bool:
+        value = str(text or "").strip().lower()
+        if not value:
+            return False
+        if value.endswith("?"):
+            return True
+        return value.split()[0] in {
+            "что", "кто", "как", "где", "когда", "почему", "зачем",
+            "какой", "какая", "какие", "сколько", "чем", "отчего",
+            "расскажи", "объясни", "опиши", "поясни", "назови",
+        }
 
     @staticmethod
     def _framing(context: ReplyContext) -> str:

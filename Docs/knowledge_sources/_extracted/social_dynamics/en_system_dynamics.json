@@ -1,0 +1,522 @@
+{
+  "entities": [
+    {
+      "name": "System dynamics",
+      "node_type": "concept",
+      "description": "метод математического моделирования",
+      "properties": [
+        "моделирование",
+        "системы",
+        "временные зависимости"
+      ]
+    },
+    {
+      "name": "Stocks",
+      "node_type": "device",
+      "description": "активы системы",
+      "properties": [
+        "накопление",
+        "баланс"
+      ]
+    },
+    {
+      "name": "Flows",
+      "node_type": "process",
+      "description": "перемещение ресурсов",
+      "properties": [
+        "тока",
+        "перемещение"
+      ]
+    },
+    {
+      "name": "Feedback loops",
+      "node_type": "mechanism",
+      "description": "циклические связи",
+      "properties": [
+        "положительный",
+        "отрицательный"
+      ]
+    },
+    {
+      "name": "Table functions",
+      "node_type": "device",
+      "description": "таблицы значений",
+      "properties": [
+        "параметры",
+        "условия"
+      ]
+    },
+    {
+      "name": "Time delays",
+      "node_type": "property",
+      "description": "задержки",
+      "properties": [
+        "временные",
+        "отложенные"
+      ]
+    },
+    {
+      "name": "Industrial Dynamics",
+      "node_type": "concept",
+      "description": "книга о системах",
+      "properties": [
+        "корпоративные",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "General Electric",
+      "node_type": "vessel",
+      "description": "корпорация",
+      "properties": [
+        "апpliance plants",
+        "менеджеры"
+      ]
+    },
+    {
+      "name": "System dynamics software",
+      "node_type": "device",
+      "description": "программное обеспечение",
+      "properties": [
+        "графический интерфейс",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "MIT",
+      "node_type": "vessel",
+      "description": "институт",
+      "properties": [
+        "Сloan School of Management",
+        "Jay Forrester"
+      ]
+    },
+    {
+      "name": "The Limits to Growth",
+      "node_type": "concept",
+      "description": "модель прогнозирования",
+      "properties": [
+        "экологические",
+        "экономические"
+      ]
+    },
+    {
+      "name": "The Club of Rome",
+      "node_type": "vessel",
+      "description": "организация",
+      "properties": [
+        "экологические проблемы",
+        "глобальные вызовы"
+      ]
+    },
+    {
+      "name": "WORLD1",
+      "node_type": "model",
+      "description": "первый вариант модели",
+      "properties": [
+        "сocioeconomic",
+        "dynamics"
+      ]
+    },
+    {
+      "name": "WORLD2",
+      "node_type": "model",
+      "description": "улучшенная версия модели",
+      "properties": [
+        "сocioeconomic",
+        "dynamics"
+      ]
+    },
+    {
+      "name": "system dynamics",
+      "node_type": "concept",
+      "description": "методология моделирования систем",
+      "properties": [
+        "modeling",
+        "feedback",
+        "stocks",
+        "flows"
+      ]
+    },
+    {
+      "name": "feedback",
+      "node_type": "property",
+      "description": "обратная связь в системе",
+      "properties": [
+        "positive",
+        "negative"
+      ]
+    },
+    {
+      "name": "stock",
+      "node_type": "quantity",
+      "description": "аккумулируемое в системе",
+      "properties": [
+        "potential adopters",
+        "adopters"
+      ]
+    },
+    {
+      "name": "flow",
+      "node_type": "quantity",
+      "description": "изменение в системе",
+      "properties": [
+        "new adopters"
+      ]
+    },
+    {
+      "name": "causal loop diagram",
+      "node_type": "diagram",
+      "description": "простая карта системы",
+      "properties": [
+        "feedback",
+        "loops"
+      ]
+    },
+    {
+      "name": "equation",
+      "node_type": "math",
+      "description": "математическое выражение",
+      "properties": [
+        "stocks",
+        "flows",
+        "parameters"
+      ]
+    },
+    {
+      "name": "Valve New adopters",
+      "node_type": "process",
+      "description": "Рассчитывает новых адептов",
+      "properties": [
+        "time step",
+        "flow"
+      ]
+    },
+    {
+      "name": "New adopters",
+      "node_type": "quantity",
+      "description": "Новые адепты",
+      "properties": [
+        "time step",
+        "flow"
+      ]
+    },
+    {
+      "name": "TimeStep",
+      "node_type": "quantity",
+      "description": "Шаг времени",
+      "properties": [
+        "value",
+        "1/4"
+      ]
+    },
+    {
+      "name": "Potential adopters",
+      "node_type": "quantity",
+      "description": "Потенциальные адепты",
+      "properties": [
+        "flow",
+        "calculation"
+      ]
+    },
+    {
+      "name": "Adopters",
+      "node_type": "quantity",
+      "description": "Адепты",
+      "properties": [
+        "flow",
+        "calculation"
+      ]
+    },
+    {
+      "name": "System dynamics",
+      "node_type": "concept",
+      "description": "Системная динамика",
+      "properties": [
+        "applications",
+        "models",
+        "simulation"
+      ]
+    },
+    {
+      "name": "Stock and flow diagram",
+      "node_type": "vessel",
+      "description": "График тока и запаса",
+      "properties": [
+        "diagram",
+        "modeling",
+        "simulation"
+      ]
+    },
+    {
+      "name": "Crank-connecting rod system",
+      "node_type": "device",
+      "description": "Коробчато-шатунная система",
+      "properties": [
+        "modeling",
+        "simulation",
+        "dynamics"
+      ]
+    },
+    {
+      "name": "Crank",
+      "node_type": "device",
+      "description": "Коробка",
+      "properties": [
+        "radius",
+        "angular frequency",
+        "motion"
+      ]
+    },
+    {
+      "name": "Piston",
+      "node_type": "device",
+      "description": "Шатун",
+      "properties": [
+        "position",
+        "motion",
+        "simulation"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "System dynamics",
+      "target": "Stocks",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "System dynamics",
+      "target": "Flows",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "System dynamics",
+      "target": "Feedback loops",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "System dynamics",
+      "target": "Table functions",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "System dynamics",
+      "target": "Time delays",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "System dynamics",
+      "target": "Industrial Dynamics",
+      "edge_type": "produces",
+      "description": "вырабатывает",
+      "weight": 0.8
+    },
+    {
+      "source": "System dynamics",
+      "target": "General Electric",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.7
+    },
+    {
+      "source": "System dynamics",
+      "target": "System dynamics software",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "MIT",
+      "target": "Jay Forrester",
+      "edge_type": "has_part",
+      "description": "имеет часть",
+      "weight": 0.9
+    },
+    {
+      "source": "MIT",
+      "target": "Sloan School of Management",
+      "edge_type": "has_part",
+      "description": "имеет часть",
+      "weight": 0.9
+    },
+    {
+      "source": "General Electric",
+      "target": "appliance plants",
+      "edge_type": "has_part",
+      "description": "имеет часть",
+      "weight": 0.8
+    },
+    {
+      "source": "General Electric",
+      "target": "managers",
+      "edge_type": "has_part",
+      "description": "имеет часть",
+      "weight": 0.8
+    },
+    {
+      "source": "The Limits to Growth",
+      "target": "The Club of Rome",
+      "edge_type": "related_to",
+      "description": "связан с",
+      "weight": 0.7
+    },
+    {
+      "source": "The Club of Rome",
+      "target": "global crisis",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "Forrester",
+      "target": "WORLD1",
+      "edge_type": "created",
+      "description": "создал",
+      "weight": 1.0
+    },
+    {
+      "source": "Forrester",
+      "target": "WORLD2",
+      "edge_type": "refined",
+      "description": "улучшил",
+      "weight": 1.0
+    },
+    {
+      "source": "WORLD1",
+      "target": "WORLD2",
+      "edge_type": "evolved",
+      "description": "развила",
+      "weight": 1.0
+    },
+    {
+      "source": "system dynamics",
+      "target": "causal loop diagram",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 1.0
+    },
+    {
+      "source": "causal loop diagram",
+      "target": "feedback",
+      "edge_type": "has_part",
+      "description": "содержит",
+      "weight": 1.0
+    },
+    {
+      "source": "feedback",
+      "target": "stock",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 1.0
+    },
+    {
+      "source": "feedback",
+      "target": "flow",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 1.0
+    },
+    {
+      "source": "stock",
+      "target": "flow",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 1.0
+    },
+    {
+      "source": "equation",
+      "target": "stock",
+      "edge_type": "determines",
+      "description": "определяет",
+      "weight": 1.0
+    },
+    {
+      "source": "equation",
+      "target": "flow",
+      "edge_type": "determines",
+      "description": "определяет",
+      "weight": 1.0
+    },
+    {
+      "source": "Valve New adopters",
+      "target": "New adopters",
+      "edge_type": "uses",
+      "description": "использует новые адепты",
+      "weight": 0.8
+    },
+    {
+      "source": "Valve New adopters",
+      "target": "TimeStep",
+      "edge_type": "depends_on",
+      "description": "зависит от шага времени",
+      "weight": 0.9
+    },
+    {
+      "source": "Potential adopters",
+      "target": "Valve New adopters",
+      "edge_type": "related_to",
+      "description": "связано с новыми адептами",
+      "weight": 0.7
+    },
+    {
+      "source": "Adopters",
+      "target": "Valve New adopters",
+      "edge_type": "has_part",
+      "description": "включает новую адепту",
+      "weight": 0.6
+    },
+    {
+      "source": "System dynamics",
+      "target": "Stock and flow diagram",
+      "edge_type": "uses",
+      "description": "использует графики",
+      "weight": 0.8
+    },
+    {
+      "source": "Crank",
+      "target": "Crank-connecting rod system",
+      "edge_type": "part_of",
+      "description": "является частью системы",
+      "weight": 0.9
+    },
+    {
+      "source": "Piston",
+      "target": "Crank-connecting rod system",
+      "edge_type": "part_of",
+      "description": "является частью системы",
+      "weight": 0.9
+    },
+    {
+      "source": "Crank-connecting rod system",
+      "target": "Stock and flow diagram",
+      "edge_type": "uses",
+      "description": "использует графики",
+      "weight": 0.8
+    },
+    {
+      "source": "Stock and flow diagram",
+      "target": "Crank",
+      "edge_type": "uses",
+      "description": "использует коробку",
+      "weight": 0.7
+    },
+    {
+      "source": "Stock and flow diagram",
+      "target": "Piston",
+      "edge_type": "uses",
+      "description": "использует шатун",
+      "weight": 0.7
+    }
+  ]
+}

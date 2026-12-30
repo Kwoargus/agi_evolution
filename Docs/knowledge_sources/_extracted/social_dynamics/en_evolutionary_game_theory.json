@@ -1,0 +1,1295 @@
+{
+  "entities": [
+    {
+      "name": "Evolutionary game theory",
+      "node_type": "concept",
+      "description": "использование теории игр в биологии",
+      "properties": [
+        "теория",
+        "биология",
+        "дарвинизм"
+      ]
+    },
+    {
+      "name": "Classical game theory",
+      "node_type": "concept",
+      "description": "классическая теория игр",
+      "properties": [
+        "конкуренты",
+        "стратегии",
+        "оптимальные стратегии"
+      ]
+    },
+    {
+      "name": "John von Neumann",
+      "node_type": "person",
+      "description": "ученый, создатель классической теории игр",
+      "properties": [
+        "теория игр",
+        "оптимальные стратегии"
+      ]
+    },
+    {
+      "name": "John Maynard Smith",
+      "node_type": "person",
+      "description": "биолог, разработчик теории эволюционных игр",
+      "properties": [
+        "биология",
+        "теория игр",
+        "дарвинизм"
+      ]
+    },
+    {
+      "name": "George Price",
+      "node_type": "person",
+      "description": "ученый, внес значительный вклад в теорию эволюционных игр",
+      "properties": [
+        "теория игр",
+        "биология"
+      ]
+    },
+    {
+      "name": "Niko Tinbergen",
+      "node_type": "person",
+      "description": "этиолог, исследовал ритуализированное поведение",
+      "properties": [
+        "поведение",
+        "эволюция"
+      ]
+    },
+    {
+      "name": "Konrad Lorenz",
+      "node_type": "person",
+      "description": "этиолог, исследовал ритуализированное поведение",
+      "properties": [
+        "поведение",
+        "эволюция"
+      ]
+    },
+    {
+      "name": "Richard Lewontin",
+      "node_type": "person",
+      "description": "биолог, пытался использовать теорию игр в биологии",
+      "properties": [
+        "биология",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Replicator dynamics",
+      "node_type": "concept",
+      "description": "моделирование эволюции стратегий",
+      "properties": [
+        "эволюция",
+        "стратегии",
+        "популяция"
+      ]
+    },
+    {
+      "name": "hawk",
+      "node_type": "strategy",
+      "description": "агрессивная стратегия",
+      "properties": [
+        "вызов",
+        "борьба",
+        "победа",
+        "поражение"
+      ]
+    },
+    {
+      "name": "dove",
+      "node_type": "strategy",
+      "description": "пассивная стратегия",
+      "properties": [
+        "согласие",
+        "уступка",
+        "избегание"
+      ]
+    },
+    {
+      "name": "producer-scrounger",
+      "node_type": "strategy",
+      "description": "стратегия производителя-скрунджера",
+      "properties": [
+        "производство",
+        "поиск"
+      ]
+    },
+    {
+      "name": "war of attrition",
+      "node_type": "game",
+      "description": "игра с аккумуляцией затрат",
+      "properties": [
+        "выдержка",
+        "борьба",
+        "ресурс"
+      ]
+    },
+    {
+      "name": "stag hunt",
+      "node_type": "game",
+      "description": "игра о охоте на оленя",
+      "properties": [
+        "сотрудничество",
+        "конфликт"
+      ]
+    },
+    {
+      "name": "prisoner's dilemma",
+      "node_type": "game",
+      "description": "игра в тюрьме",
+      "properties": [
+        "кооперация",
+        "конфликт"
+      ]
+    },
+    {
+      "name": "assessor",
+      "node_type": "strategy",
+      "description": "оценочная стратегия",
+      "properties": [
+        "оценка",
+        "борьба"
+      ]
+    },
+    {
+      "name": "retaliator",
+      "node_type": "strategy",
+      "description": "стратегия отмщения",
+      "properties": [
+        "ответ",
+        "борьба"
+      ]
+    },
+    {
+      "name": "v",
+      "node_type": "quantity",
+      "description": "ценность ресурса",
+      "properties": [
+        "ценность",
+        "ресурс"
+      ]
+    },
+    {
+      "name": "c",
+      "node_type": "quantity",
+      "description": "стоимость потерь",
+      "properties": [
+        "стоимость",
+        "потеря"
+      ]
+    },
+    {
+      "name": "ESS",
+      "node_type": "concept",
+      "description": "стабильная стратегическая комбинация",
+      "properties": [
+        "стабильность",
+        "стратегия"
+      ]
+    },
+    {
+      "name": "bluffer",
+      "node_type": "strategy",
+      "description": "стратегия обмана",
+      "properties": [
+        "обман",
+        "борьба"
+      ]
+    },
+    {
+      "name": "bourgeois",
+      "node_type": "strategy",
+      "description": "стратегия буржуа",
+      "properties": [
+        "npossession",
+        "possession"
+      ]
+    },
+    {
+      "name": "hawk",
+      "node_type": "mechanism",
+      "description": "агрессивная стратегия",
+      "properties": [
+        "агрессивная",
+        "оборонительная"
+      ]
+    },
+    {
+      "name": "bourgeois",
+      "node_type": "mechanism",
+      "description": "стратегия с асимметрией",
+      "properties": [
+        "асимметричная",
+        "когнитивная"
+      ]
+    },
+    {
+      "name": "cooperative",
+      "node_type": "concept",
+      "description": "сотрудничество",
+      "properties": [
+        "положительный",
+        "взаимовыгодный"
+      ]
+    },
+    {
+      "name": "altruistic",
+      "node_type": "concept",
+      "description": "дружелюбие",
+      "properties": [
+        "положительный",
+        "односторонний"
+      ]
+    },
+    {
+      "name": "spite",
+      "node_type": "concept",
+      "description": "противостояние",
+      "properties": [
+        "отрицательный",
+        "неполезный"
+      ]
+    },
+    {
+      "name": "selfish",
+      "node_type": "concept",
+      "description": "самоцентрированность",
+      "properties": [
+        "положительный",
+        "индивидуальный"
+      ]
+    },
+    {
+      "name": "kin selection",
+      "node_type": "concept",
+      "description": "выбор по родству",
+      "properties": [
+        "генетический",
+        "взаимовыгодный"
+      ]
+    },
+    {
+      "name": "eusociality",
+      "node_type": "concept",
+      "description": "высокоразвитая социальность",
+      "properties": [
+        "групповая",
+        "алtruистическая"
+      ]
+    },
+    {
+      "name": "prisoner's dilemma",
+      "node_type": "mechanism",
+      "description": "игра-проблема",
+      "properties": [
+        "репетитивная",
+        "стратегическая"
+      ]
+    },
+    {
+      "name": "co-operate",
+      "node_type": "concept",
+      "description": "работа в команде",
+      "properties": [
+        "стратегия",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "defect",
+      "node_type": "concept",
+      "description": "отказ от сотрудничества",
+      "properties": [
+        "стратегия",
+        "конфликт"
+      ]
+    },
+    {
+      "name": "tit-for-tat",
+      "node_type": "strategy",
+      "description": "стратегия взаимного ответа",
+      "properties": [
+        "повторяющаяся",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "prisoner's dilemma",
+      "node_type": "game",
+      "description": "игра с двумя вариантами выбора",
+      "properties": [
+        "стратегия",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "altruism",
+      "node_type": "concept",
+      "description": "действие на благо другого",
+      "properties": [
+        "взаимодействие",
+        "стратегия"
+      ]
+    },
+    {
+      "name": "ESS",
+      "node_type": "strategy",
+      "description": "эволюционно устойчивая стратегия",
+      "properties": [
+        "стратегия",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "hawk-dove",
+      "node_type": "game",
+      "description": "игра с конфликтами",
+      "properties": [
+        "стратегия",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "rock-paper-scissors",
+      "node_type": "game",
+      "description": "игра с циклическими стратегиями",
+      "properties": [
+        "стратегия",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "side-blotched lizard",
+      "node_type": "species",
+      "description": "лазер с разными стратегиями",
+      "properties": [
+        "стратегия",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "game theory",
+      "node_type": "concept",
+      "description": "математическое исследование стратегических взаимодействий",
+      "properties": [
+        "математическое",
+        "стратегическое",
+        "биологическое",
+        "экономическое"
+      ]
+    },
+    {
+      "name": "side-blotched lizard",
+      "node_type": "device",
+      "description": "лазер с разными окрасками горла",
+      "properties": [
+        "полиморфный",
+        "мужской",
+        "материнский",
+        "агрессивный",
+        "сниффер",
+        "синий",
+        "желтый",
+        "оранжевый"
+      ]
+    },
+    {
+      "name": "rock-paper-scissors",
+      "node_type": "mechanism",
+      "description": "игра с циклическими стратегиями",
+      "properties": [
+        "циклический",
+        "стратегический",
+        "четырехлетний",
+        "мужской"
+      ]
+    },
+    {
+      "name": "r-K game",
+      "node_type": "process",
+      "description": "процесс регуляции численности с учетом плотности",
+      "properties": [
+        "плотность",
+        "дynamical",
+        "математический",
+        "два года"
+      ]
+    },
+    {
+      "name": "peacock",
+      "node_type": "device",
+      "description": "птица с громоздким хвостом",
+      "properties": [
+        "символ",
+        "непригодный",
+        "достоинство",
+        "символ альtruизма"
+      ]
+    },
+    {
+      "name": "altruism",
+      "node_type": "property",
+      "description": "действие в интересах других",
+      "properties": [
+        "добровольное",
+        "эволюционное",
+        "биологическое"
+      ]
+    },
+    {
+      "name": "costly signal",
+      "node_type": "mechanism",
+      "description": "достоверный сигнал с высокой стоимостью",
+      "properties": [
+        "достоверный",
+        "эволюционный",
+        "математический",
+        "демонстрация"
+      ]
+    },
+    {
+      "name": "resource holding potential (RHP)",
+      "node_type": "quantity",
+      "description": "потенциал владения ресурсами",
+      "properties": [
+        "математический",
+        "эволюционный",
+        "экономический",
+        "символ"
+      ]
+    },
+    {
+      "name": "handicap principle",
+      "node_type": "concept",
+      "description": "принцип достоверного сигнала с высокой стоимостью",
+      "properties": [
+        "математический",
+        "эволюционный",
+        "достоверный",
+        "демонстрация"
+      ]
+    },
+    {
+      "name": "coevolution",
+      "node_type": "process",
+      "description": "совместное эволюционирование",
+      "properties": [
+        "эволюционный",
+        "совместный",
+        "длинный"
+      ]
+    },
+    {
+      "name": "Darwin",
+      "node_type": "concept",
+      "description": "charles darwin",
+      "properties": [
+        "биолог",
+        "теоретик",
+        "наблюдатель"
+      ]
+    },
+    {
+      "name": "John Maynard Smith",
+      "node_type": "concept",
+      "description": "john maynard smith",
+      "properties": [
+        "биолог",
+        "теоретик",
+        "наблюдатель"
+      ]
+    },
+    {
+      "name": "costly display",
+      "node_type": "process",
+      "description": "показательный акт",
+      "properties": [
+        "honest",
+        "signal"
+      ]
+    },
+    {
+      "name": "peacock",
+      "node_type": "vessel",
+      "description": "павлин",
+      "properties": [
+        "plumage",
+        "costly"
+      ]
+    },
+    {
+      "name": "handicap principle",
+      "node_type": "concept",
+      "description": "принцип препятствия",
+      "properties": [
+        "proof",
+        "honest signalling"
+      ]
+    },
+    {
+      "name": "RPS game",
+      "node_type": "process",
+      "description": "игра в камень-ножницы-бумагу",
+      "properties": [
+        "cyclic",
+        "stable"
+      ]
+    },
+    {
+      "name": "Red Queen dynamic",
+      "node_type": "phenomenon",
+      "description": "динамика Ред-Короны",
+      "properties": [
+        "arms race",
+        "stasis"
+      ]
+    },
+    {
+      "name": "coevolution",
+      "node_type": "process",
+      "description": "совместное эволюционирование",
+      "properties": [
+        "predator-prey",
+        "mutualism"
+      ]
+    },
+    {
+      "name": "evolutionary game theory",
+      "node_type": "concept",
+      "description": "теория эволюционных игр",
+      "properties": [
+        "stability",
+        "dynamics"
+      ]
+    },
+    {
+      "name": "mutualism",
+      "node_type": "process",
+      "description": "мутуализм",
+      "properties": [
+        "cooperation",
+        "benefits"
+      ]
+    },
+    {
+      "name": "Prisoners Dilemma",
+      "node_type": "process",
+      "description": "проблема заключённых",
+      "properties": [
+        "game",
+        "Nash Equilibrium"
+      ]
+    },
+    {
+      "name": "TFT",
+      "node_type": "process",
+      "description": "TFT стратегия",
+      "properties": [
+        "Nash Equilibrium",
+        "ESS"
+      ]
+    },
+    {
+      "name": "spatial game",
+      "node_type": "process",
+      "description": "пространственная игра",
+      "properties": [
+        "lattice",
+        "neighbourhood"
+      ]
+    },
+    {
+      "name": "information",
+      "node_type": "substance",
+      "description": "информация",
+      "properties": [
+        "signalling",
+        "reciprocity"
+      ]
+    },
+    {
+      "name": "finite population",
+      "node_type": "process",
+      "description": "FINITE population",
+      "properties": [
+        "mixed strategies",
+        "success"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Evolutionary game theory",
+      "target": "Classical game theory",
+      "edge_type": "related_to",
+      "description": "исследует",
+      "weight": 0.8
+    },
+    {
+      "source": "Evolutionary game theory",
+      "target": "John Maynard Smith",
+      "edge_type": "related_to",
+      "description": "разработчик",
+      "weight": 1.0
+    },
+    {
+      "source": "Evolutionary game theory",
+      "target": "George Price",
+      "edge_type": "related_to",
+      "description": "внес вклад",
+      "weight": 0.9
+    },
+    {
+      "source": "Evolutionary game theory",
+      "target": "John von Neumann",
+      "edge_type": "related_to",
+      "description": "исследует",
+      "weight": 0.7
+    },
+    {
+      "source": "Classical game theory",
+      "target": "John von Neumann",
+      "edge_type": "related_to",
+      "description": "разработчик",
+      "weight": 1.0
+    },
+    {
+      "source": "John Maynard Smith",
+      "target": "Niko Tinbergen",
+      "edge_type": "related_to",
+      "description": "исследует",
+      "weight": 0.8
+    },
+    {
+      "source": "John Maynard Smith",
+      "target": "Konrad Lorenz",
+      "edge_type": "related_to",
+      "description": "исследует",
+      "weight": 0.8
+    },
+    {
+      "source": "John Maynard Smith",
+      "target": "Richard Lewontin",
+      "edge_type": "related_to",
+      "description": "исследует",
+      "weight": 0.7
+    },
+    {
+      "source": "Replicator dynamics",
+      "target": "Evolutionary game theory",
+      "edge_type": "used_for",
+      "description": "моделирование",
+      "weight": 0.9
+    },
+    {
+      "source": "Replicator dynamics",
+      "target": "John Maynard Smith",
+      "edge_type": "used_for",
+      "description": "моделирование",
+      "weight": 0.8
+    },
+    {
+      "source": "hawk",
+      "target": "dove",
+      "edge_type": "affects",
+      "description": "выигрыш",
+      "weight": 1.0
+    },
+    {
+      "source": "dove",
+      "target": "hawk",
+      "edge_type": "affects",
+      "description": "проигрыш",
+      "weight": 0.0
+    },
+    {
+      "source": "war of attrition",
+      "target": "bluffer",
+      "edge_type": "uses",
+      "description": "стратегия",
+      "weight": 1.0
+    },
+    {
+      "source": "war of attrition",
+      "target": "ESS",
+      "edge_type": "produces",
+      "description": "стабильная комбинация",
+      "weight": 1.0
+    },
+    {
+      "source": "bourgeois",
+      "target": "war of attrition",
+      "edge_type": "related_to",
+      "description": "стратегия",
+      "weight": 1.0
+    },
+    {
+      "source": "bourgeois",
+      "target": "possession",
+      "edge_type": "depends_on",
+      "description": "наличие ресурса",
+      "weight": 1.0
+    },
+    {
+      "source": "bourgeois",
+      "target": "nonpossession",
+      "edge_type": "depends_on",
+      "description": "отсутствие ресурса",
+      "weight": 1.0
+    },
+    {
+      "source": "bourgeois",
+      "target": "hawk",
+      "edge_type": "related_to",
+      "description": "ассоциация",
+      "weight": 0.8
+    },
+    {
+      "source": "bourgeois",
+      "target": "asymmetry",
+      "edge_type": "has_part",
+      "description": "асимметрия",
+      "weight": 0.9
+    },
+    {
+      "source": "cooperative",
+      "target": "mutualism",
+      "edge_type": "related_to",
+      "description": "сymbiosis",
+      "weight": 0.7
+    },
+    {
+      "source": "altruistic",
+      "target": "donation",
+      "edge_type": "used_for",
+      "description": "доставка",
+      "weight": 0.6
+    },
+    {
+      "source": "spite",
+      "target": "cooperation",
+      "edge_type": "opposite_to",
+      "description": "противостояние",
+      "weight": 0.5
+    },
+    {
+      "source": "selfish",
+      "target": "survival",
+      "edge_type": "depends_on",
+      "description": "выживание",
+      "weight": 0.8
+    },
+    {
+      "source": "kin selection",
+      "target": "altruism",
+      "edge_type": "supports",
+      "description": "поддержка",
+      "weight": 0.7
+    },
+    {
+      "source": "prisoner's dilemma",
+      "target": "cooperate",
+      "edge_type": "affects",
+      "description": "влияние",
+      "weight": 0.8
+    },
+    {
+      "source": "prisoner's dilemma",
+      "target": "defect",
+      "edge_type": "affects",
+      "description": "влияние",
+      "weight": 0.8
+    },
+    {
+      "source": "co-operate",
+      "target": "tit-for-tat",
+      "edge_type": "used_for",
+      "description": "используется в",
+      "weight": 0.8
+    },
+    {
+      "source": "defect",
+      "target": "tit-for-tat",
+      "edge_type": "used_for",
+      "description": "используется в",
+      "weight": 0.6
+    },
+    {
+      "source": "prisoner's dilemma",
+      "target": "tit-for-tat",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.9
+    },
+    {
+      "source": "prisoner's dilemma",
+      "target": "co-operate",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "prisoner's dilemma",
+      "target": "defect",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "altruism",
+      "target": "co-operate",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "ESS",
+      "target": "tit-for-tat",
+      "edge_type": "has_part",
+      "description": "включает",
+      "weight": 0.9
+    },
+    {
+      "source": "ESS",
+      "target": "prisoner's dilemma",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "ESS",
+      "target": "hawk-dove",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "rock-paper-scissors",
+      "target": "side-blotched lizard",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.9
+    },
+    {
+      "source": "rock-paper-scissors",
+      "target": "prisoner's dilemma",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "game theory",
+      "target": "side-blotched lizard",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "rock-paper-scissors",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "r-K game",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "peacock",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "altruism",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "costly signal",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "resource holding potential (RHP)",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "handicap principle",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "game theory",
+      "target": "coevolution",
+      "edge_type": "used_for",
+      "description": "используется для объяснения",
+      "weight": 0.9
+    },
+    {
+      "source": "side-blotched lizard",
+      "target": "rock-paper-scissors",
+      "edge_type": "part_of",
+      "description": "часть игры",
+      "weight": 0.8
+    },
+    {
+      "source": "side-blotched lizard",
+      "target": "r-K game",
+      "edge_type": "part_of",
+      "description": "часть игры",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock",
+      "target": "peacock's tail",
+      "edge_type": "has_part",
+      "description": "часть хвоста",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock",
+      "target": "peacock's plumage",
+      "edge_type": "has_part",
+      "description": "часть хвоста",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "peacock's plumage",
+      "edge_type": "part_of",
+      "description": "часть хвоста",
+      "weight": 0.8
+    },
+    {
+      "source": "r-K game",
+      "target": "density regulation",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "r-K game",
+      "target": "speciation",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "r-K game",
+      "target": "monogamy",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "handicap principle",
+      "target": "costly signal",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "handicap principle",
+      "target": "resource holding potential (RHP)",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "handicap principle",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "handicap principle",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "peacock",
+      "edge_type": "part_of",
+      "description": "часть хвоста",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "peacock",
+      "edge_type": "part_of",
+      "description": "часть хвоста",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock",
+      "target": "Darwin",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock",
+      "target": "John Maynard Smith",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "Darwin",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "Darwin",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "John Maynard Smith",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "John Maynard Smith",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "r-K game",
+      "target": "density regulation",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "r-K game",
+      "target": "speciation",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "r-K game",
+      "target": "monogamy",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "costly signal",
+      "target": "handicap principle",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "costly signal",
+      "target": "resource holding potential (RHP)",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "costly signal",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "costly signal",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "peacock",
+      "edge_type": "part_of",
+      "description": "часть хвоста",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "peacock",
+      "edge_type": "part_of",
+      "description": "часть хвоста",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock",
+      "target": "Darwin",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock",
+      "target": "John Maynard Smith",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "Darwin",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "Darwin",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's tail",
+      "target": "John Maynard Smith",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "peacock's plumage",
+      "target": "John Maynard Smith",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "costly display",
+      "target": "peacock",
+      "edge_type": "has_part",
+      "description": "показательный акт павлина",
+      "weight": 0.6
+    },
+    {
+      "source": "handicap principle",
+      "target": "costly display",
+      "edge_type": "causes",
+      "description": "принцип препятствия вызывает показательный акт",
+      "weight": 0.6
+    },
+    {
+      "source": "handicap principle",
+      "target": "honest signalling",
+      "edge_type": "related_to",
+      "description": "принцип препятствия связан с честным сигналом",
+      "weight": 0.6
+    },
+    {
+      "source": "RPS game",
+      "target": "cyclic behaviour",
+      "edge_type": "produces",
+      "description": "игра в камень-ножницы-бумагу производит циклическое поведение",
+      "weight": 0.6
+    },
+    {
+      "source": "Red Queen dynamic",
+      "target": "arms race",
+      "edge_type": "affects",
+      "description": "динамика Ред-Короны влияет на войну за выживание",
+      "weight": 0.6
+    },
+    {
+      "source": "coevolution",
+      "target": "predator-prey",
+      "edge_type": "part_of",
+      "description": "совместное эволюционирование включает в себя хищник-жертва",
+      "weight": 0.6
+    },
+    {
+      "source": "coevolution",
+      "target": "mutualism",
+      "edge_type": "part_of",
+      "description": "совместное эволюционирование включает в себя мутуализм",
+      "weight": 0.6
+    },
+    {
+      "source": "evolutionary game theory",
+      "target": "stability",
+      "edge_type": "related_to",
+      "description": "теория эволюционных игр связана с стабильностью",
+      "weight": 0.6
+    },
+    {
+      "source": "evolutionary game theory",
+      "target": "dynamics",
+      "edge_type": "related_to",
+      "description": "теория эволюционных игр связана с динамикой",
+      "weight": 0.6
+    },
+    {
+      "source": "Prisoners Dilemma",
+      "target": "Nash Equilibrium",
+      "edge_type": "produces",
+      "description": "проблема заключённых производит равновесие Нэша",
+      "weight": 0.6
+    },
+    {
+      "source": "Prisoners Dilemma",
+      "target": "TFT",
+      "edge_type": "uses",
+      "description": "проблема заключённых использует стратегию TFT",
+      "weight": 0.6
+    },
+    {
+      "source": "spatial game",
+      "target": "lattice",
+      "edge_type": "uses",
+      "description": "пространственная игра использует решётку",
+      "weight": 0.6
+    },
+    {
+      "source": "information",
+      "target": "signalling",
+      "edge_type": "related_to",
+      "description": "информация связана с сигналом",
+      "weight": 0.6
+    },
+    {
+      "source": "information",
+      "target": "reciprocity",
+      "edge_type": "related_to",
+      "description": "информация связана с взаимностью",
+      "weight": 0.6
+    },
+    {
+      "source": "finite population",
+      "target": "mixed strategies",
+      "edge_type": "affects",
+      "description": "FINITE population влияет на смешанные стратегии",
+      "weight": 0.6
+    }
+  ]
+}

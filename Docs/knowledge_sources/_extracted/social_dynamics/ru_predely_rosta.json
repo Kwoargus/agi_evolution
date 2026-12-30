@@ -1,0 +1,685 @@
+{
+  "entities": [
+    {
+      "name": "Пределы роста",
+      "node_type": "concept",
+      "description": "доклад Римского клуба",
+      "properties": [
+        "изучение пределов роста",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "The Limits to Growth",
+      "node_type": "concept",
+      "description": "доклад Римского клуба",
+      "properties": [
+        "изучение пределов роста",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Медоуз Донелла",
+      "node_type": "person",
+      "description": "участник доклада",
+      "properties": [
+        "автор",
+        "участник"
+      ]
+    },
+    {
+      "name": "Медоуз Деннис",
+      "node_type": "person",
+      "description": "участник доклада",
+      "properties": [
+        "автор",
+        "участник"
+      ]
+    },
+    {
+      "name": "Рандерс Йорген",
+      "node_type": "person",
+      "description": "участник доклада",
+      "properties": [
+        "автор",
+        "участник"
+      ]
+    },
+    {
+      "name": "Беренс Уильям",
+      "node_type": "person",
+      "description": "участник доклада",
+      "properties": [
+        "автор",
+        "участник"
+      ]
+    },
+    {
+      "name": "Модель World3",
+      "node_type": "device",
+      "description": "модель роста человечества",
+      "properties": [
+        "моделирование",
+        "предсказание"
+      ]
+    },
+    {
+      "name": "невозобновляемые ресурсы",
+      "node_type": "substance",
+      "description": "ресурс планеты",
+      "properties": [
+        "ограниченность",
+        "исчерпание"
+      ]
+    },
+    {
+      "name": "промышленный капитал",
+      "node_type": "quantity",
+      "description": "капитал промышленности",
+      "properties": [
+        "экономический"
+      ]
+    },
+    {
+      "name": "сельскохозяйственный капитал",
+      "node_type": "quantity",
+      "description": "капитал сельского хозяйства",
+      "properties": [
+        "экономический"
+      ]
+    },
+    {
+      "name": "капитал сферы услуг",
+      "node_type": "quantity",
+      "description": "капитал услуг",
+      "properties": [
+        "экономический"
+      ]
+    },
+    {
+      "name": "свободная земля",
+      "node_type": "vessel",
+      "description": "земля для использования",
+      "properties": [
+        "ресурс"
+      ]
+    },
+    {
+      "name": "сельхозугодья",
+      "node_type": "vessel",
+      "description": "земля для сельского хозяйства",
+      "properties": [
+        "ресурс"
+      ]
+    },
+    {
+      "name": "городская и промышленная земля",
+      "node_type": "vessel",
+      "description": "земля для городов и промышленности",
+      "properties": [
+        "ресурс"
+      ]
+    },
+    {
+      "name": "неудаляемые загрязнители",
+      "node_type": "substance",
+      "description": "загрязнители",
+      "properties": [
+        "вред"
+      ]
+    },
+    {
+      "name": "народонаселение",
+      "node_type": "quantity",
+      "description": "человеческое население",
+      "properties": [
+        "демография"
+      ]
+    },
+    {
+      "name": "природный газ",
+      "node_type": "substance",
+      "description": "натуральный газ",
+      "properties": [
+        "ресурс",
+        "потребление"
+      ]
+    },
+    {
+      "name": "популяция планеты",
+      "node_type": "quantity",
+      "description": "численность населения",
+      "properties": [
+        "рост",
+        "ресурс"
+      ]
+    },
+    {
+      "name": "индикатор благосостояния",
+      "node_type": "concept",
+      "description": "показатель уровня жизни",
+      "properties": [
+        "среднестатистический житель"
+      ]
+    },
+    {
+      "name": "экологическая нагрузка",
+      "node_type": "substance",
+      "description": "показатель воздействия на окружающую среду",
+      "properties": [
+        "человечество",
+        "ресурс"
+      ]
+    },
+    {
+      "name": "сценарии модели",
+      "node_type": "concept",
+      "description": "варианты развития",
+      "properties": [
+        "1972",
+        "2004"
+      ]
+    },
+    {
+      "name": "коллапс человечества",
+      "node_type": "phenomenon",
+      "description": "разрушение системы",
+      "properties": [
+        "социальный",
+        "экономический",
+        "экологический"
+      ]
+    },
+    {
+      "name": "сценарий № 9",
+      "node_type": "concept",
+      "description": "оптимальный сценарий",
+      "properties": [
+        "ограничение роста",
+        "усовершенствованные технологии"
+      ]
+    },
+    {
+      "name": "рождаемость",
+      "node_type": "quantity",
+      "description": "число детей на семью",
+      "properties": [
+        "ограничение",
+        "технологии"
+      ]
+    },
+    {
+      "name": "технологии",
+      "node_type": "mechanism",
+      "description": "методы производства",
+      "properties": [
+        "усовершенствование",
+        "снижение ресурсов"
+      ]
+    },
+    {
+      "name": "производство товаров и услуг",
+      "node_type": "process",
+      "description": "производство продукции",
+      "properties": [
+        "ограничение",
+        "технологии"
+      ]
+    },
+    {
+      "name": "урожайность",
+      "node_type": "property",
+      "description": "производительность сельского хозяйства",
+      "properties": [
+        "технологии",
+        "экологичность"
+      ]
+    },
+    {
+      "name": "мировое сообщество",
+      "node_type": "concept",
+      "description": "общество стран",
+      "properties": [
+        "экономика",
+        "технологии"
+      ]
+    },
+    {
+      "name": "Грэм Тёрнер",
+      "node_type": "person",
+      "description": "учёный",
+      "properties": [
+        "CSIRO",
+        "сравнение прогнозов"
+      ]
+    },
+    {
+      "name": "World3",
+      "node_type": "model",
+      "description": "математическая модель",
+      "properties": [
+        "1972",
+        "2004",
+        "2012",
+        "рекалибровка"
+      ]
+    },
+    {
+      "name": "Йорген Рандерс",
+      "node_type": "person",
+      "description": "учёный",
+      "properties": [
+        "автор",
+        "2052"
+      ]
+    },
+    {
+      "name": "Кёльнский университет",
+      "node_type": "institution",
+      "description": "учебное заведение",
+      "properties": [
+        "рекалибровка модели"
+      ]
+    },
+    {
+      "name": "Йельский университет",
+      "node_type": "institution",
+      "description": "учебное заведение",
+      "properties": [
+        "критика",
+        "экономист"
+      ]
+    },
+    {
+      "name": "Пределы роста",
+      "node_type": "concept",
+      "description": "теория о пределах научно-технического развития",
+      "properties": [
+        "описана в книге",
+        "предсказывает коллапс"
+      ]
+    },
+    {
+      "name": "технология",
+      "node_type": "device",
+      "description": "средство решения проблем",
+      "properties": [
+        "решает проблемы",
+        "создает рост"
+      ]
+    },
+    {
+      "name": "рынок",
+      "node_type": "vessel",
+      "description": "средство экономической адаптации",
+      "properties": [
+        "подстраивается под изменения",
+        "реализует цели"
+      ]
+    },
+    {
+      "name": "свободные рынки",
+      "node_type": "concept",
+      "description": "экономическая система",
+      "properties": [
+        "гибкая",
+        "реализует цели"
+      ]
+    },
+    {
+      "name": "экологическая система",
+      "node_type": "substance",
+      "description": "система, функционирующая при разрушении",
+      "properties": [
+        "функционирует",
+        "разрушается"
+      ]
+    },
+    {
+      "name": "доклад",
+      "node_type": "concept",
+      "description": "документ с проблемами",
+      "properties": [
+        "поднимает проблемы",
+        "предлагает решения"
+      ]
+    },
+    {
+      "name": "свободные рынки",
+      "node_type": "vessel",
+      "description": "экономическая система",
+      "properties": [
+        "гибкая",
+        "реализует цели"
+      ]
+    },
+    {
+      "name": "коллапс",
+      "node_type": "phenomenon",
+      "description": "разрушение системы",
+      "properties": [
+        "предсказывается",
+        "может наступить"
+      ]
+    },
+    {
+      "name": "свободные рынки",
+      "node_type": "vessel",
+      "description": "экономическая система",
+      "properties": [
+        "гибкая",
+        "реализует цели"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Пределы роста",
+      "target": "Медоуз Донелла",
+      "edge_type": "has_part",
+      "description": "участник",
+      "weight": 0.8
+    },
+    {
+      "source": "Пределы роста",
+      "target": "Медоуз Деннис",
+      "edge_type": "has_part",
+      "description": "участник",
+      "weight": 0.8
+    },
+    {
+      "source": "Пределы роста",
+      "target": "Рандерс Йорген",
+      "edge_type": "has_part",
+      "description": "участник",
+      "weight": 0.8
+    },
+    {
+      "source": "Пределы роста",
+      "target": "Беренс Уильям",
+      "edge_type": "has_part",
+      "description": "участник",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "Пределы роста",
+      "edge_type": "used_for",
+      "description": "моделирование",
+      "weight": 0.9
+    },
+    {
+      "source": "Модель World3",
+      "target": "Медоуз Донелла",
+      "edge_type": "uses",
+      "description": "использование",
+      "weight": 0.9
+    },
+    {
+      "source": "Модель World3",
+      "target": "Медоуз Деннис",
+      "edge_type": "uses",
+      "description": "использование",
+      "weight": 0.9
+    },
+    {
+      "source": "Модель World3",
+      "target": "Рандерс Йорген",
+      "edge_type": "uses",
+      "description": "использование",
+      "weight": 0.9
+    },
+    {
+      "source": "Модель World3",
+      "target": "Беренс Уильям",
+      "edge_type": "uses",
+      "description": "использование",
+      "weight": 0.9
+    },
+    {
+      "source": "Модель World3",
+      "target": "невозобновляемые ресурсы",
+      "edge_type": "causes",
+      "description": "исчерпание",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "промышленный капитал",
+      "edge_type": "causes",
+      "description": "рост",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "сельскохозяйственный капитал",
+      "edge_type": "causes",
+      "description": "рост",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "капитал сферы услуг",
+      "edge_type": "causes",
+      "description": "рост",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "свободная земля",
+      "edge_type": "causes",
+      "description": "исчерпание",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "сельхозугодья",
+      "edge_type": "causes",
+      "description": "исчерпание",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "городская и промышленная земля",
+      "edge_type": "causes",
+      "description": "исчерпание",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "неудаляемые загрязнители",
+      "edge_type": "causes",
+      "description": "накопление",
+      "weight": 0.8
+    },
+    {
+      "source": "Модель World3",
+      "target": "народонаселение",
+      "edge_type": "causes",
+      "description": "рост",
+      "weight": 0.8
+    },
+    {
+      "source": "природный газ",
+      "target": "потребление",
+      "edge_type": "used_for",
+      "description": "потребление ресурсов",
+      "weight": 0.8
+    },
+    {
+      "source": "популяция планеты",
+      "target": "индикатор благосостояния",
+      "edge_type": "depends_on",
+      "description": "уровень жизни зависит от численности",
+      "weight": 0.7
+    },
+    {
+      "source": "индикатор благосостояния",
+      "target": "экологическая нагрузка",
+      "edge_type": "related_to",
+      "description": "взаимосвязь показателей",
+      "weight": 0.6
+    },
+    {
+      "source": "сценарии модели",
+      "target": "коллапс человечества",
+      "edge_type": "affects",
+      "description": "предсказание коллапса",
+      "weight": 0.9
+    },
+    {
+      "source": "сценарий № 9",
+      "target": "ограничение роста",
+      "edge_type": "has_part",
+      "description": "часть оптимального сценария",
+      "weight": 0.8
+    },
+    {
+      "source": "сценарий № 9",
+      "target": "технологии",
+      "edge_type": "uses",
+      "description": "использование технологий",
+      "weight": 0.7
+    },
+    {
+      "source": "производство товаров и услуг",
+      "target": "ограничение роста",
+      "edge_type": "depends_on",
+      "description": "ограничение роста",
+      "weight": 0.6
+    },
+    {
+      "source": "урожайность",
+      "target": "технологии",
+      "edge_type": "depends_on",
+      "description": "технологии повышают урожайность",
+      "weight": 0.7
+    },
+    {
+      "source": "мировое сообщество",
+      "target": "сценарий № 9",
+      "edge_type": "supports",
+      "description": "поддержка сценария",
+      "weight": 0.8
+    },
+    {
+      "source": "Грэм Тёрнер",
+      "target": "World3",
+      "edge_type": "related_to",
+      "description": "сравнение прогнозов",
+      "weight": 0.7
+    },
+    {
+      "source": "World3",
+      "target": "сценарии модели",
+      "edge_type": "part_of",
+      "description": "составляющая модели",
+      "weight": 0.8
+    },
+    {
+      "source": "World3",
+      "target": "коллапс человечества",
+      "edge_type": "produces",
+      "description": "предсказание коллапса",
+      "weight": 0.9
+    },
+    {
+      "source": "World3",
+      "target": "сценарий № 9",
+      "edge_type": "produces",
+      "description": "предсказание сценария",
+      "weight": 0.8
+    },
+    {
+      "source": "Йорген Рандерс",
+      "target": "World3",
+      "edge_type": "author",
+      "description": "автор модели",
+      "weight": 0.8
+    },
+    {
+      "source": "Кёльнский университет",
+      "target": "World3",
+      "edge_type": "author",
+      "description": "автор модели",
+      "weight": 0.7
+    },
+    {
+      "source": "Йельский университет",
+      "target": "World3",
+      "edge_type": "critic",
+      "description": "критика модели",
+      "weight": 0.6
+    },
+    {
+      "source": "технология",
+      "target": "решает проблемы",
+      "edge_type": "resolves",
+      "description": "решает",
+      "weight": 0.9
+    },
+    {
+      "source": "технология",
+      "target": "свободные рынки",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "свободные рынки",
+      "target": "реализует цели",
+      "edge_type": "achieves",
+      "description": "реализует",
+      "weight": 0.8
+    },
+    {
+      "source": "доклад",
+      "target": "предлагает решения",
+      "edge_type": "proposes",
+      "description": "предлагает",
+      "weight": 0.7
+    },
+    {
+      "source": "экологическая система",
+      "target": "функционирует",
+      "edge_type": "operates",
+      "description": "функционирует",
+      "weight": 0.9
+    },
+    {
+      "source": "экологическая система",
+      "target": "разрушается",
+      "edge_type": "degrades",
+      "description": "разрушается",
+      "weight": 0.8
+    },
+    {
+      "source": "свободные рынки",
+      "target": "подстраивается под изменения",
+      "edge_type": "adapts",
+      "description": "подстраивается",
+      "weight": 0.7
+    },
+    {
+      "source": "свободные рынки",
+      "target": "реализует цели",
+      "edge_type": "achieves",
+      "description": "реализует",
+      "weight": 0.8
+    },
+    {
+      "source": "Пределы роста",
+      "target": "предсказывает коллапс",
+      "edge_type": "predicts",
+      "description": "предсказывает",
+      "weight": 0.9
+    },
+    {
+      "source": "Пределы роста",
+      "target": "теория",
+      "edge_type": "is",
+      "description": "теория",
+      "weight": 0.8
+    }
+  ]
+}

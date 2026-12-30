@@ -73,7 +73,7 @@ class ToneTests(unittest.TestCase):
 
 class TemplateComposerTests(unittest.TestCase):
     def _compose(self, **kwargs) -> ReplyDraft:
-        context = ReplyContext(message=ChatMessage.user("привет"), **kwargs)
+        context = ReplyContext(message=ChatMessage.user("просто текст"), **kwargs)
         return TemplateComposer().compose(context)
 
     def test_thinking_answer_becomes_body(self) -> None:
@@ -87,7 +87,7 @@ class TemplateComposerTests(unittest.TestCase):
     def test_fallback_echoes_user_text(self) -> None:
         draft = self._compose()
         self.assertIn("Я услышал", draft.text())
-        self.assertIn("привет", draft.text())
+        self.assertIn("текст", draft.text())
 
     def test_emotion_sets_tone_and_opener(self) -> None:
         draft = self._compose(emotion={"emotion": "joy", "intensity": 0.9})

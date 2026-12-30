@@ -1,0 +1,161 @@
+{
+  "entities": [
+    {
+      "name": "Social dynamics",
+      "node_type": "concept",
+      "description": "учение о динамике социальных групп",
+      "properties": [
+        "behavior",
+        "interactions",
+        "emergence",
+        "complexity"
+      ]
+    },
+    {
+      "name": "Sociobiology",
+      "node_type": "concept",
+      "description": "учение о влиянии генетики на поведение",
+      "properties": [
+        "genetics",
+        "behavior"
+      ]
+    },
+    {
+      "name": "System dynamics",
+      "node_type": "concept",
+      "description": "учение о динамике систем",
+      "properties": [
+        "feedbacks",
+        "dynamics"
+      ]
+    },
+    {
+      "name": "Complex adaptive systems",
+      "node_type": "concept",
+      "description": "системы, способные к самоорганизации",
+      "properties": [
+        "self-organization",
+        "adaptation"
+      ]
+    },
+    {
+      "name": "Complexity science",
+      "node_type": "concept",
+      "description": "наука о сложных системах",
+      "properties": [
+        "complexity",
+        "dynamics"
+      ]
+    },
+    {
+      "name": "Game theory",
+      "node_type": "concept",
+      "description": "математическое исследование стратегий",
+      "properties": [
+        "strategies",
+        "behavior"
+      ]
+    },
+    {
+      "name": "Social networks",
+      "node_type": "concept",
+      "description": "сети взаимодействия людей",
+      "properties": [
+        "interactions",
+        "information"
+      ]
+    },
+    {
+      "name": "Diffusion of technologies",
+      "node_type": "process",
+      "description": "распространение технологий",
+      "properties": [
+        "technologies",
+        "information"
+      ]
+    },
+    {
+      "name": "Cooperation",
+      "node_type": "property",
+      "description": "сотрудничество",
+      "properties": [
+        "interaction",
+        "behavior"
+      ]
+    },
+    {
+      "name": "Social norms",
+      "node_type": "property",
+      "description": "социальные нормы",
+      "properties": [
+        "behavior",
+        "rules"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Social dynamics",
+      "target": "Sociobiology",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "Social dynamics",
+      "target": "System dynamics",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "Social dynamics",
+      "target": "Complex adaptive systems",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.9
+    },
+    {
+      "source": "Social dynamics",
+      "target": "Complexity science",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.9
+    },
+    {
+      "source": "Social dynamics",
+      "target": "Game theory",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.6
+    },
+    {
+      "source": "Social dynamics",
+      "target": "Social networks",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.7
+    },
+    {
+      "source": "Social dynamics",
+      "target": "Diffusion of technologies",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Social dynamics",
+      "target": "Cooperation",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.5
+    },
+    {
+      "source": "Social dynamics",
+      "target": "Social norms",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.5
+    }
+  ]
+}

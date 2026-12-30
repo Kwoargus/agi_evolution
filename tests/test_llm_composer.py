@@ -69,15 +69,15 @@ class LLMComposerTests(unittest.TestCase):
 
     def test_falls_back_when_generator_raises(self) -> None:
         draft = LLMReplyComposer(_StubGenerator(raise_=True)).compose(
-            ReplyContext(message=ChatMessage.user("привет"))
+            ReplyContext(message=ChatMessage.user("просто текст"))
         )
         self.assertIn("Я услышал", draft.text())
 
     def test_falls_back_when_generator_empty(self) -> None:
         draft = LLMReplyComposer(_StubGenerator(out="")).compose(
-            ReplyContext(message=ChatMessage.user("привет"))
+            ReplyContext(message=ChatMessage.user("просто текст"))
         )
-        self.assertIn("привет", draft.text())
+        self.assertIn("текст", draft.text())
 
 
 if __name__ == "__main__":

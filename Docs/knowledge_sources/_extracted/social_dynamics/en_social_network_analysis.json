@@ -1,0 +1,899 @@
+{
+  "entities": [
+    {
+      "name": "Social network analysis",
+      "node_type": "concept",
+      "description": "исследование социальных структур",
+      "properties": [
+        "process",
+        "technique",
+        "sociology"
+      ]
+    },
+    {
+      "name": "Sociogram",
+      "node_type": "vessel",
+      "description": "визуализация сети",
+      "properties": [
+        "nodes",
+        "ties",
+        "visualization"
+      ]
+    },
+    {
+      "name": "Social structure",
+      "node_type": "phenomenon",
+      "description": "социальные сети",
+      "properties": [
+        "nodes",
+        "ties",
+        "relationships"
+      ]
+    },
+    {
+      "name": "Node",
+      "node_type": "device",
+      "description": "участник сети",
+      "properties": [
+        "actor",
+        "person",
+        "thing"
+      ]
+    },
+    {
+      "name": "Tie",
+      "node_type": "mechanism",
+      "description": "связь",
+      "properties": [
+        "relationship",
+        "interaction"
+      ]
+    },
+    {
+      "name": "Homophily",
+      "node_type": "property",
+      "description": "симметричность связей",
+      "properties": [
+        "similarity",
+        "dissimilarity"
+      ]
+    },
+    {
+      "name": "Multiplexity",
+      "node_type": "property",
+      "description": "многоплановость связи",
+      "properties": [
+        "content-forms",
+        "strength"
+      ]
+    },
+    {
+      "name": "Mutuality/Reciprocity",
+      "node_type": "property",
+      "description": "симметричность взаимодействия",
+      "properties": [
+        "friendship",
+        "interaction"
+      ]
+    },
+    {
+      "name": "Network closure",
+      "node_type": "property",
+      "description": "полнота связей",
+      "properties": [
+        "triads",
+        "transitivity"
+      ]
+    },
+    {
+      "name": "Propinquity",
+      "node_type": "property",
+      "description": "географическая близость",
+      "properties": [
+        "geography",
+        "closeness"
+      ]
+    },
+    {
+      "name": "Bridge",
+      "node_type": "device",
+      "description": "связующее звено",
+      "properties": [
+        "structural hole",
+        "shortest route"
+      ]
+    },
+    {
+      "name": "Centrality",
+      "node_type": "property",
+      "description": "централизованность",
+      "properties": [
+        "importance",
+        "influence"
+      ]
+    },
+    {
+      "name": "Density",
+      "node_type": "property",
+      "description": "плотность сети",
+      "properties": [
+        "direct ties",
+        "total number"
+      ]
+    },
+    {
+      "name": "Distance",
+      "node_type": "property",
+      "description": "расстояние",
+      "properties": [
+        "connectivity",
+        "small world experiment"
+      ]
+    },
+    {
+      "name": "Structural hole",
+      "node_type": "phenomenon",
+      "description": "отсутствие связей",
+      "properties": [
+        "competitive advantage",
+        "entrepreneur"
+      ]
+    },
+    {
+      "name": "Tie Strength",
+      "node_type": "property",
+      "description": "time, emotional intensity, intimacy, reciprocity",
+      "properties": [
+        "strong",
+        "weak"
+      ]
+    },
+    {
+      "name": "Distance",
+      "node_type": "quantity",
+      "description": "minimum number of ties",
+      "properties": [
+        "connects actors"
+      ]
+    },
+    {
+      "name": "Structural holes",
+      "node_type": "phenomenon",
+      "description": "absence of ties between network parts",
+      "properties": [
+        "competitive advantage",
+        "concept"
+      ]
+    },
+    {
+      "name": "Clustering coefficient",
+      "node_type": "quantity",
+      "description": "likelihood of associates of a node",
+      "properties": [
+        "cliquishness"
+      ]
+    },
+    {
+      "name": "Cohesion",
+      "node_type": "property",
+      "description": "degree of direct connections",
+      "properties": [
+        "cohesive bonds",
+        "structural cohesion"
+      ]
+    },
+    {
+      "name": "Fairness",
+      "node_type": "concept",
+      "description": "attention to social network inequality",
+      "properties": [
+        "fairness-aware approaches"
+      ]
+    },
+    {
+      "name": "Signed graphs",
+      "node_type": "device",
+      "description": "illustrate good and bad relationships",
+      "properties": [
+        "positive",
+        "negative edges",
+        "balanced",
+        "unbalanced cycles"
+      ]
+    },
+    {
+      "name": "Net-map toolbox",
+      "node_type": "vessel",
+      "description": "pen-and-paper network mapping approach",
+      "properties": [
+        "collects actor attributes"
+      ]
+    },
+    {
+      "name": "Social Networking Potential (SNP)",
+      "node_type": "quantity",
+      "description": "numeric coefficient for social network size and influence",
+      "properties": [
+        "classification",
+        "weighting in research"
+      ]
+    },
+    {
+      "name": "SNP",
+      "node_type": "concept",
+      "description": "Social Networking Potential",
+      "properties": [
+        "quantifies",
+        "potential",
+        "social",
+        "networking"
+      ]
+    },
+    {
+      "name": "Social Networking activities",
+      "node_type": "activity",
+      "description": "participation in social media",
+      "properties": [
+        "participation",
+        "media"
+      ]
+    },
+    {
+      "name": "Social network analysis",
+      "node_type": "process",
+      "description": "analyzing social networks",
+      "properties": [
+        "analyzes",
+        "networks",
+        "relationships"
+      ]
+    },
+    {
+      "name": "Viral Marketing",
+      "node_type": "concept",
+      "description": "marketing strategy",
+      "properties": [
+        "strategy",
+        "spread",
+        "information"
+      ]
+    },
+    {
+      "name": "Alpha Users",
+      "node_type": "concept",
+      "description": "users with high social networking potential",
+      "properties": [
+        "high",
+        "potential",
+        "users"
+      ]
+    },
+    {
+      "name": "R package SIENA",
+      "node_type": "tool",
+      "description": "tool for social network analysis",
+      "properties": [
+        "analysis",
+        "networks",
+        "longitudinal"
+      ]
+    },
+    {
+      "name": "National Security Agency (NSA)",
+      "node_type": "agency",
+      "description": "US intelligence agency",
+      "properties": [
+        "intelligence",
+        "surveillance",
+        "analysis"
+      ]
+    },
+    {
+      "name": "call detail records (CDRs)",
+      "node_type": "data",
+      "description": "telecommunication data",
+      "properties": [
+        "data",
+        "records",
+        "telecom"
+      ]
+    },
+    {
+      "name": "Quantitative Narrative Analysis",
+      "node_type": "method",
+      "description": "textual analysis method",
+      "properties": [
+        "analysis",
+        "narrative",
+        "quantitative"
+      ]
+    },
+    {
+      "name": "Social network analysis",
+      "node_type": "concept",
+      "description": "анализ социальных сетей",
+      "properties": [
+        "анализ",
+        "сети",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Internet",
+      "node_type": "vessel",
+      "description": "интернет",
+      "properties": [
+        "сеть",
+        "социальные сети",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Hyperlink analysis",
+      "node_type": "process",
+      "description": "анализ гиперссылок",
+      "properties": [
+        "ссылки",
+        "взаимодействие",
+        "сети"
+      ]
+    },
+    {
+      "name": "Netocracy",
+      "node_type": "concept",
+      "description": "нетократия",
+      "properties": [
+        "власть",
+        "социальные сети",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Social media",
+      "node_type": "device",
+      "description": "социальные медиа",
+      "properties": [
+        "сети",
+        "взаимодействие",
+        "платформы"
+      ]
+    },
+    {
+      "name": "Computer-supported collaborative learning",
+      "node_type": "process",
+      "description": "поддержка компьютером совместного обучения",
+      "properties": [
+        "обучение",
+        "взаимодействие",
+        "сети"
+      ]
+    },
+    {
+      "name": "Density",
+      "node_type": "property",
+      "description": "плотность",
+      "properties": [
+        "связи",
+        "взаимодействие"
+      ]
+    },
+    {
+      "name": "Centrality",
+      "node_type": "property",
+      "description": "централизация",
+      "properties": [
+        "взаимодействие",
+        "связь"
+      ]
+    },
+    {
+      "name": "Indegree",
+      "node_type": "property",
+      "description": "входящая связь",
+      "properties": [
+        "взаимодействие",
+        "связь"
+      ]
+    },
+    {
+      "name": "Outdegree",
+      "node_type": "property",
+      "description": "исходящая связь",
+      "properties": [
+        "взаимодействие",
+        "связь"
+      ]
+    },
+    {
+      "name": "Sociogram",
+      "node_type": "device",
+      "description": "социограмма",
+      "properties": [
+        "взаимодействие",
+        "связь"
+      ]
+    },
+    {
+      "name": "SNA",
+      "node_type": "mechanism",
+      "description": "Social Network Analysis",
+      "properties": [
+        "analyzes",
+        "collaborative",
+        "learning",
+        "experiences"
+      ]
+    },
+    {
+      "name": "CSCL",
+      "node_type": "concept",
+      "description": "Computer Supported Collaborative Learning",
+      "properties": [
+        "studies",
+        "collaborative",
+        "learning"
+      ]
+    },
+    {
+      "name": "qualitative method",
+      "node_type": "process",
+      "description": "Qualitative case study research",
+      "properties": [
+        "integrates",
+        "SNAnalysis",
+        "CSCL"
+      ]
+    },
+    {
+      "name": "ethnographic data",
+      "node_type": "material",
+      "description": "Student questionnaires, interviews, observations",
+      "properties": [
+        "provides",
+        "data",
+        "CSCL"
+      ]
+    },
+    {
+      "name": "case studies",
+      "node_type": "process",
+      "description": "Comprehensive study of CSCL situations",
+      "properties": [
+        "relates",
+        "findings",
+        "general"
+      ]
+    },
+    {
+      "name": "content analysis",
+      "node_type": "process",
+      "description": "Analyzes communication content",
+      "properties": [
+        "provides",
+        "information",
+        "communication"
+      ]
+    },
+    {
+      "name": "quantitative method",
+      "node_type": "process",
+      "description": "Statistical analyses of occurrences",
+      "properties": [
+        "identifies",
+        "attitudes",
+        "group",
+        "members"
+      ]
+    },
+    {
+      "name": "computer log files",
+      "node_type": "material",
+      "description": "Automatic data on tool usage",
+      "properties": [
+        "provides",
+        "data",
+        "learning"
+      ]
+    },
+    {
+      "name": "multidimensional scaling",
+      "node_type": "process",
+      "description": "Charts similarities among actors",
+      "properties": [
+        "charts",
+        "similarities",
+        "actors"
+      ]
+    },
+    {
+      "name": "software tools",
+      "node_type": "device",
+      "description": "QUEST, SAMSA, Nud*IST",
+      "properties": [
+        "analyzes",
+        "networks",
+        "data"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Social network analysis",
+      "target": "Sociogram",
+      "edge_type": "uses",
+      "description": "использует для визуализации",
+      "weight": 0.9
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Node",
+      "edge_type": "has_part",
+      "description": "содержит узлы",
+      "weight": 0.8
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Tie",
+      "edge_type": "has_part",
+      "description": "содержит связи",
+      "weight": 0.8
+    },
+    {
+      "source": "Node",
+      "target": "Tie",
+      "edge_type": "uses",
+      "description": "связывается через связи",
+      "weight": 0.7
+    },
+    {
+      "source": "Homophily",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на связь",
+      "weight": 0.6
+    },
+    {
+      "source": "Multiplexity",
+      "target": "Tie",
+      "edge_type": "affects",
+      "description": "влияет на связь",
+      "weight": 0.6
+    },
+    {
+      "source": "Mutuality/Reciprocity",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на взаимодействие",
+      "weight": 0.6
+    },
+    {
+      "source": "Network closure",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на связь",
+      "weight": 0.6
+    },
+    {
+      "source": "Propinquity",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на связь",
+      "weight": 0.6
+    },
+    {
+      "source": "Bridge",
+      "target": "Node",
+      "edge_type": "is",
+      "description": "является связующим звеном",
+      "weight": 0.7
+    },
+    {
+      "source": "Centrality",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на централизованность",
+      "weight": 0.6
+    },
+    {
+      "source": "Density",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на плотность",
+      "weight": 0.6
+    },
+    {
+      "source": "Distance",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на расстояние",
+      "weight": 0.6
+    },
+    {
+      "source": "Structural hole",
+      "target": "Node",
+      "edge_type": "affects",
+      "description": "влияет на отсутствие связей",
+      "weight": 0.6
+    },
+    {
+      "source": "Tie Strength",
+      "target": "Distance",
+      "edge_type": "depends_on",
+      "description": "defined by",
+      "weight": 0.8
+    },
+    {
+      "source": "Tie Strength",
+      "target": "Clustering coefficient",
+      "edge_type": "related_to",
+      "description": "both measures social connections",
+      "weight": 0.6
+    },
+    {
+      "source": "Distance",
+      "target": "Structural holes",
+      "edge_type": "related_to",
+      "description": "both about network gaps",
+      "weight": 0.7
+    },
+    {
+      "source": "Clustering coefficient",
+      "target": "Cohesion",
+      "edge_type": "related_to",
+      "description": "both about network connectivity",
+      "weight": 0.7
+    },
+    {
+      "source": "Structural holes",
+      "target": "Cohesion",
+      "edge_type": "related_to",
+      "description": "both about network gaps",
+      "weight": 0.6
+    },
+    {
+      "source": "Fairness",
+      "target": "Clustering coefficient",
+      "edge_type": "related_to",
+      "description": "both about network inequality",
+      "weight": 0.5
+    },
+    {
+      "source": "Fairness",
+      "target": "Cohesion",
+      "edge_type": "related_to",
+      "description": "both about network inequality",
+      "weight": 0.5
+    },
+    {
+      "source": "Signed graphs",
+      "target": "Clustering coefficient",
+      "edge_type": "related_to",
+      "description": "both about network structures",
+      "weight": 0.6
+    },
+    {
+      "source": "Signed graphs",
+      "target": "Cohesion",
+      "edge_type": "related_to",
+      "description": "both about network structures",
+      "weight": 0.6
+    },
+    {
+      "source": "Net-map toolbox",
+      "target": "Clustering coefficient",
+      "edge_type": "related_to",
+      "description": "both about network mapping",
+      "weight": 0.5
+    },
+    {
+      "source": "Net-map toolbox",
+      "target": "Cohesion",
+      "edge_type": "related_to",
+      "description": "both about network mapping",
+      "weight": 0.5
+    },
+    {
+      "source": "Social Networking Potential (SNP)",
+      "target": "Clustering coefficient",
+      "edge_type": "related_to",
+      "description": "both about network structures",
+      "weight": 0.5
+    },
+    {
+      "source": "Social Networking Potential (SNP)",
+      "target": "Cohesion",
+      "edge_type": "related_to",
+      "description": "both about network structures",
+      "weight": 0.5
+    },
+    {
+      "source": "SNP",
+      "target": "Social Networking activities",
+      "edge_type": "related_to",
+      "description": "related",
+      "weight": 0.8
+    },
+    {
+      "source": "SNP",
+      "target": "Social network analysis",
+      "edge_type": "used_for",
+      "description": "used for analysis",
+      "weight": 0.9
+    },
+    {
+      "source": "Social Networking activities",
+      "target": "Alpha Users",
+      "edge_type": "affects",
+      "description": "affects",
+      "weight": 0.7
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Viral Marketing",
+      "edge_type": "related_to",
+      "description": "related",
+      "weight": 0.6
+    },
+    {
+      "source": "Social network analysis",
+      "target": "National Security Agency (NSA)",
+      "edge_type": "used_by",
+      "description": "used by",
+      "weight": 0.8
+    },
+    {
+      "source": "Social network analysis",
+      "target": "call detail records (CDRs)",
+      "edge_type": "uses",
+      "description": "uses data",
+      "weight": 0.9
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Quantitative Narrative Analysis",
+      "edge_type": "related_to",
+      "description": "related",
+      "weight": 0.5
+    },
+    {
+      "source": "R package SIENA",
+      "target": "Social network analysis",
+      "edge_type": "part_of",
+      "description": "part of",
+      "weight": 0.8
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Internet",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Hyperlink analysis",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Netocracy",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Social media",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "Social network analysis",
+      "target": "Computer-supported collaborative learning",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.9
+    },
+    {
+      "source": "Computer-supported collaborative learning",
+      "target": "Density",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Computer-supported collaborative learning",
+      "target": "Centrality",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Computer-supported collaborative learning",
+      "target": "Indegree",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Computer-supported collaborative learning",
+      "target": "Outdegree",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Computer-supported collaborative learning",
+      "target": "Sociogram",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "SNA",
+      "target": "CSCL",
+      "edge_type": "related_to",
+      "description": "analyzes",
+      "weight": 0.8
+    },
+    {
+      "source": "qualitative method",
+      "target": "SNA",
+      "edge_type": "uses",
+      "description": "integrates",
+      "weight": 0.9
+    },
+    {
+      "source": "ethnographic data",
+      "target": "qualitative method",
+      "edge_type": "used_for",
+      "description": "provides data",
+      "weight": 0.7
+    },
+    {
+      "source": "case studies",
+      "target": "qualitative method",
+      "edge_type": "part_of",
+      "description": "comprehensive study",
+      "weight": 0.8
+    },
+    {
+      "source": "content analysis",
+      "target": "qualitative method",
+      "edge_type": "part_of",
+      "description": "analyzes communication",
+      "weight": 0.7
+    },
+    {
+      "source": "quantitative method",
+      "target": "SNA",
+      "edge_type": "related_to",
+      "description": "identifies attitudes",
+      "weight": 0.6
+    },
+    {
+      "source": "computer log files",
+      "target": "quantitative method",
+      "edge_type": "used_for",
+      "description": "provides data",
+      "weight": 0.8
+    },
+    {
+      "source": "multidimensional scaling",
+      "target": "quantitative method",
+      "edge_type": "used_for",
+      "description": "charts similarities",
+      "weight": 0.7
+    },
+    {
+      "source": "software tools",
+      "target": "quantitative method",
+      "edge_type": "uses",
+      "description": "analyzes networks",
+      "weight": 0.9
+    }
+  ]
+}

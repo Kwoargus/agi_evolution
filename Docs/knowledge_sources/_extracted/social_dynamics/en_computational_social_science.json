@@ -1,0 +1,476 @@
+{
+  "entities": [
+    {
+      "name": "Computational social science",
+      "node_type": "concept",
+      "description": "исследование социальных явлений с помощью вычислительных методов",
+      "properties": [
+        "data science",
+        "social phenomena",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "name": "Social science computing",
+      "node_type": "concept",
+      "description": "использование вычислительных методов для объяснения социальных явлений",
+      "properties": [
+        "computational approaches",
+        "social phenomena"
+      ]
+    },
+    {
+      "name": "Seshat: Global History Databank",
+      "node_type": "vessel",
+      "description": "данные о политической и социальной организации человеческих групп",
+      "properties": [
+        "historical",
+        "authoritative"
+      ]
+    },
+    {
+      "name": "D-PLACE",
+      "node_type": "vessel",
+      "description": "данные о человеческих социальных формациях",
+      "properties": [
+        "human",
+        "social"
+      ]
+    },
+    {
+      "name": "Atlas of Cultural Evolution",
+      "node_type": "vessel",
+      "description": "археологическая база данных",
+      "properties": [
+        "cultural",
+        "evolution"
+      ]
+    },
+    {
+      "name": "CHIA",
+      "node_type": "vessel",
+      "description": "многопрофильный проект",
+      "properties": [
+        "historical",
+        "information"
+      ]
+    },
+    {
+      "name": "International Institute of Social History",
+      "node_type": "vessel",
+      "description": "данные о социальной истории труда",
+      "properties": [
+        "global",
+        "labour"
+      ]
+    },
+    {
+      "name": "Human Relations Area Files eHRAF Archaeology",
+      "node_type": "vessel",
+      "description": "археологические данные",
+      "properties": [
+        "historical",
+        "cultural"
+      ]
+    },
+    {
+      "name": "Human Relations Area Files eHRAF World Cultures",
+      "node_type": "vessel",
+      "description": "данные о мировых культурах",
+      "properties": [
+        "historical",
+        "cultural"
+      ]
+    },
+    {
+      "name": "Clio-Infra",
+      "node_type": "vessel",
+      "description": "данные о экономическом и социальном благополучии",
+      "properties": [
+        "global",
+        "societal"
+      ]
+    },
+    {
+      "name": "Google Ngram Viewer",
+      "node_type": "device",
+      "description": "поиск частотности строк в библиотеке Google Books",
+      "properties": [
+        "historical",
+        "text"
+      ]
+    },
+    {
+      "name": "Linguistic Data Consortium",
+      "node_type": "device",
+      "description": "данные для лингвистических исследований",
+      "properties": [
+        "speech",
+        "text"
+      ]
+    },
+    {
+      "name": "Smart phones",
+      "node_type": "device",
+      "description": "данные с мобильных устройств",
+      "properties": [
+        "social media",
+        "data"
+      ]
+    },
+    {
+      "name": "Social media",
+      "node_type": "device",
+      "description": "данные с социальных платформ",
+      "properties": [
+        "content",
+        "data"
+      ]
+    },
+    {
+      "name": "Algorithmic society",
+      "node_type": "phenomenon",
+      "description": "социум с алгоритмическими решениями",
+      "properties": [
+        "emerging",
+        "problems"
+      ]
+    },
+    {
+      "name": "Social theory perspective",
+      "node_type": "concept",
+      "description": "视角",
+      "properties": [
+        "理论",
+        "社会"
+      ]
+    },
+    {
+      "name": "computational social science",
+      "node_type": "concept",
+      "description": "计算社会科学",
+      "properties": [
+        "学科",
+        "研究"
+      ]
+    },
+    {
+      "name": "New Media & Society",
+      "node_type": "vessel",
+      "description": "新媒介与社会期刊",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "Social Science Computer Review",
+      "node_type": "vessel",
+      "description": "社会科学计算机评论期刊",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "PNAS",
+      "node_type": "vessel",
+      "description": "美国国家科学院院报",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "Political Communication",
+      "node_type": "vessel",
+      "description": "政治传播期刊",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "EPJ Data Science",
+      "node_type": "vessel",
+      "description": "欧洲物理杂志数据科学",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "PLOS One",
+      "node_type": "vessel",
+      "description": "公共科学图书馆一",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "Sociological Methods & Research",
+      "node_type": "vessel",
+      "description": "社会学方法与研究期刊",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "Science",
+      "node_type": "vessel",
+      "description": "科学期刊",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "International Conference on Computational Social Science IC2S2",
+      "node_type": "event",
+      "description": "计算社会科学国际会议",
+      "properties": [
+        "会议",
+        "学术"
+      ]
+    },
+    {
+      "name": "Journal of Computational Social Science",
+      "node_type": "vessel",
+      "description": "计算社会科学期刊",
+      "properties": [
+        "期刊",
+        "出版"
+      ]
+    },
+    {
+      "name": "Springer book series on Computational Social Science",
+      "node_type": "vessel",
+      "description": "斯普林格计算社会科学书籍系列",
+      "properties": [
+        "书籍",
+        "出版"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Computational social science",
+      "target": "Social science computing",
+      "edge_type": "related_to",
+      "description": "исследование и методология",
+      "weight": 0.8
+    },
+    {
+      "source": "Computational social science",
+      "target": "Seshat: Global History Databank",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "D-PLACE",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Atlas of Cultural Evolution",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "CHIA",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "International Institute of Social History",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Human Relations Area Files eHRAF Archaeology",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Human Relations Area Files eHRAF World Cultures",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Clio-Infra",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Google Ngram Viewer",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Linguistic Data Consortium",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Smart phones",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Computational social science",
+      "target": "Social media",
+      "edge_type": "uses",
+      "description": "анализ данных",
+      "weight": 0.9
+    },
+    {
+      "source": "Social science computing",
+      "target": "Computational social science",
+      "edge_type": "part_of",
+      "description": "область исследования",
+      "weight": 0.8
+    },
+    {
+      "source": "Data-driven approach",
+      "target": "Computational social science",
+      "edge_type": "part_of",
+      "description": "апproach",
+      "weight": 0.8
+    },
+    {
+      "source": "Method-driven approach",
+      "target": "Computational social science",
+      "edge_type": "part_of",
+      "description": "апproach",
+      "weight": 0.8
+    },
+    {
+      "source": "Model-driven approach",
+      "target": "Computational social science",
+      "edge_type": "part_of",
+      "description": "апproach",
+      "weight": 0.8
+    },
+    {
+      "source": "Digital society-focused approach",
+      "target": "Computational social science",
+      "edge_type": "part_of",
+      "description": "апproach",
+      "weight": 0.8
+    },
+    {
+      "source": "Social theory perspective",
+      "target": "Computational social science",
+      "edge_type": "part_of",
+      "description": "апproach",
+      "weight": 0.8
+    },
+    {
+      "source": "Social theory perspective",
+      "target": "computational social science",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.8
+    },
+    {
+      "source": "computational social science",
+      "target": "New Media & Society",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "Social Science Computer Review",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "PNAS",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "Political Communication",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "EPJ Data Science",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "PLOS One",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "Sociological Methods & Research",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "Science",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "International Conference on Computational Social Science IC2S2",
+      "edge_type": "part_of",
+      "description": "属于",
+      "weight": 0.8
+    },
+    {
+      "source": "computational social science",
+      "target": "Journal of Computational Social Science",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    },
+    {
+      "source": "computational social science",
+      "target": "Springer book series on Computational Social Science",
+      "edge_type": "published_in",
+      "description": "发表在",
+      "weight": 0.9
+    }
+  ]
+}

@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from agi_evolution.cognition.dialogue.perception import build_message_perception
 from agi_evolution.cognition.dialogue.emotion import emotion_targets, modulation_table
+from agi_evolution.cognition.dialogue.knowledge_answer import answer_from_graph
 from agi_evolution.cognition.dialogue.reply import TemplateComposer
 from agi_evolution.runtime.consciousness_runtime import MetamodelBridge
 from agi_evolution.domain.values.message import (
@@ -42,6 +43,7 @@ class ConversationStep:
     thinking: Dict[str, Any] = field(default_factory=dict)
     consciousness: Dict[str, Any] = field(default_factory=dict)
     decision: Dict[str, Any] = field(default_factory=dict)
+    knowledge: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -53,6 +55,7 @@ class ConversationStep:
             "thinking": dict(self.thinking),
             "consciousness": dict(self.consciousness),
             "decision": dict(self.decision),
+            "knowledge": dict(self.knowledge),
         }
 
 
@@ -68,6 +71,7 @@ class ConversationSession:
         knowledge: Optional[Any] = None,
         metamodel: Optional[Any] = None,
         deliberate: bool = True,
+        knowledge_threshold: float = 0.28,
         history_limit: int = 40,
         bot_id: Optional[str] = None,
         position: Optional[Tuple[float, float]] = None,
@@ -94,6 +98,7 @@ class ConversationSession:
         #      records the turn as experience (Self submodel).
         self.metamodel = metamodel
         self.deliberate = bool(deliberate)
+        self.knowledge_threshold = float(knowledge_threshold)
         if metamodel is not None:
             self.mind.metamodel = metamodel
             self.mind._experience = MetamodelBridge(metamodel)
@@ -134,6 +139,21 @@ class ConversationSession:
                 self.last_error = f"{type(exc).__name__}: {exc}"
 
         traces = self._traces()
+
+        # [ru] Логический ответ по графу знаний: кандидаты, оценка релевантности,
+        #      лучший. Если графа нет — раздел пустой.
+        # [en] Logical knowledge-graph answer: candidates, relevance scoring, best.
+        knowledge: Dict[str, Any] = {}
+        graph = getattr(self.knowledge, "graph", None)
+        if graph is not None:
+            try:
+                knowledge = answer_from_graph(
+                    graph, user.text, threshold=self.knowledge_threshold
+                ).to_dict()
+            except Exception:  # noqa: BLE001 - answer engine must not break the turn
+                knowledge = {}
+        traces["knowledge"] = knowledge
+
         draft = self.composer.compose(
             ReplyContext(
                 message=user,
@@ -142,6 +162,7 @@ class ConversationSession:
                 thinking=traces["thinking"],
                 consciousness=traces["consciousness"],
                 decision=traces["decision"],
+                knowledge=knowledge,
             )
         )
         reply_text = draft.text().strip() or "…"
@@ -162,6 +183,7 @@ class ConversationSession:
                 thinking=traces["thinking"],
                 consciousness=traces["consciousness"],
                 decision=traces["decision"],
+                knowledge=traces["knowledge"],
             )
         )
         self._reflect(user, traces)

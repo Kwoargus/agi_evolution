@@ -1,0 +1,271 @@
+{
+  "entities": [
+    {
+      "name": "системная динамика",
+      "node_type": "concept",
+      "description": "направление в изучении сложных систем",
+      "properties": [
+        "изучение",
+        "поведение",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Джей Форрестер",
+      "node_type": "person",
+      "description": "создатель системы",
+      "properties": [
+        "инженер",
+        "ученый"
+      ]
+    },
+    {
+      "name": "General Electric",
+      "node_type": "company",
+      "description": "компания, сотрудничество с которой спровоцировало создание системы",
+      "properties": [
+        "корпорация",
+        "завод"
+      ]
+    },
+    {
+      "name": "индустриальная динамика",
+      "node_type": "concept",
+      "description": "первая книга Форрестера",
+      "properties": [
+        "моделирование",
+        "корпоративно-управленческие проблемы"
+      ]
+    },
+    {
+      "name": "DYNAMO",
+      "node_type": "tool",
+      "description": "язык системной динамики",
+      "properties": [
+        "моделирование",
+        "стандарт"
+      ]
+    },
+    {
+      "name": "WORLD1",
+      "node_type": "model",
+      "description": "первая модель Форрестера",
+      "properties": [
+        "мировая социо-экономическая система"
+      ]
+    },
+    {
+      "name": "WORLD2",
+      "node_type": "model",
+      "description": "последняя модель Форрестера",
+      "properties": [
+        "мировая социо-экономическая система"
+      ]
+    },
+    {
+      "name": "уровни",
+      "node_type": "property",
+      "description": "накопленные значения величин внутри системы",
+      "properties": [
+        "значения",
+        "накопленные",
+        "входящие",
+        "исходящие потоки"
+      ]
+    },
+    {
+      "name": "потенциалы",
+      "node_type": "property",
+      "description": "функции зависимости потоков от уровней",
+      "properties": [
+        "зависимость",
+        "потоки",
+        "уровни"
+      ]
+    },
+    {
+      "name": "каналы информации",
+      "node_type": "property",
+      "description": "соединяющие вентили с уровнями",
+      "properties": [
+        "соединяющие",
+        "вентили",
+        "уровни"
+      ]
+    },
+    {
+      "name": "линии задержки",
+      "node_type": "property",
+      "description": "служат для имитации задержки потоков",
+      "properties": [
+        "задержка",
+        "потоки"
+      ]
+    },
+    {
+      "name": "вспомогательные переменные",
+      "node_type": "property",
+      "description": "определяют некоторую функцию",
+      "properties": [
+        "функции",
+        "каналы информации"
+      ]
+    },
+    {
+      "name": "модель",
+      "node_type": "concept",
+      "description": "система для описания процессов",
+      "properties": [
+        "включает переменные",
+        "отвечает на вопросы"
+      ]
+    },
+    {
+      "name": "переменные",
+      "node_type": "quantity",
+      "description": "измеряемые показатели",
+      "properties": [
+        "соответствуют моделируемой системе",
+        "измеряются в единицах"
+      ]
+    },
+    {
+      "name": "временные зависимости",
+      "node_type": "property",
+      "description": "факторы влияния",
+      "properties": [
+        "указываются в модели"
+      ]
+    },
+    {
+      "name": "усиление",
+      "node_type": "property",
+      "description": "факторы влияния",
+      "properties": [
+        "указываются в модели"
+      ]
+    },
+    {
+      "name": "искажение информации",
+      "node_type": "phenomenon",
+      "description": "проблема в модели",
+      "properties": [
+        "указывается в модели"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "системная динамика",
+      "target": "Джей Форрестер",
+      "edge_type": "has_part",
+      "description": "была создана",
+      "weight": 0.8
+    },
+    {
+      "source": "системная динамика",
+      "target": "General Electric",
+      "edge_type": "related_to",
+      "description": "сотрудничество",
+      "weight": 0.7
+    },
+    {
+      "source": "системная динамика",
+      "target": "индустриальная динамика",
+      "edge_type": "produces",
+      "description": "первая книга",
+      "weight": 0.9
+    },
+    {
+      "source": "DYNAMO",
+      "target": "системная динамика",
+      "edge_type": "uses",
+      "description": "язык",
+      "weight": 0.8
+    },
+    {
+      "source": "WORLD1",
+      "target": "Джей Форрестер",
+      "edge_type": "produces",
+      "description": "первая модель",
+      "weight": 0.9
+    },
+    {
+      "source": "WORLD2",
+      "target": "Джей Форрестер",
+      "edge_type": "produces",
+      "description": "последняя модель",
+      "weight": 0.9
+    },
+    {
+      "source": "уровни",
+      "target": "системная динамика",
+      "edge_type": "part_of",
+      "description": "элементы модели",
+      "weight": 0.8
+    },
+    {
+      "source": "потенциалы",
+      "target": "системная динамика",
+      "edge_type": "part_of",
+      "description": "элементы модели",
+      "weight": 0.8
+    },
+    {
+      "source": "каналы информации",
+      "target": "системная динамика",
+      "edge_type": "part_of",
+      "description": "элементы модели",
+      "weight": 0.8
+    },
+    {
+      "source": "линии задержки",
+      "target": "системная динамика",
+      "edge_type": "part_of",
+      "description": "элементы модели",
+      "weight": 0.8
+    },
+    {
+      "source": "вспомогательные переменные",
+      "target": "системная динамика",
+      "edge_type": "part_of",
+      "description": "элементы модели",
+      "weight": 0.8
+    },
+    {
+      "source": "модель",
+      "target": "переменные",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "переменные",
+      "target": "модель",
+      "edge_type": "part_of",
+      "description": "являются частью",
+      "weight": 0.8
+    },
+    {
+      "source": "модель",
+      "target": "временные зависимости",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.7
+    },
+    {
+      "source": "модель",
+      "target": "усиление",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.7
+    },
+    {
+      "source": "модель",
+      "target": "искажение информации",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    }
+  ]
+}

@@ -1,0 +1,667 @@
+{
+  "entities": [
+    {
+      "name": "мир-системный анализ",
+      "node_type": "concept",
+      "description": "исследование социальной эволюции систем обществ",
+      "properties": [
+        "теория",
+        "подход"
+      ]
+    },
+    {
+      "name": "мир-системная теория",
+      "node_type": "concept",
+      "description": "исследование социальной эволюции систем обществ",
+      "properties": [
+        "теория",
+        "подход"
+      ]
+    },
+    {
+      "name": "цент-периферия",
+      "node_type": "concept",
+      "description": "модель социальной структуры",
+      "properties": [
+        "модель",
+        "структура"
+      ]
+    },
+    {
+      "name": "мир-экономика",
+      "node_type": "concept",
+      "description": "система обществ объединённых экономически",
+      "properties": [
+        "система",
+        "экономика"
+      ]
+    },
+    {
+      "name": "мир-империя",
+      "node_type": "concept",
+      "description": "обширная политическая структура",
+      "properties": [
+        "система",
+        "политика"
+      ]
+    },
+    {
+      "name": "минисистема",
+      "node_type": "concept",
+      "description": "первобытное общество",
+      "properties": [
+        "общество",
+        "первобытное"
+      ]
+    },
+    {
+      "name": "длинное XVI век",
+      "node_type": "concept",
+      "description": "период зарождения капиталистической мировой экономики",
+      "properties": [
+        "период",
+        "эволюция"
+      ]
+    },
+    {
+      "name": "ядро",
+      "node_type": "concept",
+      "description": "самая развитая часть мира-системы",
+      "properties": [
+        "развитие",
+        "центр"
+      ]
+    },
+    {
+      "name": "полупериферия",
+      "node_type": "concept",
+      "description": "средняя часть мира-системы",
+      "properties": [
+        "развитие",
+        "центр"
+      ]
+    },
+    {
+      "name": "периферия",
+      "node_type": "concept",
+      "description": "неполностью развитая часть мира-системы",
+      "properties": [
+        "развитие",
+        "центр"
+      ]
+    },
+    {
+      "name": "Китай",
+      "node_type": "vessel",
+      "description": "историческая страна",
+      "properties": [
+        "страна",
+        "центр"
+      ]
+    },
+    {
+      "name": "Европа",
+      "node_type": "vessel",
+      "description": "историческая регион",
+      "properties": [
+        "регион",
+        "центр"
+      ]
+    },
+    {
+      "name": "Северная Америка",
+      "node_type": "vessel",
+      "description": "историческая регион",
+      "properties": [
+        "регион",
+        "центр"
+      ]
+    },
+    {
+      "name": "Венеция",
+      "node_type": "vessel",
+      "description": "историческая город",
+      "properties": [
+        "город",
+        "центр"
+      ]
+    },
+    {
+      "name": "Фландрия",
+      "node_type": "vessel",
+      "description": "историческая область",
+      "properties": [
+        "область",
+        "центр"
+      ]
+    },
+    {
+      "name": "Англия",
+      "node_type": "vessel",
+      "description": "историческая страна",
+      "properties": [
+        "страна",
+        "центр"
+      ]
+    },
+    {
+      "name": "Нью-Йорк",
+      "node_type": "vessel",
+      "description": "исторический город",
+      "properties": [
+        "город",
+        "центр"
+      ]
+    },
+    {
+      "name": "город",
+      "node_type": "vessel",
+      "description": "место проживания людей",
+      "properties": [
+        "развитие",
+        "политика"
+      ]
+    },
+    {
+      "name": "письменность",
+      "node_type": "device",
+      "description": "система записи информации",
+      "properties": [
+        "внедрение",
+        "развитие"
+      ]
+    },
+    {
+      "name": "ирригационное земледелие",
+      "node_type": "process",
+      "description": "способ выращивания растений",
+      "properties": [
+        "переход",
+        "развитие"
+      ]
+    },
+    {
+      "name": "государство",
+      "node_type": "vessel",
+      "description": "политическая единица",
+      "properties": [
+        "образование",
+        "развитие"
+      ]
+    },
+    {
+      "name": "цивилизация",
+      "node_type": "concept",
+      "description": "высокоразвитое общество",
+      "properties": [
+        "образование",
+        "развитие"
+      ]
+    },
+    {
+      "name": "плуг",
+      "node_type": "device",
+      "description": "инструмент для земледелия",
+      "properties": [
+        "внедрение",
+        "развитие"
+      ]
+    },
+    {
+      "name": "упряжь",
+      "node_type": "device",
+      "description": "средство привязки животных",
+      "properties": [
+        "внедрение",
+        "развитие"
+      ]
+    },
+    {
+      "name": "колесо",
+      "node_type": "device",
+      "description": "转动装置",
+      "properties": [
+        "发展",
+        "应用"
+      ]
+    },
+    {
+      "name": "гончарный круг",
+      "node_type": "device",
+      "description": "制作陶器的装置",
+      "properties": [
+        "发展",
+        "应用"
+      ]
+    },
+    {
+      "name": "медь",
+      "node_type": "material",
+      "description": "金属",
+      "properties": [
+        "出现",
+        "应用"
+      ]
+    },
+    {
+      "name": "бронза",
+      "node_type": "material",
+      "description": "合金",
+      "properties": [
+        "出现",
+        "应用"
+      ]
+    },
+    {
+      "name": "седло",
+      "node_type": "device",
+      "description": "骑马用具",
+      "properties": [
+        "出现",
+        "应用"
+      ]
+    },
+    {
+      "name": "стремя",
+      "node_type": "device",
+      "description": "马具",
+      "properties": [
+        "出现",
+        "应用"
+      ]
+    },
+    {
+      "name": "кочевники",
+      "node_type": "concept",
+      "description": "游牧民族",
+      "properties": [
+        "影响",
+        "入侵"
+      ]
+    },
+    {
+      "name": "монгольская империя",
+      "node_type": "vessel",
+      "description": "政治实体",
+      "properties": [
+        "出现",
+        "扩张"
+      ]
+    },
+    {
+      "name": "османская империя",
+      "node_type": "vessel",
+      "description": "政治实体",
+      "properties": [
+        "出现",
+        "扩张"
+      ]
+    },
+    {
+      "name": "крестовые походы",
+      "node_type": "event",
+      "description": "宗教战争",
+      "properties": [
+        "影响",
+        "贸易"
+      ]
+    },
+    {
+      "name": "торговля пряностями",
+      "node_type": "process",
+      "description": "商品交换",
+      "properties": [
+        "发展",
+        "贸易"
+      ]
+    },
+    {
+      "name": "евразийские степи",
+      "node_type": "vessel",
+      "description": "地理区域",
+      "properties": [
+        "影响",
+        "扩张"
+      ]
+    },
+    {
+      "name": "периферия",
+      "node_type": "concept",
+      "description": "边缘地带",
+      "properties": [
+        "影响",
+        "扩张"
+      ]
+    },
+    {
+      "name": "периферийный капитализм",
+      "node_type": "concept",
+      "description": "边缘资本主义",
+      "properties": [
+        "影响",
+        "理论"
+      ]
+    },
+    {
+      "name": "глобализация",
+      "node_type": "concept",
+      "description": "全球化",
+      "properties": [
+        "影响",
+        "理论"
+      ]
+    },
+    {
+      "name": "мир-системный подход",
+      "node_type": "concept",
+      "description": "世界体系理论",
+      "properties": [
+        "理论",
+        "批评"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "мир-системный анализ",
+      "target": "мир-системная теория",
+      "edge_type": "related_to",
+      "description": "одинаковые понятия",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "цент-периферия",
+      "edge_type": "uses",
+      "description": "использует модель",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "мир-экономика",
+      "edge_type": "uses",
+      "description": "использует концепцию",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "мир-империя",
+      "edge_type": "uses",
+      "description": "использует концепцию",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "минисистема",
+      "edge_type": "uses",
+      "description": "использует концепцию",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "длинное XVI век",
+      "edge_type": "uses",
+      "description": "использует период",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "ядро",
+      "edge_type": "uses",
+      "description": "использует концепцию",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "полупериферия",
+      "edge_type": "uses",
+      "description": "использует концепцию",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "периферия",
+      "edge_type": "uses",
+      "description": "использует концепцию",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Китай",
+      "edge_type": "related_to",
+      "description": "исторический центр",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Европа",
+      "edge_type": "related_to",
+      "description": "исторический центр",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Северная Америка",
+      "edge_type": "related_to",
+      "description": "исторический центр",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Венеция",
+      "edge_type": "related_to",
+      "description": "исторический центр",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Фландрия",
+      "edge_type": "related_to",
+      "description": "исторический центр",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Англия",
+      "edge_type": "related_to",
+      "description": "исторический центр",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Нью-Йорк",
+      "edge_type": "related_to",
+      "description": "исторический центр",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Иммануил Валлерстайн",
+      "edge_type": "related_to",
+      "description": "разработчик",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Андре Гундер Франк",
+      "edge_type": "related_to",
+      "description": "разработчик",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Роза Люксембург",
+      "edge_type": "related_to",
+      "description": "предтеча",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Фернан Бродель",
+      "edge_type": "related_to",
+      "description": "предтеча",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Россия",
+      "edge_type": "related_to",
+      "description": "участник",
+      "weight": 0.9
+    },
+    {
+      "source": "мир-системный анализ",
+      "target": "Афроевразия",
+      "edge_type": "related_to",
+      "description": "исторический регион",
+      "weight": 0.9
+    },
+    {
+      "source": "город",
+      "target": "государство",
+      "edge_type": "part_of",
+      "description": "构成",
+      "weight": 0.8
+    },
+    {
+      "source": "город",
+      "target": "цивилизация",
+      "edge_type": "part_of",
+      "description": "构成",
+      "weight": 0.7
+    },
+    {
+      "source": "письменность",
+      "target": "государство",
+      "edge_type": "used_for",
+      "description": "使用",
+      "weight": 0.9
+    },
+    {
+      "source": "ирригационное земледелие",
+      "target": "земледелие",
+      "edge_type": "part_of",
+      "description": "组成部分",
+      "weight": 0.8
+    },
+    {
+      "source": "государство",
+      "target": "цивилизация",
+      "edge_type": "has_part",
+      "description": "组成部分",
+      "weight": 0.9
+    },
+    {
+      "source": "плуг",
+      "target": "земледелие",
+      "edge_type": "used_for",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "упряжь",
+      "target": "кочевники",
+      "edge_type": "used_for",
+      "description": "使用",
+      "weight": 0.7
+    },
+    {
+      "source": "колесо",
+      "target": "гончарный круг",
+      "edge_type": "used_for",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "медь",
+      "target": "бронза",
+      "edge_type": "opposite_to",
+      "description": "对立",
+      "weight": 0.6
+    },
+    {
+      "source": "медь",
+      "target": "бронза",
+      "edge_type": "used_for",
+      "description": "使用",
+      "weight": 0.7
+    },
+    {
+      "source": "седло",
+      "target": "кочевники",
+      "edge_type": "used_for",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "стремя",
+      "target": "кочевники",
+      "edge_type": "used_for",
+      "description": "使用",
+      "weight": 0.7
+    },
+    {
+      "source": "монгольская империя",
+      "target": "торговые пути",
+      "edge_type": "affects",
+      "description": "影响",
+      "weight": 0.9
+    },
+    {
+      "source": "османская империя",
+      "target": "торговые пути",
+      "edge_type": "affects",
+      "description": "影响",
+      "weight": 0.8
+    },
+    {
+      "source": "крестовые походы",
+      "target": "торговля пряностями",
+      "edge_type": "affects",
+      "description": "影响",
+      "weight": 0.7
+    },
+    {
+      "source": "торговля пряностями",
+      "target": "контрактная торговля",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.6
+    },
+    {
+      "source": "монгольская империя",
+      "target": "торговые пути",
+      "edge_type": "affects",
+      "description": "影响",
+      "weight": 0.9
+    },
+    {
+      "source": "торговые пути",
+      "target": "глобализация",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.8
+    },
+    {
+      "source": "мир-системный подход",
+      "target": "периферийный капитализм",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.7
+    },
+    {
+      "source": "мир-системный подход",
+      "target": "глобализация",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.6
+    },
+    {
+      "source": "мир-системный подход",
+      "target": "критика",
+      "edge_type": "criticism",
+      "description": "批评",
+      "weight": 0.5
+    }
+  ]
+}

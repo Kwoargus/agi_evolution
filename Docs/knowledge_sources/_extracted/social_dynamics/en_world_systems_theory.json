@@ -1,0 +1,1889 @@
+{
+  "entities": [
+    {
+      "name": "World-systems theory",
+      "node_type": "concept",
+      "description": "многопрофильный подход к истории и социальной измене",
+      "properties": [
+        "теория",
+        "анализ"
+      ]
+    },
+    {
+      "name": "World-system",
+      "node_type": "concept",
+      "description": "основной объект анализа",
+      "properties": [
+        "глобальная система",
+        "разделение труда"
+      ]
+    },
+    {
+      "name": "Core countries",
+      "node_type": "concept",
+      "description": "страны с высокотехнологичными промышленностями",
+      "properties": [
+        "ядро",
+        "экономически сильные"
+      ]
+    },
+    {
+      "name": "Periphery countries",
+      "node_type": "concept",
+      "description": "страны с низкотехнологичными промышленностями и добычей сырья",
+      "properties": [
+        "периферия",
+        "экономически слабые"
+      ]
+    },
+    {
+      "name": "Immanuel Wallerstein",
+      "node_type": "device",
+      "description": "основоположник теории",
+      "properties": [
+        "ученый",
+        "теоретик"
+      ]
+    },
+    {
+      "name": "Longue durée",
+      "node_type": "concept",
+      "description": "постепенное изменение через повседневную деятельность",
+      "properties": [
+        "длительность",
+        "исторический процесс"
+      ]
+    },
+    {
+      "name": "Development of underdevelopment",
+      "node_type": "concept",
+      "description": "экономический процесс на периферии как противоположность развитию в ядре",
+      "properties": [
+        "развитие",
+        "неравенство"
+      ]
+    },
+    {
+      "name": "Modernization theory",
+      "node_type": "concept",
+      "description": "теория о развитии наций",
+      "properties": [
+        "развитие",
+        "нации"
+      ]
+    },
+    {
+      "name": "Annales school",
+      "node_type": "concept",
+      "description": "школа социальных наук",
+      "properties": [
+        "история",
+        "социология"
+      ]
+    },
+    {
+      "name": "Dependency theory",
+      "node_type": "concept",
+      "description": "neo-Marxist теория о развитии",
+      "properties": [
+        "зависимость",
+        "экономика"
+      ]
+    },
+    {
+      "name": "Karl Polanyi",
+      "node_type": "device",
+      "description": "ученый, исследовавший экономические циклы",
+      "properties": [
+        "экономист",
+        "теория"
+      ]
+    },
+    {
+      "name": "Nikolai Kondratiev",
+      "node_type": "device",
+      "description": "ученый, исследовавший экономические циклы",
+      "properties": [
+        "экономист",
+        "теория"
+      ]
+    },
+    {
+      "name": "Joseph Schumpeter",
+      "node_type": "device",
+      "description": "ученый, исследовавший экономические циклы",
+      "properties": [
+        "экономист",
+        "теория"
+      ]
+    },
+    {
+      "name": "world-systems analysis",
+      "node_type": "concept",
+      "description": "анализ системы мира",
+      "properties": [
+        "теория",
+        "социология"
+      ]
+    },
+    {
+      "name": "dependency theory",
+      "node_type": "concept",
+      "description": "теория зависимости",
+      "properties": [
+        "экономика",
+        "социология"
+      ]
+    },
+    {
+      "name": "Immanuel Wallerstein",
+      "node_type": "person",
+      "description": "Иммануил Валлерштайн",
+      "properties": [
+        "теоретик",
+        "экономист"
+      ]
+    },
+    {
+      "name": "core countries",
+      "node_type": "device",
+      "description": "ядерные страны",
+      "properties": [
+        "экономика",
+        "политика"
+      ]
+    },
+    {
+      "name": "periphery",
+      "node_type": "vessel",
+      "description": "периферия",
+      "properties": [
+        "экономика",
+        "география"
+      ]
+    },
+    {
+      "name": "Industrial Revolution",
+      "node_type": "phenomenon",
+      "description": "промышленная революция",
+      "properties": [
+        "история",
+        "экономика"
+      ]
+    },
+    {
+      "name": "surplus value",
+      "node_type": "quantity",
+      "description": "избыточное значение",
+      "properties": [
+        "экономика",
+        "теория"
+      ]
+    },
+    {
+      "name": "world-economy",
+      "node_type": "mechanism",
+      "description": "мировая экономика",
+      "properties": [
+        "экономика",
+        "теория"
+      ]
+    },
+    {
+      "name": "world-empire",
+      "node_type": "mechanism",
+      "description": "мировая империя",
+      "properties": [
+        "политика",
+        "экономика"
+      ]
+    },
+    {
+      "name": "cyclical rhythms",
+      "node_type": "phenomenon",
+      "description": "циклические ритмы",
+      "properties": [
+        "экономика",
+        "теория"
+      ]
+    },
+    {
+      "name": "secular trends",
+      "node_type": "phenomenon",
+      "description": "секулярные тенденции",
+      "properties": [
+        "экономика",
+        "теория"
+      ]
+    },
+    {
+      "name": "contradictions",
+      "node_type": "phenomenon",
+      "description": "конtradictions",
+      "properties": [
+        "экономика",
+        "теория"
+      ]
+    },
+    {
+      "name": "crisis",
+      "node_type": "phenomenon",
+      "description": "кризис",
+      "properties": [
+        "экономика",
+        "теория"
+      ]
+    },
+    {
+      "name": "modern world-system",
+      "node_type": "concept",
+      "description": "capitalist world-economy",
+      "properties": [
+        "world-system",
+        "capitalist",
+        "global"
+      ]
+    },
+    {
+      "name": "world-economy",
+      "node_type": "concept",
+      "description": "geographically expanded across the entire planet",
+      "properties": [
+        "global",
+        "interstate",
+        "labor division"
+      ]
+    },
+    {
+      "name": "core countries",
+      "node_type": "concept",
+      "description": "developed, industrialized",
+      "properties": [
+        "economy",
+        "development",
+        "inequality"
+      ]
+    },
+    {
+      "name": "periphery countries",
+      "node_type": "concept",
+      "description": "less developed, economically vulnerable",
+      "properties": [
+        "economy",
+        "development",
+        "inequality"
+      ]
+    },
+    {
+      "name": "semi-periphery countries",
+      "node_type": "concept",
+      "description": "in between core and periphery",
+      "properties": [
+        "economy",
+        "development",
+        "inequality"
+      ]
+    },
+    {
+      "name": "G-77",
+      "node_type": "vessel",
+      "description": "coalition of peripheral and semi-peripheral states",
+      "properties": [
+        "climate",
+        "development",
+        "decision making"
+      ]
+    },
+    {
+      "name": "climate change",
+      "node_type": "phenomenon",
+      "description": "global environmental issue",
+      "properties": [
+        "CO2 emissions",
+        "ozone layer",
+        "global warming"
+      ]
+    },
+    {
+      "name": "CO2 emissions",
+      "node_type": "quantity",
+      "description": "emissions causing environmental damage",
+      "properties": [
+        "ozone layer",
+        "global warming",
+        "development"
+      ]
+    },
+    {
+      "name": "international law",
+      "node_type": "concept",
+      "description": "system of equal sovereign states",
+      "properties": [
+        "legal",
+        "global",
+        "hierarchy"
+      ]
+    },
+    {
+      "name": "Third World Approaches to International Law (TWAIL)",
+      "node_type": "concept",
+      "description": "critique of traditional IL",
+      "properties": [
+        "international",
+        "law",
+        "hierarchy"
+      ]
+    },
+    {
+      "name": "capitalism",
+      "node_type": "concept",
+      "description": "historical system of labor integration",
+      "properties": [
+        "division of labor",
+        "global",
+        "economy"
+      ]
+    },
+    {
+      "name": "domination",
+      "node_type": "concept",
+      "description": "one country dominating others",
+      "properties": [
+        "free countries",
+        "dominating others",
+        "dominated by core"
+      ]
+    },
+    {
+      "name": "core",
+      "node_type": "device",
+      "description": "wealthy, powerful states",
+      "properties": [
+        "economically diversified",
+        "industrialised",
+        "produces manufactured goods",
+        "strong central government",
+        "strong influence over non-core"
+      ]
+    },
+    {
+      "name": "periphery",
+      "node_type": "device",
+      "description": "dominated states",
+      "properties": [
+        "dominated by core",
+        "own little means of production",
+        "provide labour"
+      ]
+    },
+    {
+      "name": "semi-periphery",
+      "node_type": "device",
+      "description": "dominated but dominating others",
+      "properties": [
+        "dominated by core",
+        "dominating others"
+      ]
+    },
+    {
+      "name": "state",
+      "node_type": "device",
+      "description": "political entity",
+      "properties": [
+        "central government",
+        "bureaucracies",
+        "military"
+      ]
+    },
+    {
+      "name": "means of production",
+      "node_type": "substance",
+      "description": "resources for production",
+      "properties": [
+        "owned by core",
+        "little owned by periphery"
+      ]
+    },
+    {
+      "name": "surplus production",
+      "node_type": "quantity",
+      "description": "excess production",
+      "properties": [
+        "received by core",
+        "small share by periphery"
+      ]
+    },
+    {
+      "name": "raw materials",
+      "node_type": "material",
+      "description": "unprocessed natural resources",
+      "properties": [
+        "accessed by core",
+        "cheap for core"
+      ]
+    },
+    {
+      "name": "labour",
+      "node_type": "property",
+      "description": "human work",
+      "properties": [
+        "cheap for core",
+        "skilled for core"
+      ]
+    },
+    {
+      "name": "capitalism",
+      "node_type": "concept",
+      "description": "economic system",
+      "properties": [
+        "state society power",
+        "industrial revolution"
+      ]
+    },
+    {
+      "name": "world-systems analysis",
+      "node_type": "concept",
+      "description": "historical system analysis",
+      "properties": [
+        "stages of development",
+        "national developmental mythology"
+      ]
+    },
+    {
+      "name": "class",
+      "node_type": "property",
+      "description": "social stratification",
+      "properties": [
+        "ownership of means of production",
+        "occupational skill level"
+      ]
+    },
+    {
+      "name": "industrialisation",
+      "node_type": "process",
+      "description": "industrial development",
+      "properties": [
+        "produces manufactured goods",
+        "specialises in new technologies"
+      ]
+    },
+    {
+      "name": "assembly line",
+      "node_type": "device",
+      "description": "production method",
+      "properties": [
+        "historical example",
+        "increased efficiency"
+      ]
+    },
+    {
+      "name": "bureaucracy",
+      "node_type": "vessel",
+      "description": "government organisation",
+      "properties": [
+        "manages economic affairs"
+      ]
+    },
+    {
+      "name": "military",
+      "node_type": "device",
+      "description": "armed forces",
+      "properties": [
+        "controls resources",
+        "historically ineffective for economic dominance"
+      ]
+    },
+    {
+      "name": "trade",
+      "node_type": "process",
+      "description": "exchange of goods",
+      "properties": [
+        "favorable balance",
+        "financial dominance"
+      ]
+    },
+    {
+      "name": "finance",
+      "node_type": "process",
+      "description": "financial activities",
+      "properties": [
+        "world financial resources",
+        "bankers control"
+      ]
+    },
+    {
+      "name": "technology",
+      "node_type": "substance",
+      "description": "innovations",
+      "properties": [
+        "new industries",
+        "information industries"
+      ]
+    },
+    {
+      "name": "empire",
+      "node_type": "concept",
+      "description": "political unity",
+      "properties": [
+        "world empire",
+        "not achieved"
+      ]
+    },
+    {
+      "name": "conservatism",
+      "node_type": "concept",
+      "description": "political ideology",
+      "properties": [
+        "stages of development",
+        "policies"
+      ]
+    },
+    {
+      "name": "liberalism",
+      "node_type": "concept",
+      "description": "political ideology",
+      "properties": [
+        "stages of development",
+        "policies"
+      ]
+    },
+    {
+      "name": "radicalism",
+      "node_type": "concept",
+      "description": "political ideology",
+      "properties": [
+        "stages of development",
+        "policies"
+      ]
+    },
+    {
+      "name": "core states",
+      "node_type": "concept",
+      "description": "主导国家",
+      "properties": [
+        "经济主导",
+        "军事支出小"
+      ]
+    },
+    {
+      "name": "peripheral states",
+      "node_type": "concept",
+      "description": "外围国家",
+      "properties": [
+        "经济不多样化",
+        "政府较弱",
+        "依赖原材料出口"
+      ]
+    },
+    {
+      "name": "semi-peripheral states",
+      "node_type": "concept",
+      "description": "半外围国家",
+      "properties": [
+        "经济较多样化",
+        "介于核心与外围之间"
+      ]
+    },
+    {
+      "name": "interstate system",
+      "node_type": "concept",
+      "description": "国际体系",
+      "properties": [
+        "国家间关系体系",
+        "维护全球市场规则"
+      ]
+    },
+    {
+      "name": "external areas",
+      "node_type": "concept",
+      "description": "外部区域",
+      "properties": [
+        "独立于资本主义世界经济的劳动分工区域"
+      ]
+    },
+    {
+      "name": "feudal economy",
+      "node_type": "concept",
+      "description": "старая экономическая система",
+      "properties": [
+        "стагнация",
+        "кризис",
+        "эксплуатация крестьян"
+      ]
+    },
+    {
+      "name": "capitalism",
+      "node_type": "concept",
+      "description": "новая экономическая система",
+      "properties": [
+        "капиталистическое производство",
+        "экспансия"
+      ]
+    },
+    {
+      "name": "Mongol Empire",
+      "node_type": "vessel",
+      "description": "империя",
+      "properties": [
+        "соединение регионов",
+        "торговля"
+      ]
+    },
+    {
+      "name": "world-system",
+      "node_type": "concept",
+      "description": "глобальная экономическая система",
+      "properties": [
+        "производство",
+        "торговля",
+        "экспансия"
+      ]
+    },
+    {
+      "name": "Little Ice Age",
+      "node_type": "phenomenon",
+      "description": "климатическое явление",
+      "properties": [
+        "холодный период",
+        "снижение урожайности"
+      ]
+    },
+    {
+      "name": "Black Death",
+      "node_type": "phenomenon",
+      "description": "пандемия",
+      "properties": [
+        "снижение рабочей силы",
+        "экономический кризис"
+      ]
+    },
+    {
+      "name": "core",
+      "node_type": "concept",
+      "description": "ядерные страны",
+      "properties": [
+        "производство",
+        "экспорт",
+        "власть"
+      ]
+    },
+    {
+      "name": "semi-periphery",
+      "node_type": "concept",
+      "description": "полупериферийные страны",
+      "properties": [
+        "средний уровень развития",
+        "торговля"
+      ]
+    },
+    {
+      "name": "periphery",
+      "node_type": "concept",
+      "description": "периферийные страны",
+      "properties": [
+        "сырьевая экономика",
+        "рабочая сила"
+      ]
+    },
+    {
+      "name": "external countries",
+      "node_type": "concept",
+      "description": "внешние страны",
+      "properties": [
+        "сырьевые ресурсы",
+        "рабочая сила"
+      ]
+    },
+    {
+      "name": "British military",
+      "node_type": "vessel",
+      "description": "Британская армия",
+      "properties": [
+        "military",
+        "dominance"
+      ]
+    },
+    {
+      "name": "economic decline",
+      "node_type": "phenomenon",
+      "description": "экономический спад",
+      "properties": [
+        "decline",
+        "dominance"
+      ]
+    },
+    {
+      "name": "core conflict",
+      "node_type": "process",
+      "description": "конфликт центра",
+      "properties": [
+        "conflict",
+        "dominance"
+      ]
+    },
+    {
+      "name": "Germany",
+      "node_type": "device",
+      "description": "Германия",
+      "properties": [
+        "state",
+        "threat"
+      ]
+    },
+    {
+      "name": "Italy",
+      "node_type": "device",
+      "description": "Италия",
+      "properties": [
+        "state",
+        "threat"
+      ]
+    },
+    {
+      "name": "Japan",
+      "node_type": "device",
+      "description": "Япония",
+      "properties": [
+        "state",
+        "threat"
+      ]
+    },
+    {
+      "name": "Industrialization",
+      "node_type": "process",
+      "description": "промышленизация",
+      "properties": [
+        "process",
+        "dominance"
+      ]
+    },
+    {
+      "name": "agricultural sector",
+      "node_type": "substance",
+      "description": "сельское хозяйство",
+      "properties": [
+        "sector",
+        "decline"
+      ]
+    },
+    {
+      "name": "periphery societies",
+      "node_type": "substance",
+      "description": "периферийные общества",
+      "properties": [
+        "colonized",
+        "core"
+      ]
+    },
+    {
+      "name": "core states",
+      "node_type": "device",
+      "description": "старые центры",
+      "properties": [
+        "state",
+        "colonization"
+      ]
+    },
+    {
+      "name": "US",
+      "node_type": "device",
+      "description": "США",
+      "properties": [
+        "state",
+        "dominance"
+      ]
+    },
+    {
+      "name": "Spanish–American War",
+      "node_type": "event",
+      "description": "испано-американская война",
+      "properties": [
+        "war",
+        "expansion"
+      ]
+    },
+    {
+      "name": "USSR",
+      "node_type": "device",
+      "description": "СССР",
+      "properties": [
+        "state",
+        "threat"
+      ]
+    },
+    {
+      "name": "China",
+      "node_type": "device",
+      "description": "Китай",
+      "properties": [
+        "state",
+        "threat"
+      ]
+    },
+    {
+      "name": "Cold War",
+      "node_type": "phenomenon",
+      "description": "холодная война",
+      "properties": [
+        "conflict",
+        "hegemony"
+      ]
+    },
+    {
+      "name": "Western Europe",
+      "node_type": "substance",
+      "description": "Западная Европа",
+      "properties": [
+        "region",
+        "core"
+      ]
+    },
+    {
+      "name": "United States",
+      "node_type": "device",
+      "description": "США",
+      "properties": [
+        "state",
+        "dominance"
+      ]
+    },
+    {
+      "name": "Japan",
+      "node_type": "device",
+      "description": "Япония",
+      "properties": [
+        "state",
+        "threat"
+      ]
+    },
+    {
+      "name": "Europe",
+      "node_type": "substance",
+      "description": "Европа",
+      "properties": [
+        "region",
+        "core"
+      ]
+    },
+    {
+      "name": "World-systems theory",
+      "node_type": "concept",
+      "description": "теория мировой системы",
+      "properties": [
+        "theory",
+        "analysis"
+      ]
+    },
+    {
+      "name": "positivists",
+      "node_type": "concept",
+      "description": "позитивисты",
+      "properties": [
+        "criticism",
+        "analysis"
+      ]
+    },
+    {
+      "name": "orthodox Marxists",
+      "node_type": "concept",
+      "description": "ортодоксальные марксисты",
+      "properties": [
+        "criticism",
+        "analysis"
+      ]
+    },
+    {
+      "name": "state autonomists",
+      "node_type": "concept",
+      "description": "автономисты",
+      "properties": [
+        "criticism",
+        "analysis"
+      ]
+    },
+    {
+      "name": "culturalists",
+      "node_type": "concept",
+      "description": "культурологи",
+      "properties": [
+        "criticism",
+        "analysis"
+      ]
+    },
+    {
+      "name": "capitalist world economy",
+      "node_type": "substance",
+      "description": "капиталистическая мировая экономика",
+      "properties": [
+        "system",
+        "development"
+      ]
+    },
+    {
+      "name": "world-system theory",
+      "node_type": "concept",
+      "description": "теория о мире-системе",
+      "properties": [
+        "world economy",
+        "capitalism",
+        "class struggles"
+      ]
+    },
+    {
+      "name": "capitalist world economy",
+      "node_type": "concept",
+      "description": "капиталистическая мировая экономика",
+      "properties": [
+        "developed in 16th century",
+        "world system"
+      ]
+    },
+    {
+      "name": "local class structures",
+      "node_type": "concept",
+      "description": "локальные классовые структуры",
+      "properties": [
+        "class struggles",
+        "market forces"
+      ]
+    },
+    {
+      "name": "international states system",
+      "node_type": "concept",
+      "description": "международная система государств",
+      "properties": [
+        "military competition",
+        "transnational structure"
+      ]
+    },
+    {
+      "name": "coloniality",
+      "node_type": "concept",
+      "description": "колониальность",
+      "properties": [
+        "power",
+        "oppression",
+        "exploitation",
+        "racialized groups"
+      ]
+    },
+    {
+      "name": "core/periphery system",
+      "node_type": "concept",
+      "description": "система центра/периферии",
+      "properties": [
+        "economic development",
+        "coloniality"
+      ]
+    },
+    {
+      "name": "world working division",
+      "node_type": "concept",
+      "description": "мировая рабочая доля",
+      "properties": [
+        "coloniality",
+        "power",
+        "oppression",
+        "exploitation"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "World-systems theory",
+      "target": "World-system",
+      "edge_type": "part_of",
+      "description": "часть теории",
+      "weight": 0.8
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Core countries",
+      "edge_type": "has_part",
+      "description": "часть системы",
+      "weight": 0.7
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Periphery countries",
+      "edge_type": "has_part",
+      "description": "часть системы",
+      "weight": 0.7
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Immanuel Wallerstein",
+      "edge_type": "uses",
+      "description": "использует для анализа",
+      "weight": 0.9
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Longue durée",
+      "edge_type": "uses",
+      "description": "использует для анализа",
+      "weight": 0.8
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Development of underdevelopment",
+      "edge_type": "uses",
+      "description": "использует для анализа",
+      "weight": 0.8
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Modernization theory",
+      "edge_type": "opposite_to",
+      "description": "противоположная теория",
+      "weight": 0.7
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Dependency theory",
+      "edge_type": "related_to",
+      "description": "связана с теорией",
+      "weight": 0.6
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Karl Polanyi",
+      "edge_type": "uses",
+      "description": "использует для анализа",
+      "weight": 0.7
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Nikolai Kondratiev",
+      "edge_type": "uses",
+      "description": "использует для анализа",
+      "weight": 0.7
+    },
+    {
+      "source": "World-systems theory",
+      "target": "Joseph Schumpeter",
+      "edge_type": "uses",
+      "description": "использует для анализа",
+      "weight": 0.7
+    },
+    {
+      "source": "Core countries",
+      "target": "World-system",
+      "edge_type": "part_of",
+      "description": "часть системы",
+      "weight": 0.8
+    },
+    {
+      "source": "Periphery countries",
+      "target": "World-system",
+      "edge_type": "part_of",
+      "description": "часть системы",
+      "weight": 0.8
+    },
+    {
+      "source": "Immanuel Wallerstein",
+      "target": "World-systems theory",
+      "edge_type": "causes",
+      "description": "создал теорию",
+      "weight": 0.9
+    },
+    {
+      "source": "Longue durée",
+      "target": "World-systems theory",
+      "edge_type": "used_for",
+      "description": "используется для анализа",
+      "weight": 0.8
+    },
+    {
+      "source": "Development of underdevelopment",
+      "target": "World-systems theory",
+      "edge_type": "used_for",
+      "description": "используется для анализа",
+      "weight": 0.8
+    },
+    {
+      "source": "Modernization theory",
+      "target": "World-systems theory",
+      "edge_type": "opposite_to",
+      "description": "противоположная теория",
+      "weight": 0.7
+    },
+    {
+      "source": "Dependency theory",
+      "target": "World-systems theory",
+      "edge_type": "related_to",
+      "description": "связана с теорией",
+      "weight": 0.6
+    },
+    {
+      "source": "Karl Polanyi",
+      "target": "World-systems theory",
+      "edge_type": "used_for",
+      "description": "используется для анализа",
+      "weight": 0.7
+    },
+    {
+      "source": "Nikolai Kondratiev",
+      "target": "World-systems theory",
+      "edge_type": "used_for",
+      "description": "используется для анализа",
+      "weight": 0.7
+    },
+    {
+      "source": "Joseph Schumpeter",
+      "target": "World-systems theory",
+      "edge_type": "used_for",
+      "description": "используется для анализа",
+      "weight": 0.7
+    },
+    {
+      "source": "world-systems analysis",
+      "target": "dependency theory",
+      "edge_type": "related_to",
+      "description": "основан на",
+      "weight": 0.8
+    },
+    {
+      "source": "core countries",
+      "target": "surplus value",
+      "edge_type": "produces",
+      "description": "производит",
+      "weight": 0.9
+    },
+    {
+      "source": "periphery",
+      "target": "surplus value",
+      "edge_type": "affects",
+      "description": "аффектирует",
+      "weight": 0.7
+    },
+    {
+      "source": "Industrial Revolution",
+      "target": "English capitalists",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.6
+    },
+    {
+      "source": "world-economy",
+      "target": "world-empire",
+      "edge_type": "opposite_to",
+      "description": "противоположно",
+      "weight": 0.5
+    },
+    {
+      "source": "cyclical rhythms",
+      "target": "secular trends",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.4
+    },
+    {
+      "source": "contradictions",
+      "target": "crisis",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "modern world-system",
+      "target": "world-economy",
+      "edge_type": "part_of",
+      "description": "capitalist world-economy",
+      "weight": 0.9
+    },
+    {
+      "source": "core countries",
+      "target": "modern world-system",
+      "edge_type": "part_of",
+      "description": "core of world-system",
+      "weight": 0.8
+    },
+    {
+      "source": "periphery countries",
+      "target": "modern world-system",
+      "edge_type": "part_of",
+      "description": "periphery of world-system",
+      "weight": 0.8
+    },
+    {
+      "source": "semi-periphery countries",
+      "target": "modern world-system",
+      "edge_type": "part_of",
+      "description": "semi-periphery of world-system",
+      "weight": 0.8
+    },
+    {
+      "source": "G-77",
+      "target": "core countries",
+      "edge_type": "related_to",
+      "description": "coalition of peripheral and semi-peripheral states",
+      "weight": 0.7
+    },
+    {
+      "source": "G-77",
+      "target": "climate change",
+      "edge_type": "related_to",
+      "description": "coalition for climate discussion",
+      "weight": 0.7
+    },
+    {
+      "source": "CO2 emissions",
+      "target": "climate change",
+      "edge_type": "causes",
+      "description": "damage to ozone layer",
+      "weight": 0.9
+    },
+    {
+      "source": "CO2 emissions",
+      "target": "core countries",
+      "edge_type": "affects",
+      "description": "higher emissions",
+      "weight": 0.8
+    },
+    {
+      "source": "CO2 emissions",
+      "target": "periphery countries",
+      "edge_type": "affects",
+      "description": "lower emissions",
+      "weight": 0.8
+    },
+    {
+      "source": "international law",
+      "target": "core countries",
+      "edge_type": "used_for",
+      "description": "system of equal states",
+      "weight": 0.9
+    },
+    {
+      "source": "international law",
+      "target": "periphery countries",
+      "edge_type": "affects",
+      "description": "subordinated by core",
+      "weight": 0.8
+    },
+    {
+      "source": "Third World Approaches to International Law (TWAIL)",
+      "target": "international law",
+      "edge_type": "opposite_to",
+      "description": "critique of traditional IL",
+      "weight": 0.9
+    },
+    {
+      "source": "capitalism",
+      "target": "modern world-system",
+      "edge_type": "part_of",
+      "description": "historical system of labor integration",
+      "weight": 0.9
+    },
+    {
+      "source": "domination",
+      "target": "core",
+      "edge_type": "has_part",
+      "description": "core states dominate periphery",
+      "weight": 0.9
+    },
+    {
+      "source": "domination",
+      "target": "periphery",
+      "edge_type": "has_part",
+      "description": "periphery states are dominated",
+      "weight": 0.8
+    },
+    {
+      "source": "core",
+      "target": "state",
+      "edge_type": "uses",
+      "description": "core states use strong central government",
+      "weight": 0.8
+    },
+    {
+      "source": "core",
+      "target": "means of production",
+      "edge_type": "uses",
+      "description": "core states own major means of production",
+      "weight": 0.9
+    },
+    {
+      "source": "periphery",
+      "target": "labour",
+      "edge_type": "uses",
+      "description": "periphery states provide cheap labour",
+      "weight": 0.7
+    },
+    {
+      "source": "core",
+      "target": "surplus production",
+      "edge_type": "affects",
+      "description": "core states receive greatest share of surplus",
+      "weight": 0.8
+    },
+    {
+      "source": "core",
+      "target": "raw materials",
+      "edge_type": "affects",
+      "description": "core states access raw materials",
+      "weight": 0.7
+    },
+    {
+      "source": "core",
+      "target": "labour",
+      "edge_type": "affects",
+      "description": "core states receive skilled labour",
+      "weight": 0.6
+    },
+    {
+      "source": "core",
+      "target": "trade",
+      "edge_type": "uses",
+      "description": "core states engage in trade",
+      "weight": 0.8
+    },
+    {
+      "source": "core",
+      "target": "finance",
+      "edge_type": "uses",
+      "description": "core states control finance",
+      "weight": 0.7
+    },
+    {
+      "source": "core",
+      "target": "technology",
+      "edge_type": "uses",
+      "description": "core states use technology",
+      "weight": 0.8
+    },
+    {
+      "source": "periphery",
+      "target": "trade",
+      "edge_type": "affects",
+      "description": "periphery states engage in trade",
+      "weight": 0.6
+    },
+    {
+      "source": "periphery",
+      "target": "finance",
+      "edge_type": "affects",
+      "description": "periphery states engage in finance",
+      "weight": 0.5
+    },
+    {
+      "source": "periphery",
+      "target": "technology",
+      "edge_type": "affects",
+      "description": "periphery states use technology",
+      "weight": 0.4
+    },
+    {
+      "source": "core",
+      "target": "military",
+      "edge_type": "uses",
+      "description": "core states use military",
+      "weight": 0.5
+    },
+    {
+      "source": "periphery",
+      "target": "military",
+      "edge_type": "resists",
+      "description": "periphery states resist military dominance",
+      "weight": 0.4
+    },
+    {
+      "source": "core",
+      "target": "state",
+      "edge_type": "part_of",
+      "description": "core states have strong state institutions",
+      "weight": 0.8
+    },
+    {
+      "source": "periphery",
+      "target": "state",
+      "edge_type": "part_of",
+      "description": "periphery states have weak state institutions",
+      "weight": 0.6
+    },
+    {
+      "source": "core",
+      "target": "industrialisation",
+      "edge_type": "uses",
+      "description": "core states industrialise",
+      "weight": 0.9
+    },
+    {
+      "source": "periphery",
+      "target": "industrialisation",
+      "edge_type": "resists",
+      "description": "periphery states resist industrialisation",
+      "weight": 0.5
+    },
+    {
+      "source": "core",
+      "target": "assembly line",
+      "edge_type": "uses",
+      "description": "core states use assembly line",
+      "weight": 0.8
+    },
+    {
+      "source": "periphery",
+      "target": "assembly line",
+      "edge_type": "resists",
+      "description": "periphery states resist assembly line",
+      "weight": 0.4
+    },
+    {
+      "source": "core",
+      "target": "bureaucracy",
+      "edge_type": "uses",
+      "description": "core states use bureaucracy",
+      "weight": 0.8
+    },
+    {
+      "source": "periphery",
+      "target": "bureaucracy",
+      "edge_type": "resists",
+      "description": "periphery states resist bureaucracy",
+      "weight": 0.4
+    },
+    {
+      "source": "core",
+      "target": "military",
+      "edge_type": "uses",
+      "description": "core states use military",
+      "weight": 0.7
+    },
+    {
+      "source": "periphery",
+      "target": "military",
+      "edge_type": "resists",
+      "description": "periphery states resist military",
+      "weight": 0.5
+    },
+    {
+      "source": "core",
+      "target": "empire",
+      "edge_type": "opposite_to",
+      "description": "core states resist empire",
+      "weight": 0.6
+    },
+    {
+      "source": "periphery",
+      "target": "empire",
+      "edge_type": "opposite_to",
+      "description": "periphery states resist empire",
+      "weight": 0.5
+    },
+    {
+      "source": "core",
+      "target": "conservatism",
+      "edge_type": "uses",
+      "description": "core states use conservatism",
+      "weight": 0.6
+    },
+    {
+      "source": "core",
+      "target": "liberalism",
+      "edge_type": "uses",
+      "description": "core states use liberalism",
+      "weight": 0.5
+    },
+    {
+      "source": "core",
+      "target": "radicalism",
+      "edge_type": "uses",
+      "description": "core states use radicalism",
+      "weight": 0.4
+    },
+    {
+      "source": "periphery",
+      "target": "conservatism",
+      "edge_type": "resists",
+      "description": "periphery states resist conservatism",
+      "weight": 0.5
+    },
+    {
+      "source": "periphery",
+      "target": "liberalism",
+      "edge_type": "resists",
+      "description": "periphery states resist liberalism",
+      "weight": 0.4
+    },
+    {
+      "source": "periphery",
+      "target": "radicalism",
+      "edge_type": "resists",
+      "description": "periphery states resist radicalism",
+      "weight": 0.3
+    },
+    {
+      "source": "core states",
+      "target": "semi-peripheral states",
+      "edge_type": "affects",
+      "description": "影响半外围国家",
+      "weight": 0.8
+    },
+    {
+      "source": "core states",
+      "target": "peripheral states",
+      "edge_type": "affects",
+      "description": "影响外围国家",
+      "weight": 0.9
+    },
+    {
+      "source": "semi-peripheral states",
+      "target": "core states",
+      "edge_type": "depends_on",
+      "description": "依赖核心国家",
+      "weight": 0.7
+    },
+    {
+      "source": "semi-peripheral states",
+      "target": "peripheral states",
+      "edge_type": "affects",
+      "description": "影响外围国家",
+      "weight": 0.6
+    },
+    {
+      "source": "peripheral states",
+      "target": "core states",
+      "edge_type": "affects",
+      "description": "影响核心国家",
+      "weight": 0.5
+    },
+    {
+      "source": "external areas",
+      "target": "core states",
+      "edge_type": "affects",
+      "description": "影响核心国家",
+      "weight": 0.4
+    },
+    {
+      "source": "external areas",
+      "target": "semi-peripheral states",
+      "edge_type": "affects",
+      "description": "影响半外围国家",
+      "weight": 0.3
+    },
+    {
+      "source": "external areas",
+      "target": "peripheral states",
+      "edge_type": "affects",
+      "description": "影响外围国家",
+      "weight": 0.2
+    },
+    {
+      "source": "feudal economy",
+      "target": "capitalism",
+      "edge_type": "affects",
+      "description": "переход",
+      "weight": 0.8
+    },
+    {
+      "source": "stagnation",
+      "target": "feudal economy",
+      "edge_type": "causes",
+      "description": "стагнация",
+      "weight": 0.9
+    },
+    {
+      "source": "decreased agricultural productivity",
+      "target": "feudal economy",
+      "edge_type": "causes",
+      "description": "низкая продуктивность",
+      "weight": 0.7
+    },
+    {
+      "source": "Black Death",
+      "target": "feudal economy",
+      "edge_type": "affects",
+      "description": "снижение рабочей силы",
+      "weight": 0.6
+    },
+    {
+      "source": "Little Ice Age",
+      "target": "feudal economy",
+      "edge_type": "affects",
+      "description": "низкая урожайность",
+      "weight": 0.5
+    },
+    {
+      "source": "capitalism",
+      "target": "core",
+      "edge_type": "part_of",
+      "description": "ядерные страны",
+      "weight": 0.9
+    },
+    {
+      "source": "core",
+      "target": "semi-periphery",
+      "edge_type": "related_to",
+      "description": "средний уровень развития",
+      "weight": 0.8
+    },
+    {
+      "source": "core",
+      "target": "periphery",
+      "edge_type": "related_to",
+      "description": "сырьевая экономика",
+      "weight": 0.7
+    },
+    {
+      "source": "core",
+      "target": "external countries",
+      "edge_type": "related_to",
+      "description": "сырьевые ресурсы, рабочая сила",
+      "weight": 0.6
+    },
+    {
+      "source": "Mongol Empire",
+      "target": "world-system",
+      "edge_type": "part_of",
+      "description": "соединение регионов",
+      "weight": 0.8
+    },
+    {
+      "source": "world-system",
+      "target": "capitalism",
+      "edge_type": "used_for",
+      "description": "распространение капитализма",
+      "weight": 0.9
+    },
+    {
+      "source": "capitalism",
+      "target": "core",
+      "edge_type": "uses",
+      "description": "ядерные страны",
+      "weight": 0.8
+    },
+    {
+      "source": "capitalism",
+      "target": "semi-periphery",
+      "edge_type": "uses",
+      "description": "средний уровень развития",
+      "weight": 0.7
+    },
+    {
+      "source": "capitalism",
+      "target": "periphery",
+      "edge_type": "uses",
+      "description": "сырьевая экономика",
+      "weight": 0.6
+    },
+    {
+      "source": "capitalism",
+      "target": "external countries",
+      "edge_type": "uses",
+      "description": "сырьевые ресурсы, рабочая сила",
+      "weight": 0.5
+    },
+    {
+      "source": "Dutch",
+      "target": "core",
+      "edge_type": "part_of",
+      "description": "ядерные страны",
+      "weight": 0.8
+    },
+    {
+      "source": "Netherlands",
+      "target": "core",
+      "edge_type": "part_of",
+      "description": "ядерные страны",
+      "weight": 0.8
+    },
+    {
+      "source": "England",
+      "target": "semi-periphery",
+      "edge_type": "related_to",
+      "description": "средний уровень развития",
+      "weight": 0.7
+    },
+    {
+      "source": "Britain",
+      "target": "core",
+      "edge_type": "part_of",
+      "description": "ядерные страны",
+      "weight": 0.8
+    },
+    {
+      "source": "Germany",
+      "target": "semi-periphery",
+      "edge_type": "related_to",
+      "description": "средний уровень развития",
+      "weight": 0.7
+    },
+    {
+      "source": "Italy",
+      "target": "semi-periphery",
+      "edge_type": "related_to",
+      "description": "средний уровень развития",
+      "weight": 0.6
+    },
+    {
+      "source": "Japan",
+      "target": "semi-periphery",
+      "edge_type": "related_to",
+      "description": "средний уровень развития",
+      "weight": 0.5
+    },
+    {
+      "source": "industrialization",
+      "target": "capitalism",
+      "edge_type": "converts",
+      "description": "переход к промышленности",
+      "weight": 0.9
+    },
+    {
+      "source": "agricultural sector",
+      "target": "capitalism",
+      "edge_type": "resists",
+      "description": "оппозиция промышленности",
+      "weight": 0.8
+    },
+    {
+      "source": "British military",
+      "target": "economic decline",
+      "edge_type": "causes",
+      "description": "вызывает",
+      "weight": 0.8
+    },
+    {
+      "source": "Germany",
+      "target": "new threat",
+      "edge_type": "related_to",
+      "description": "новая угроза",
+      "weight": 0.7
+    },
+    {
+      "source": "Industrialization",
+      "target": "agricultural sector",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.9
+    },
+    {
+      "source": "periphery societies",
+      "target": "core states",
+      "edge_type": "colonized",
+      "description": "колонизированы",
+      "weight": 0.8
+    },
+    {
+      "source": "core states",
+      "target": "periphery areas",
+      "edge_type": "exploited",
+      "description": "эксплуатируются",
+      "weight": 0.7
+    },
+    {
+      "source": "US",
+      "target": "dominant state",
+      "edge_type": "becomes",
+      "description": "становится доминирующей страной",
+      "weight": 0.9
+    },
+    {
+      "source": "Spanish–American War",
+      "target": "US",
+      "edge_type": "supports",
+      "description": "поддерживает",
+      "weight": 0.8
+    },
+    {
+      "source": "USSR",
+      "target": "threat",
+      "edge_type": "opposite_to",
+      "description": "противостояние",
+      "weight": 0.7
+    },
+    {
+      "source": "Cold War",
+      "target": "US hegemony",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.8
+    },
+    {
+      "source": "World-systems theory",
+      "target": "criticisms",
+      "edge_type": "related_to",
+      "description": "критика",
+      "weight": 0.9
+    },
+    {
+      "source": "positivists",
+      "target": "World-systems theory",
+      "edge_type": "criticizes",
+      "description": "критикует",
+      "weight": 0.8
+    },
+    {
+      "source": "orthodox Marxists",
+      "target": "World-systems theory",
+      "edge_type": "criticizes",
+      "description": "критикует",
+      "weight": 0.7
+    },
+    {
+      "source": "state autonomists",
+      "target": "World-systems theory",
+      "edge_type": "criticizes",
+      "description": "критикует",
+      "weight": 0.8
+    },
+    {
+      "source": "culturalists",
+      "target": "World-systems theory",
+      "edge_type": "criticizes",
+      "description": "критикует",
+      "weight": 0.7
+    },
+    {
+      "source": "capitalist world economy",
+      "target": "world system",
+      "edge_type": "part_of",
+      "description": "часть мировой системы",
+      "weight": 0.9
+    },
+    {
+      "source": "world-system theory",
+      "target": "capitalist world economy",
+      "edge_type": "has_part",
+      "description": "включает",
+      "weight": 0.8
+    },
+    {
+      "source": "world-system theory",
+      "target": "local class structures",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.7
+    },
+    {
+      "source": "world-system theory",
+      "target": "international states system",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    },
+    {
+      "source": "world-system theory",
+      "target": "coloniality",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.5
+    },
+    {
+      "source": "coloniality",
+      "target": "core/periphery system",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "coloniality",
+      "target": "world working division",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    }
+  ]
+}

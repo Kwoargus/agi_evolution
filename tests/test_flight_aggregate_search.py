@@ -18,8 +18,10 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+TOOLS = ROOT / "tools"
+for _path in (ROOT, TOOLS):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from agi_evolution.domain.entities.knowledge_graph import KnowledgeGraph
 from agi_evolution.knowledge.flight_primitives import (

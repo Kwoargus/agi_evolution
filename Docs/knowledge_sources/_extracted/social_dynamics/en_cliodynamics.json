@@ -1,0 +1,214 @@
+{
+  "entities": [
+    {
+      "name": "Cliodynamics",
+      "node_type": "concept",
+      "description": "transdisciplinary research area",
+      "properties": [
+        "history",
+        "mathematical modeling",
+        "databases"
+      ]
+    },
+    {
+      "name": "Clio",
+      "node_type": "concept",
+      "description": "muse of history",
+      "properties": [
+        "history",
+        "mythology"
+      ]
+    },
+    {
+      "name": "Dynamics",
+      "node_type": "concept",
+      "description": "study of phenomena change with time",
+      "properties": [
+        "history",
+        "change",
+        "time"
+      ]
+    },
+    {
+      "name": "Empire",
+      "node_type": "device",
+      "description": "political entity",
+      "properties": [
+        "rise",
+        "fall",
+        "state"
+      ]
+    },
+    {
+      "name": "Population",
+      "node_type": "quantity",
+      "description": "number of people",
+      "properties": [
+        "increase",
+        "decline"
+      ]
+    },
+    {
+      "name": "Economy",
+      "node_type": "substance",
+      "description": "system of production and exchange",
+      "properties": [
+        "expand",
+        "contract"
+      ]
+    },
+    {
+      "name": "State",
+      "node_type": "device",
+      "description": "political entity",
+      "properties": [
+        "grow",
+        "collapse"
+      ]
+    },
+    {
+      "name": "Religion",
+      "node_type": "substance",
+      "description": "set of beliefs and practices",
+      "properties": [
+        "spread",
+        "disappear"
+      ]
+    },
+    {
+      "name": "Mathematical model",
+      "node_type": "mechanism",
+      "description": "model used in cliodynamics",
+      "properties": [
+        "predict",
+        "test",
+        "database"
+      ]
+    },
+    {
+      "name": "Historical database",
+      "node_type": "vessel",
+      "description": "collection of historical data",
+      "properties": [
+        "analyze",
+        "build"
+      ]
+    },
+    {
+      "name": "Journal of Quantitative History and Cultural Evolution",
+      "node_type": "device",
+      "description": "peer-reviewed journal",
+      "properties": [
+        "publish",
+        "integrate",
+        "progress"
+      ]
+    },
+    {
+      "name": "University of Hertfordshire's Cliodynamics Lab",
+      "node_type": "device",
+      "description": "research lab",
+      "properties": [
+        "dedicated",
+        "directed",
+        "founded"
+      ]
+    },
+    {
+      "name": "Santa Fe Institute",
+      "node_type": "device",
+      "description": "research center",
+      "properties": [
+        "modeling",
+        "dynamical systems",
+        "cliodynamics"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Cliodynamics",
+      "target": "Dynamics",
+      "edge_type": "related_to",
+      "description": "study of phenomena change with time",
+      "weight": 0.8
+    },
+    {
+      "source": "Cliodynamics",
+      "target": "Clio",
+      "edge_type": "related_to",
+      "description": "muse of history",
+      "weight": 0.6
+    },
+    {
+      "source": "Empire",
+      "target": "Cliodynamics",
+      "edge_type": "affects",
+      "description": "rise and fall",
+      "weight": 0.7
+    },
+    {
+      "source": "Population",
+      "target": "Cliodynamics",
+      "edge_type": "affects",
+      "description": "increase and decline",
+      "weight": 0.7
+    },
+    {
+      "source": "Economy",
+      "target": "Cliodynamics",
+      "edge_type": "affects",
+      "description": "expand and contract",
+      "weight": 0.7
+    },
+    {
+      "source": "State",
+      "target": "Cliodynamics",
+      "edge_type": "affects",
+      "description": "grow and collapse",
+      "weight": 0.7
+    },
+    {
+      "source": "Religion",
+      "target": "Cliodynamics",
+      "edge_type": "affects",
+      "description": "spread and disappear",
+      "weight": 0.7
+    },
+    {
+      "source": "Mathematical model",
+      "target": "Cliodynamics",
+      "edge_type": "used_for",
+      "description": "predict and test",
+      "weight": 0.8
+    },
+    {
+      "source": "Historical database",
+      "target": "Cliodynamics",
+      "edge_type": "used_for",
+      "description": "analyze and build",
+      "weight": 0.8
+    },
+    {
+      "source": "Journal of Quantitative History and Cultural Evolution",
+      "target": "Cliodynamics",
+      "edge_type": "part_of",
+      "description": "publish and integrate",
+      "weight": 0.8
+    },
+    {
+      "source": "University of Hertfordshire's Cliodynamics Lab",
+      "target": "Cliodynamics",
+      "edge_type": "part_of",
+      "description": "dedicated and directed",
+      "weight": 0.8
+    },
+    {
+      "source": "Santa Fe Institute",
+      "target": "Cliodynamics",
+      "edge_type": "related_to",
+      "description": "modeling and dynamical systems",
+      "weight": 0.8
+    }
+  ]
+}

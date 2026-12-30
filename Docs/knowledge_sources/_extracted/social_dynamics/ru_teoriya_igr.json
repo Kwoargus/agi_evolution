@@ -1,0 +1,903 @@
+{
+  "entities": [
+    {
+      "name": "Теория игр",
+      "node_type": "concept",
+      "description": "математический метод изучения оптимальных стратегий в играх",
+      "properties": [
+        "математический метод",
+        "оптимальные стратегии"
+      ]
+    },
+    {
+      "name": "игры",
+      "node_type": "concept",
+      "description": "процесс с участием сторон, преследующих свои интересы",
+      "properties": [
+        "процесс",
+        "стороны",
+        "интересы"
+      ]
+    },
+    {
+      "name": "стратегии",
+      "node_type": "concept",
+      "description": "путь поведения в игре",
+      "properties": [
+        "путь",
+        "поведения"
+      ]
+    },
+    {
+      "name": "математическая теория игр",
+      "node_type": "concept",
+      "description": "математический метод изучения оптимальных стратегий в играх",
+      "properties": [
+        "математический метод",
+        "оптимальные стратегии"
+      ]
+    },
+    {
+      "name": "Джон Нэш",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Джон фон Нейман",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Оскар Моргенштерн",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Альфред Нобель",
+      "node_type": "device",
+      "description": "учредитель премии по экономике",
+      "properties": [
+        "учредитель",
+        "премия"
+      ]
+    },
+    {
+      "name": "Роберт Ауман",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Райнхард Зелтен",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Джон Харсаньи",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Уильям Викри",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Джеймс Миррлис",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Томас Шеллинг",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Джордж Акерлоф",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Майкл Спенс",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Джозеф Стиглиц",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Леонид Гурвиц",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Эрик Мэскин",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Роджер Майерсон",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Ллойд Шепли",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Элвин Рот",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Жан Тироль",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Пол Милгром",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Роберт Уилстон",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Андрей Курно",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Жан Бертран",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Эмануил Ласкер",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Эрнст Цермело",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Эмиль Борель",
+      "node_type": "device",
+      "description": "учёный в области теории игр",
+      "properties": [
+        "учёный",
+        "теория игр"
+      ]
+    },
+    {
+      "name": "Принстонский университет",
+      "node_type": "device",
+      "description": "учебное заведение, где учился Джон Нэш",
+      "properties": [
+        "учебное заведение",
+        "Джон Нэш"
+      ]
+    },
+    {
+      "name": "Политехнический институт Карнеги",
+      "node_type": "device",
+      "description": "учебное заведение, где учился Джон Нэш",
+      "properties": [
+        "учебное заведение",
+        "Джон Нэш"
+      ]
+    },
+    {
+      "name": "теория равновесия по Нэшу",
+      "node_type": "concept",
+      "description": "метод анализа в теории игр",
+      "properties": [
+        "метод",
+        "анализ"
+      ]
+    },
+    {
+      "name": "теория игр и экономическое поведение",
+      "node_type": "device",
+      "description": "книга Джона фон Неймана и Оскара Моргенштерна",
+      "properties": [
+        "книга",
+        "Джон фон Нейман",
+        "Оскар Моргенштерн"
+      ]
+    },
+    {
+      "name": "теория игр",
+      "node_type": "concept",
+      "description": "раздел прикладной математики",
+      "properties": [
+        "экономическая наука",
+        "поведение",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "игры",
+      "node_type": "concept",
+      "description": "математические объекты",
+      "properties": [
+        "стратегии",
+        "платежи",
+        "игроки"
+      ]
+    },
+    {
+      "name": "стратегическая форма",
+      "node_type": "concept",
+      "description": "платежная матрица",
+      "properties": [
+        "выбор стратегий",
+        "платежи"
+      ]
+    },
+    {
+      "name": "характеристическая функция",
+      "node_type": "concept",
+      "description": "выигрыш коалиции",
+      "properties": [
+        "кооперативные игры",
+        "трансферабельная полезность"
+      ]
+    },
+    {
+      "name": "теория игр",
+      "node_type": "concept",
+      "description": "раздел прикладной математики",
+      "properties": [
+        "экономическая наука",
+        "поведение",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "теоретико-игровые модели",
+      "node_type": "concept",
+      "description": "модели в теории игр",
+      "properties": [
+        "аналогичны идеализациям в физике",
+        "представляют собой разумные модели"
+      ]
+    },
+    {
+      "name": "равновесие Нэша",
+      "node_type": "concept",
+      "description": "равновесие в теории игр",
+      "properties": [
+        "предсказывает стабильность",
+        "не предсказывает поведение"
+      ]
+    },
+    {
+      "name": "Дилемма заключённого",
+      "node_type": "game",
+      "description": "игра в теории игр",
+      "properties": [
+        "представляет контрпример",
+        "показывает выгоду отклонения от равновесия"
+      ]
+    },
+    {
+      "name": "Диктатор",
+      "node_type": "game",
+      "description": "игра в теории игр",
+      "properties": [
+        "показывает выгоду отклонения от равновесия",
+        "не является симметричной"
+      ]
+    },
+    {
+      "name": "Ультиматум",
+      "node_type": "game",
+      "description": "игра в теории игр",
+      "properties": [
+        "показывает несимметричность"
+      ]
+    },
+    {
+      "name": "Дирижабль",
+      "node_type": "game",
+      "description": "игра в теории игр",
+      "properties": [
+        "показывает кооперацию"
+      ]
+    },
+    {
+      "name": "Охота на оленя",
+      "node_type": "game",
+      "description": "игра в теории игр",
+      "properties": [
+        "симметричная игра"
+      ]
+    },
+    {
+      "name": "Ястребы и голуби",
+      "node_type": "game",
+      "description": "игра в теории игр",
+      "properties": [
+        "симметричная игра"
+      ]
+    },
+    {
+      "name": "некооперативные игры",
+      "node_type": "game",
+      "description": "игры в теории игр",
+      "properties": [
+        "описывают ситуации в мельчайших деталях"
+      ]
+    },
+    {
+      "name": "кооперативные игры",
+      "node_type": "game",
+      "description": "игры в теории игр",
+      "properties": [
+        "позволяют обмену информацией"
+      ]
+    },
+    {
+      "name": "ненулевая сумма",
+      "node_type": "game",
+      "description": "игры в теории игр",
+      "properties": [
+        "выигрыш одного игрока не означает проигрыша другого"
+      ]
+    },
+    {
+      "name": "ноль суммы",
+      "node_type": "game",
+      "description": "игры в теории игр",
+      "properties": [
+        "выигрыш одного игрока означает проигрыш другого"
+      ]
+    },
+    {
+      "name": "параллельные игры",
+      "node_type": "game",
+      "description": "игры в теории игр",
+      "properties": [
+        "игроки ходят одновременно"
+      ]
+    },
+    {
+      "name": "последовательные игры",
+      "node_type": "game",
+      "description": "игры в теории игр",
+      "properties": [
+        "игроки ходят по порядку"
+      ]
+    },
+    {
+      "name": "параллельные игры",
+      "node_type": "game",
+      "description": "игры с одновременными ходами",
+      "properties": [
+        "одновременные ходы",
+        "неосведомленность"
+      ]
+    },
+    {
+      "name": "последовательные игры",
+      "node_type": "game",
+      "description": "игры с последовательными ходами",
+      "properties": [
+        "последовательные ходы",
+        "информация о предшествующих действиях"
+      ]
+    },
+    {
+      "name": "игры с совершенной информацией",
+      "node_type": "game",
+      "description": "игры с полной информацией о ходах и стратегиях",
+      "properties": [
+        "полная информация",
+        "шашки",
+        "шахматы"
+      ]
+    },
+    {
+      "name": "игры с неполной информацией",
+      "node_type": "game",
+      "description": "игры с ограниченной информацией о ходах и стратегиях",
+      "properties": [
+        "неполная информация",
+        "дилемма заключённого"
+      ]
+    },
+    {
+      "name": "игры с бесконечным числом шагов",
+      "node_type": "game",
+      "description": "игры, способные продолжаться бесконечно долго",
+      "properties": [
+        "бесконечные ходы",
+        "оптимальные решения"
+      ]
+    },
+    {
+      "name": "дискретные игры",
+      "node_type": "game",
+      "description": "игры с дискретными элементами",
+      "properties": [
+        "дискретные ходы",
+        "вещественная шкала"
+      ]
+    },
+    {
+      "name": "метаигры",
+      "node_type": "game",
+      "description": "игры, результатом которых является набор правил для другой игры",
+      "properties": [
+        "набор правил",
+        "целевая игра"
+      ]
+    },
+    {
+      "name": "комбинаторная теория игр",
+      "node_type": "theory",
+      "description": "изучение последовательных игр с совершенной информацией",
+      "properties": [
+        "функция Шпрага — Гранди",
+        "Джон Конвей",
+        "Элвин Берлекэмп",
+        "Ричард Гай"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Теория игр",
+      "target": "стратегии",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "игры",
+      "target": "стратегии",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "математическая теория игр",
+      "target": "стратегии",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Джон Нэш",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "develops",
+      "description": "разрабатывает",
+      "weight": 0.9
+    },
+    {
+      "source": "теория равновесия по Нэшу",
+      "target": "Теория игр",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.7
+    },
+    {
+      "source": "Теория игр",
+      "target": "математическая теория игр",
+      "edge_type": "related_to",
+      "description": "связана с",
+      "weight": 0.6
+    },
+    {
+      "source": "Теория игр",
+      "target": "Friend or Foe?",
+      "edge_type": "related_to",
+      "description": "связана с",
+      "weight": 0.5
+    },
+    {
+      "source": "Теория игр",
+      "target": "Alias",
+      "edge_type": "related_to",
+      "description": "связана с",
+      "weight": 0.5
+    },
+    {
+      "source": "Теория игр",
+      "target": "NUMB3RS",
+      "edge_type": "related_to",
+      "description": "связана с",
+      "weight": 0.5
+    },
+    {
+      "source": "Теория игр",
+      "target": "Friend or Foe?",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "Alias",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "NUMB3RS",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "математическая теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "математическая теория игр",
+      "target": "Теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "теория равновесия по Нэшу",
+      "target": "Теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "теория равновесия по Нэшу",
+      "target": "Теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "теория равновесия по Нэшу",
+      "target": "Теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "теория равновесия по Нэшу",
+      "target": "Теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "теория равновесия по Нэшу",
+      "target": "Теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "теория равновесия по Нэшу",
+      "target": "Теория игр",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "Теория игр",
+      "target": "теория равновесия по Нэшу",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "игры",
+      "target": "теория игр",
+      "edge_type": "part_of",
+      "description": "математические объекты",
+      "weight": 0.8
+    },
+    {
+      "source": "стратегическая форма",
+      "target": "игры",
+      "edge_type": "used_for",
+      "description": "описание игр",
+      "weight": 0.9
+    },
+    {
+      "source": "характеристическая функция",
+      "target": "игры",
+      "edge_type": "used_for",
+      "description": "кооперативные игры",
+      "weight": 0.7
+    },
+    {
+      "source": "теоретико-игровые модели",
+      "target": "равновесие Нэша",
+      "edge_type": "related_to",
+      "description": "аналогичны",
+      "weight": 0.8
+    },
+    {
+      "source": "равновесие Нэша",
+      "target": "Дилемма заключённого",
+      "edge_type": "affects",
+      "description": "предсказывает",
+      "weight": 0.7
+    },
+    {
+      "source": "равновесие Нэша",
+      "target": "Диктатор",
+      "edge_type": "affects",
+      "description": "предсказывает",
+      "weight": 0.7
+    },
+    {
+      "source": "Дилемма заключённого",
+      "target": "Диктатор",
+      "edge_type": "related_to",
+      "description": "представляет контрпример",
+      "weight": 0.9
+    },
+    {
+      "source": "Диктатор",
+      "target": "Ультиматум",
+      "edge_type": "related_to",
+      "description": "показывает несимметричность",
+      "weight": 0.8
+    },
+    {
+      "source": "Дирижабль",
+      "target": "Диктатор",
+      "edge_type": "related_to",
+      "description": "показывает кооперацию",
+      "weight": 0.7
+    },
+    {
+      "source": "Охота на оленя",
+      "target": "Ястребы и голуби",
+      "edge_type": "related_to",
+      "description": "симметричные игры",
+      "weight": 0.9
+    },
+    {
+      "source": "некооперативные игры",
+      "target": "Дилемма заключённого",
+      "edge_type": "used_for",
+      "description": "описывают ситуации",
+      "weight": 0.8
+    },
+    {
+      "source": "кооперативные игры",
+      "target": "Дирижабль",
+      "edge_type": "used_for",
+      "description": "позволяют обмену информацией",
+      "weight": 0.7
+    },
+    {
+      "source": "ненулевая сумма",
+      "target": "Диктатор",
+      "edge_type": "used_for",
+      "description": "выигрыш одного игрока не означает проигрыша другого",
+      "weight": 0.8
+    },
+    {
+      "source": "ноль суммы",
+      "target": "Дилемма заключённого",
+      "edge_type": "used_for",
+      "description": "выигрыш одного игрока означает проигрыш другого",
+      "weight": 0.7
+    },
+    {
+      "source": "параллельные игры",
+      "target": "Дилемма заключённого",
+      "edge_type": "used_for",
+      "description": "игроки ходят одновременно",
+      "weight": 0.8
+    },
+    {
+      "source": "последовательные игры",
+      "target": "Дилемма заключённого",
+      "edge_type": "used_for",
+      "description": "игроки ходят по порядку",
+      "weight": 0.7
+    },
+    {
+      "source": "параллельные игры",
+      "target": "последовательные игры",
+      "edge_type": "related_to",
+      "description": "различия в представлении",
+      "weight": 0.8
+    },
+    {
+      "source": "последовательные игры",
+      "target": "игры с совершенной информацией",
+      "edge_type": "part_of",
+      "description": "подмножество",
+      "weight": 0.9
+    },
+    {
+      "source": "игры с совершенной информацией",
+      "target": "игры с неполной информацией",
+      "edge_type": "opposite_to",
+      "description": "полная vs неполная информация",
+      "weight": 0.7
+    },
+    {
+      "source": "игры с неполной информацией",
+      "target": "дилемма заключённого",
+      "edge_type": "example_of",
+      "description": "пример игры",
+      "weight": 0.8
+    },
+    {
+      "source": "игры с неполной информацией",
+      "target": "метаигры",
+      "edge_type": "related_to",
+      "description": "применение в теории метаигр",
+      "weight": 0.6
+    },
+    {
+      "source": "игры с бесконечным числом шагов",
+      "target": "дискретные игры",
+      "edge_type": "opposite_to",
+      "description": "конечные vs бесконечные ходы",
+      "weight": 0.7
+    },
+    {
+      "source": "дискретные игры",
+      "target": "комбинаторная теория игр",
+      "edge_type": "part_of",
+      "description": "часть теории",
+      "weight": 0.8
+    }
+  ]
+}

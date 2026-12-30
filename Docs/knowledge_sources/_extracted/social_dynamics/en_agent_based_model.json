@@ -1,0 +1,1428 @@
+{
+  "entities": [
+    {
+      "name": "agent-based model",
+      "node_type": "concept",
+      "description": "computational model for simulating actions and interactions",
+      "properties": [
+        "ABM",
+        "simulation",
+        "emergence"
+      ]
+    },
+    {
+      "name": "agent",
+      "node_type": "concept",
+      "description": "autonomous entity",
+      "properties": [
+        "bounded rational",
+        "decision-making",
+        "behavior"
+      ]
+    },
+    {
+      "name": "Monte Carlo method",
+      "node_type": "method",
+      "description": "stochastic simulation technique",
+      "properties": [
+        "stochasticity",
+        "models"
+      ]
+    },
+    {
+      "name": "cellular automata",
+      "node_type": "device",
+      "description": "theoretical machine capable of reproduction",
+      "properties": [
+        "von Neumann",
+        "grid",
+        "instructions"
+      ]
+    },
+    {
+      "name": "Pandemonium",
+      "node_type": "concept",
+      "description": "agent-oriented architecture",
+      "properties": [
+        "Selfridge",
+        "demon",
+        "learning"
+      ]
+    },
+    {
+      "name": "Actor model",
+      "node_type": "concept",
+      "description": "active entities",
+      "properties": [
+        "Hewitt",
+        "agent",
+        "behavior"
+      ]
+    },
+    {
+      "name": "Game of Life",
+      "node_type": "process",
+      "description": "simple rules in a virtual world",
+      "properties": [
+        "Conway",
+        "2D checkerboard",
+        "rules"
+      ]
+    },
+    {
+      "name": "Simula",
+      "node_type": "device",
+      "description": "programming language for agent simulations",
+      "properties": [
+        "agent",
+        "simulation",
+        "programming"
+      ]
+    },
+    {
+      "name": "segregation model",
+      "node_type": "model",
+      "description": "agent-based model of social dynamics",
+      "properties": [
+        "Schelling",
+        "coins",
+        "graph paper"
+      ]
+    },
+    {
+      "name": "bumble-bee colony",
+      "node_type": "substance",
+      "description": "social structure of bumble-bee colonies",
+      "properties": [
+        "Hogeweg",
+        "Hesper",
+        "simple rules",
+        "emergence"
+      ]
+    },
+    {
+      "name": "Prisoner's Dilemma",
+      "node_type": "process",
+      "description": "game theory concept",
+      "properties": [
+        "Axelrod",
+        "strategies",
+        "tournament"
+      ]
+    },
+    {
+      "name": "flocking model",
+      "node_type": "process",
+      "description": "model of biological agents",
+      "properties": [
+        "Reynolds",
+        "artificial life",
+        "social characteristics"
+      ]
+    },
+    {
+      "name": "Sugarscape",
+      "node_type": "model",
+      "description": "large-scale agent-based model",
+      "properties": [
+        "Joshua M.",
+        "social characteristics",
+        "biological agents"
+      ]
+    },
+    {
+      "name": "Mathematical Organization Theory",
+      "node_type": "concept",
+      "description": "теория организации",
+      "properties": [
+        "организация",
+        "теория"
+      ]
+    },
+    {
+      "name": "The Institute of Management Sciences",
+      "node_type": "organization",
+      "description": "институт управления",
+      "properties": [
+        "институт",
+        "управление"
+      ]
+    },
+    {
+      "name": "Operations Research Society of America",
+      "node_type": "organization",
+      "description": "общество операционного исследования",
+      "properties": [
+        "общество",
+        "операционное исследование"
+      ]
+    },
+    {
+      "name": "Sugarscape",
+      "node_type": "model",
+      "description": "модель",
+      "properties": [
+        "моделирование",
+        "социальные явления"
+      ]
+    },
+    {
+      "name": "Joshua M. Epstein",
+      "node_type": "person",
+      "description": "исследователь",
+      "properties": [
+        "исследование",
+        "социальные явления"
+      ]
+    },
+    {
+      "name": "Robert Axtell",
+      "node_type": "person",
+      "description": "исследователь",
+      "properties": [
+        "исследование",
+        "социальные явления"
+      ]
+    },
+    {
+      "name": "Kathleen Carley",
+      "node_type": "person",
+      "description": "исследователь",
+      "properties": [
+        "исследование",
+        "социальные сети"
+      ]
+    },
+    {
+      "name": "Santa Fe Institute",
+      "node_type": "organization",
+      "description": "институт",
+      "properties": [
+        "исследование",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Swarm",
+      "node_type": "model",
+      "description": "модель",
+      "properties": [
+        "моделирование",
+        "социальные сети"
+      ]
+    },
+    {
+      "name": "Christopher Langton",
+      "node_type": "person",
+      "description": "исследователь",
+      "properties": [
+        "исследование",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Nigel Gilbert",
+      "node_type": "person",
+      "description": "исследователь",
+      "properties": [
+        "исследование",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Journal of Artificial Societies and Social Simulation",
+      "node_type": "publication",
+      "description": "журнал",
+      "properties": [
+        "исследование",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Complex Adaptive Systems Modeling",
+      "node_type": "publication",
+      "description": "журнал",
+      "properties": [
+        "исследование",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "CMOT",
+      "node_type": "concept",
+      "description": "теория",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "CASOS",
+      "node_type": "concept",
+      "description": "система анализа",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "NAACSOS",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "INFORMS",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "TIMS",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "PAAA",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "ESSA",
+      "node_type": "organization",
+      "description": "ассоциация",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Ron Sun",
+      "node_type": "person",
+      "description": "исследователь",
+      "properties": [
+        "исследование",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Lake Arrowhead",
+      "node_type": "location",
+      "description": "место",
+      "properties": [
+        "конференция",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "George Mason University",
+      "node_type": "organization",
+      "description": "университет",
+      "properties": [
+        "организация",
+        "моделирование"
+      ]
+    },
+    {
+      "name": "Cognitive Social Simulation",
+      "node_type": "concept",
+      "description": "модель",
+      "properties": [
+        "моделирование",
+        "социальные явления"
+      ]
+    },
+    {
+      "name": "Agent-based modeling",
+      "node_type": "concept",
+      "description": "моделирование",
+      "properties": [
+        "моделирование",
+        "социальные явления"
+      ]
+    },
+    {
+      "name": "Equilibrium",
+      "node_type": "concept",
+      "description": "平衡",
+      "properties": [
+        "平衡",
+        "复杂性"
+      ]
+    },
+    {
+      "name": "Emergence",
+      "node_type": "concept",
+      "description": "涌现",
+      "properties": [
+        "涌现",
+        "复杂性"
+      ]
+    },
+    {
+      "name": "Complexity",
+      "node_type": "concept",
+      "description": "复杂性",
+      "properties": [
+        "复杂性",
+        "模型"
+      ]
+    },
+    {
+      "name": "gent pattern",
+      "node_type": "phenomenon",
+      "description": "непонятный узор",
+      "properties": [
+        "unintelligible",
+        "mangle"
+      ]
+    },
+    {
+      "name": "agent-based models",
+      "node_type": "process",
+      "description": "модели, основанные на агентах",
+      "properties": [
+        "generative",
+        "emergence",
+        "equilibria",
+        "interventions"
+      ]
+    },
+    {
+      "name": "traditional analytic methods",
+      "node_type": "process",
+      "description": "аналитические методы",
+      "properties": [
+        "equilibria",
+        "characterization"
+      ]
+    },
+    {
+      "name": "complex network based models",
+      "node_type": "process",
+      "description": "модели на основе сложных сетей",
+      "properties": [
+        "interaction",
+        "complexity"
+      ]
+    },
+    {
+      "name": "Virtual Overlay Multiagent system (VOMAS)",
+      "node_type": "device",
+      "description": "система виртуального перекрытия многомодельного агентного симулятора",
+      "properties": [
+        "validated",
+        "models"
+      ]
+    },
+    {
+      "name": "Complex Network Modeling Level",
+      "node_type": "process",
+      "description": "уровень моделирования сложных сетей",
+      "properties": [
+        "interaction",
+        "components"
+      ]
+    },
+    {
+      "name": "Exploratory Agent-based Modeling Level",
+      "node_type": "process",
+      "description": "экспериментальный уровень моделей агентов",
+      "properties": [
+        "feasibility",
+        "proof-of-concept"
+      ]
+    },
+    {
+      "name": "Descriptive Agent-based Modeling (DREAM)",
+      "node_type": "process",
+      "description": "описательные модели агентов",
+      "properties": [
+        "templates",
+        "comparison"
+      ]
+    },
+    {
+      "name": "Validated agent-based modeling",
+      "node_type": "process",
+      "description": "подтвержденные модели агентов",
+      "properties": [
+        "formal",
+        "verification"
+      ]
+    },
+    {
+      "name": "environment",
+      "node_type": "vessel",
+      "description": "окружение",
+      "properties": [
+        "agents",
+        "diversity"
+      ]
+    },
+    {
+      "name": "multi-scale modelling",
+      "node_type": "process",
+      "description": "многомасштабное моделирование",
+      "properties": [
+        "information",
+        "scales"
+      ]
+    },
+    {
+      "name": "CD4+ T cells",
+      "node_type": "substance",
+      "description": "клетки CD4+ T",
+      "properties": [
+        "immune system",
+        "adaptive"
+      ]
+    },
+    {
+      "name": "agent-based modeling",
+      "node_type": "process",
+      "description": "моделирование агентов",
+      "properties": [
+        "emergent",
+        "behaviors",
+        "population"
+      ]
+    },
+    {
+      "name": "epidemiological models",
+      "node_type": "process",
+      "description": "эпидемиологические модели",
+      "properties": [
+        "predictions",
+        "simplification"
+      ]
+    },
+    {
+      "name": "CovidSim",
+      "node_type": "device",
+      "description": "модель CovidSim",
+      "properties": [
+        "epidemiology",
+        "interventions"
+      ]
+    },
+    {
+      "name": "3D breast tissue",
+      "node_type": "substance",
+      "description": "3D ткань молочной железы",
+      "properties": [
+        "morphogenesis",
+        "stem cells"
+      ]
+    },
+    {
+      "name": "mammary stem cell subpopulation dynamics",
+      "node_type": "substance",
+      "description": "динамика подпопуляций стволовых клеток молочной железы",
+      "properties": [
+        "radiation",
+        "dynamics"
+      ]
+    },
+    {
+      "name": "inflammation",
+      "node_type": "phenomenon",
+      "description": "воспаление",
+      "properties": [
+        "immune system",
+        "response"
+      ]
+    },
+    {
+      "name": "human immune system",
+      "node_type": "substance",
+      "description": "человеческий иммунная система",
+      "properties": [
+        "response",
+        "defense"
+      ]
+    },
+    {
+      "name": "foraging behaviors",
+      "node_type": "phenomenon",
+      "description": "поведение охотников",
+      "properties": [
+        "ecology",
+        "behavior"
+      ]
+    },
+    {
+      "name": "molecular-level biological systems",
+      "node_type": "substance",
+      "description": "биологические системы молекулярного уровня",
+      "properties": [
+        "agents",
+        "processes"
+      ]
+    },
+    {
+      "name": "ABM",
+      "node_type": "mechanism",
+      "description": "моделирование агентов",
+      "properties": [
+        "agent-based",
+        "simulation"
+      ]
+    },
+    {
+      "name": "epidemiological ABM",
+      "node_type": "mechanism",
+      "description": "эпидемиологическое моделирование",
+      "properties": [
+        "agent-based",
+        "epidemiology"
+      ]
+    },
+    {
+      "name": "CovidSim",
+      "node_type": "device",
+      "description": "модель эпидемиологии",
+      "properties": [
+        "agent-based",
+        "epidemiology"
+      ]
+    },
+    {
+      "name": "synthetic population",
+      "node_type": "vessel",
+      "description": "синтетическая популяция",
+      "properties": [
+        "population",
+        "model"
+      ]
+    },
+    {
+      "name": "ABM for business",
+      "node_type": "mechanism",
+      "description": "моделирование бизнеса",
+      "properties": [
+        "agent-based",
+        "business"
+      ]
+    },
+    {
+      "name": "ABM for team science",
+      "node_type": "mechanism",
+      "description": "моделирование команды",
+      "properties": [
+        "agent-based",
+        "team science"
+      ]
+    },
+    {
+      "name": "ABM for economics",
+      "node_type": "mechanism",
+      "description": "моделирование экономики",
+      "properties": [
+        "agent-based",
+        "economics"
+      ]
+    },
+    {
+      "name": "ABM for water management",
+      "node_type": "mechanism",
+      "description": "моделирование водных ресурсов",
+      "properties": [
+        "agent-based",
+        "water management"
+      ]
+    },
+    {
+      "name": "ADS",
+      "node_type": "mechanism",
+      "description": "механизм агент-ориентированного симулирования",
+      "properties": [
+        "agent-directed",
+        "simulation"
+      ]
+    },
+    {
+      "name": "DSGE model",
+      "node_type": "mechanism",
+      "description": "модель DSGE",
+      "properties": [
+        "economic",
+        "model"
+      ]
+    },
+    {
+      "name": "agent",
+      "node_type": "part",
+      "description": "агент",
+      "properties": [
+        "individual",
+        "behavior"
+      ]
+    },
+    {
+      "name": "public health",
+      "node_type": "concept",
+      "description": "общественное здравоохранение",
+      "properties": [
+        "health",
+        "interventions"
+      ]
+    },
+    {
+      "name": "SARS-CoV-2",
+      "node_type": "substance",
+      "description": "вирус SARS-CoV-2",
+      "properties": [
+        "virus",
+        "pathogen"
+      ]
+    },
+    {
+      "name": "financial crisis",
+      "node_type": "phenomenon",
+      "description": "финансовый кризис",
+      "properties": [
+        "economic",
+        "crisis"
+      ]
+    },
+    {
+      "name": "peer-to-peer network",
+      "node_type": "vessel",
+      "description": "P2P сеть",
+      "properties": [
+        "network",
+        "communication"
+      ]
+    },
+    {
+      "name": "sensor network",
+      "node_type": "vessel",
+      "description": "сеть датчиков",
+      "properties": [
+        "network",
+        "sensor"
+      ]
+    },
+    {
+      "name": "infrastructure",
+      "node_type": "vessel",
+      "description": "инфраструктура",
+      "properties": [
+        "system",
+        "resource"
+      ]
+    },
+    {
+      "name": "land-use policy",
+      "node_type": "concept",
+      "description": "политика землепользования",
+      "properties": [
+        "policy",
+        "land"
+      ]
+    },
+    {
+      "name": "water resources",
+      "node_type": "vessel",
+      "description": "водные ресурсы",
+      "properties": [
+        "resource",
+        "management"
+      ]
+    },
+    {
+      "name": "Agent-based systems",
+      "node_type": "system",
+      "description": "uses agents for model behavior",
+      "properties": [
+        "model",
+        "simulation"
+      ]
+    },
+    {
+      "name": "Self-driving cars",
+      "node_type": "device",
+      "description": "uses agent-based simulation",
+      "properties": [
+        "car",
+        "testing",
+        "traffic"
+      ]
+    },
+    {
+      "name": "Agent-supported systems",
+      "node_type": "system",
+      "description": "uses agents as support",
+      "properties": [
+        "problem solving",
+        "cognitive enhancement"
+      ]
+    },
+    {
+      "name": "Digital twin",
+      "node_type": "device",
+      "description": "simulates vehicle",
+      "properties": [
+        "testing",
+        "validation"
+      ]
+    },
+    {
+      "name": "Multi-agent simulation environment",
+      "node_type": "system",
+      "description": "tests self-driving cars",
+      "properties": [
+        "Carcraft",
+        "algorithms",
+        "traffic"
+      ]
+    },
+    {
+      "name": "ABM frameworks",
+      "node_type": "system",
+      "description": "used for agent-based modeling",
+      "properties": [
+        "modeling",
+        "validation"
+      ]
+    },
+    {
+      "name": "Graphics Processing Units (GPUs)",
+      "node_type": "device",
+      "description": "used for simulation",
+      "properties": [
+        "parallel",
+        "memory",
+        "processing"
+      ]
+    },
+    {
+      "name": "Geographic Information Systems (GIS)",
+      "node_type": "system",
+      "description": "used with ABM",
+      "properties": [
+        "pattern",
+        "process"
+      ]
+    },
+    {
+      "name": "Social Network Analysis (SNA)",
+      "node_type": "system",
+      "description": "used with ABM",
+      "properties": [
+        "network",
+        "interactions"
+      ]
+    },
+    {
+      "name": "VOMAS",
+      "node_type": "system",
+      "description": "used for validation",
+      "properties": [
+        "model",
+        "forest fire"
+      ]
+    },
+    {
+      "name": "Test-Driven Development",
+      "node_type": "method",
+      "description": "used for validation",
+      "properties": [
+        "model",
+        "automatic",
+        "unit test"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "source": "agent-based model",
+      "target": "agent",
+      "edge_type": "has_part",
+      "description": "simulates actions and interactions",
+      "weight": 0.9
+    },
+    {
+      "source": "agent-based model",
+      "target": "Monte Carlo method",
+      "edge_type": "uses",
+      "description": "understands stochasticity",
+      "weight": 0.8
+    },
+    {
+      "source": "agent",
+      "target": "cellular automata",
+      "edge_type": "related_to",
+      "description": "theoretical machine",
+      "weight": 0.7
+    },
+    {
+      "source": "agent",
+      "target": "Pandemonium",
+      "edge_type": "related_to",
+      "description": "agent-oriented architecture",
+      "weight": 0.6
+    },
+    {
+      "source": "agent",
+      "target": "Actor model",
+      "edge_type": "related_to",
+      "description": "active entities",
+      "weight": 0.5
+    },
+    {
+      "source": "agent",
+      "target": "Game of Life",
+      "edge_type": "related_to",
+      "description": "simple rules",
+      "weight": 0.4
+    },
+    {
+      "source": "agent",
+      "target": "Simula",
+      "edge_type": "uses",
+      "description": "programming language",
+      "weight": 0.3
+    },
+    {
+      "source": "agent",
+      "target": "segregation model",
+      "edge_type": "used_for",
+      "description": "social dynamics",
+      "weight": 0.2
+    },
+    {
+      "source": "agent",
+      "target": "bumble-bee colony",
+      "edge_type": "related_to",
+      "description": "social structure",
+      "weight": 0.1
+    },
+    {
+      "source": "agent",
+      "target": "Prisoner's Dilemma",
+      "edge_type": "related_to",
+      "description": "game theory concept",
+      "weight": 0.1
+    },
+    {
+      "source": "agent",
+      "target": "flocking model",
+      "edge_type": "related_to",
+      "description": "model of biological agents",
+      "weight": 0.1
+    },
+    {
+      "source": "agent",
+      "target": "Sugarscape",
+      "edge_type": "related_to",
+      "description": "large-scale model",
+      "weight": 0.1
+    },
+    {
+      "source": "Mathematical Organization Theory",
+      "target": "Agent-based modeling",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Equilibrium",
+      "edge_type": "affects",
+      "description": "影响",
+      "weight": 0.7
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Emergence",
+      "edge_type": "affects",
+      "description": "影响",
+      "weight": 0.7
+    },
+    {
+      "source": "Agent-based modeling",
+      "target": "Complexity",
+      "edge_type": "affects",
+      "description": "影响",
+      "weight": 0.7
+    },
+    {
+      "source": "Mathematical Organization Theory",
+      "target": "CMOT",
+      "edge_type": "has_part",
+      "description": "包含",
+      "weight": 0.9
+    },
+    {
+      "source": "CMOT",
+      "target": "CASOS",
+      "edge_type": "has_part",
+      "description": "包含",
+      "weight": 0.9
+    },
+    {
+      "source": "CASOS",
+      "target": "Agent-based modeling",
+      "edge_type": "uses",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "TIMS",
+      "target": "INFORMS",
+      "edge_type": "causes",
+      "description": "导致",
+      "weight": 0.8
+    },
+    {
+      "source": "INFORMS",
+      "target": "NAACSOS",
+      "edge_type": "causes",
+      "description": "导致",
+      "weight": 0.8
+    },
+    {
+      "source": "NAACSOS",
+      "target": "ESSA",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.7
+    },
+    {
+      "source": "NAACSOS",
+      "target": "PAAA",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.7
+    },
+    {
+      "source": "Sugarscape",
+      "target": "Joshua M. Epstein",
+      "edge_type": "used_for",
+      "description": "用于",
+      "weight": 0.8
+    },
+    {
+      "source": "Sugarscape",
+      "target": "Robert Axtell",
+      "edge_type": "used_for",
+      "description": "用于",
+      "weight": 0.8
+    },
+    {
+      "source": "Kathleen Carley",
+      "target": "Sugarscape",
+      "edge_type": "uses",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "Santa Fe Institute",
+      "target": "Swarm",
+      "edge_type": "uses",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "Swarm",
+      "target": "Christopher Langton",
+      "edge_type": "used_for",
+      "description": "用于",
+      "weight": 0.8
+    },
+    {
+      "source": "Nigel Gilbert",
+      "target": "Journal of Artificial Societies and Social Simulation",
+      "edge_type": "uses",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "Nigel Gilbert",
+      "target": "Complex Adaptive Systems Modeling",
+      "edge_type": "uses",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "Ron Sun",
+      "target": "Cognitive Social Simulation",
+      "edge_type": "uses",
+      "description": "使用",
+      "weight": 0.8
+    },
+    {
+      "source": "Lake Arrowhead",
+      "target": "UCLA",
+      "edge_type": "related_to",
+      "description": "相关",
+      "weight": 0.7
+    },
+    {
+      "source": "George Mason University",
+      "target": "Second World Congress",
+      "edge_type": "supports",
+      "description": "支持",
+      "weight": 0.8
+    },
+    {
+      "source": "gent pattern",
+      "target": "agent-based models",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "agent-based models",
+      "target": "traditional analytic methods",
+      "edge_type": "opposite_to",
+      "description": "противоположно",
+      "weight": 0.7
+    },
+    {
+      "source": "agent-based models",
+      "target": "complex network based models",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.6
+    },
+    {
+      "source": "agent-based models",
+      "target": "VOMAS",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "Complex Network Modeling Level",
+      "target": "agent-based models",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.8
+    },
+    {
+      "source": "Exploratory Agent-based Modeling Level",
+      "target": "agent-based models",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.7
+    },
+    {
+      "source": "Descriptive Agent-based Modeling (DREAM)",
+      "target": "agent-based models",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.6
+    },
+    {
+      "source": "Validated agent-based modeling",
+      "target": "agent-based models",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.5
+    },
+    {
+      "source": "environment",
+      "target": "agents",
+      "edge_type": "connected_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "multi-scale modelling",
+      "target": "agent-based models",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.7
+    },
+    {
+      "source": "CD4+ T cells",
+      "target": "immune system",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.9
+    },
+    {
+      "source": "agent-based modeling",
+      "target": "epidemiological models",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "epidemiological models",
+      "target": "CovidSim",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.7
+    },
+    {
+      "source": "CovidSim",
+      "target": "public health",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.6
+    },
+    {
+      "source": "agent-based modeling",
+      "target": "3D breast tissue",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.5
+    },
+    {
+      "source": "mammary stem cell subpopulation dynamics",
+      "target": "radiation",
+      "edge_type": "resists",
+      "description": "противостоит",
+      "weight": 0.4
+    },
+    {
+      "source": "inflammation",
+      "target": "human immune system",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.3
+    },
+    {
+      "source": "foraging behaviors",
+      "target": "ecology",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.2
+    },
+    {
+      "source": "molecular-level biological systems",
+      "target": "agents",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.1
+    },
+    {
+      "source": "epidemiological ABM",
+      "target": "CovidSim",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "epidemiological ABM",
+      "target": "public health",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.8
+    },
+    {
+      "source": "epidemiological ABM",
+      "target": "SARS-CoV-2",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "ABM for business",
+      "target": "marketing",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for business",
+      "target": "supply chain optimization",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for business",
+      "target": "team working",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for business",
+      "target": "organizational behavior",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for business",
+      "target": "portfolio management",
+      "edge_type": "used_for",
+      "description": "используется для",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for business",
+      "target": "traffic congestion",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "ABM for team science",
+      "target": "team performance",
+      "edge_type": "affects",
+      "description": "влияет на",
+      "weight": 0.9
+    },
+    {
+      "source": "ABM for team science",
+      "target": "team members",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for economics",
+      "target": "DSGE model",
+      "edge_type": "opposite_to",
+      "description": "противоположно",
+      "weight": 0.7
+    },
+    {
+      "source": "ABM for economics",
+      "target": "financial crisis",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for economics",
+      "target": "financial markets",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM for water management",
+      "target": "infrastructure",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.7
+    },
+    {
+      "source": "ABM for water management",
+      "target": "water resources",
+      "edge_type": "related_to",
+      "description": "связано с",
+      "weight": 0.8
+    },
+    {
+      "source": "ADS",
+      "target": "agent",
+      "edge_type": "uses",
+      "description": "использует",
+      "weight": 0.9
+    },
+    {
+      "source": "ADS",
+      "target": "Systems for Agents",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.8
+    },
+    {
+      "source": "ADS",
+      "target": "Agents for Systems",
+      "edge_type": "part_of",
+      "description": "часть",
+      "weight": 0.8
+    },
+    {
+      "source": "Agent-based systems",
+      "target": "Self-driving cars",
+      "edge_type": "used_for",
+      "description": "testing",
+      "weight": 0.9
+    },
+    {
+      "source": "Agent-based systems",
+      "target": "Agent-supported systems",
+      "edge_type": "part_of",
+      "description": "support facility",
+      "weight": 0.8
+    },
+    {
+      "source": "Digital twin",
+      "target": "Self-driving cars",
+      "edge_type": "part_of",
+      "description": "vehicle testing",
+      "weight": 0.7
+    },
+    {
+      "source": "Multi-agent simulation environment",
+      "target": "Self-driving cars",
+      "edge_type": "uses",
+      "description": "testing algorithms",
+      "weight": 0.9
+    },
+    {
+      "source": "ABM frameworks",
+      "target": "GPUs",
+      "edge_type": "uses",
+      "description": "parallel simulation",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM frameworks",
+      "target": "Digital twin",
+      "edge_type": "related_to",
+      "description": "model validation",
+      "weight": 0.6
+    },
+    {
+      "source": "ABM frameworks",
+      "target": "GIS",
+      "edge_type": "related_to",
+      "description": "pattern modeling",
+      "weight": 0.7
+    },
+    {
+      "source": "ABM frameworks",
+      "target": "SNA",
+      "edge_type": "related_to",
+      "description": "network analysis",
+      "weight": 0.6
+    },
+    {
+      "source": "ABM frameworks",
+      "target": "VOMAS",
+      "edge_type": "uses",
+      "description": "forest fire validation",
+      "weight": 0.8
+    },
+    {
+      "source": "ABM frameworks",
+      "target": "Test-Driven Development",
+      "edge_type": "uses",
+      "description": "model validation",
+      "weight": 0.7
+    },
+    {
+      "source": "Agent-based systems",
+      "target": "ABM frameworks",
+      "edge_type": "uses",
+      "description": "modeling",
+      "weight": 0.9
+    }
+  ]
+}
